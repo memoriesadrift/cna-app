@@ -10,11 +10,14 @@ use cna_data::map::HexId;
 use cna_game::combat::options::{Committer, Firer, SealedOptions};
 use cna_game::data::Data;
 use cna_game::order::{Allocation, Assignment, Fire, Order};
-use cna_game::state::{GameState, Pending};
+use cna_game::state::GameState;
 use std::collections::BTreeMap;
 
 /// How much the attacker wants in hand over the guessed defender.
 const ODDS: f32 = 1.5;
+/// How much more a hex is worth attacking when its defenders may well
+/// surrender (17.25).
+const WAVERING: f32 = 1.5;
 
 impl Ai {
     pub(crate) fn sealed(&mut self, data: &Data, state: &mut GameState) -> Option<Move> {
@@ -90,8 +93,12 @@ impl Ai {
                 }
             }
             let odds = |h: &HexId, s: f32| s / intel.strength(h).max(GUESS);
+            let worth = |h: &HexId, s: f32| {
+                let surrenders = state.modules.land_combat && intel.wavering.contains(h);
+                odds(h, s) * if surrenders { WAVERING } else { 1.0 }
+            };
             let mut targets: Vec<(HexId, f32)> = could.into_iter().collect();
-            targets.sort_by(|a, b| odds(&b.0, b.1).total_cmp(&odds(&a.0, a.1)));
+            targets.sort_by(|a, b| worth(&b.0, b.1).total_cmp(&worth(&a.0, a.1)));
             targets.retain(|(h, s)| odds(h, *s) >= ODDS);
 
             for u in units.iter().filter(|u| u.points > 0 && !u.ammo_short) {
@@ -156,39 +163,9 @@ impl Ai {
         let order = Order::AssignForces {
             assignments: plan.clone(),
         };
-        if !self.accepted(data, state, &order) || !self.resolvable(data, state, order) {
+        if !self.accepted(data, state, &order) {
             plan.pop();
         }
-    }
-
-    /// Whether every assault `plan` assigns could still be resolved. The
-    /// engine takes assignments that together owe more ammunition than
-    /// their supply holds, then refuses both the assault and passing it
-    /// (32.21, R-120), so the step is rehearsed on a copy first. Only the
-    /// refusal is read from the copy, never what its dice did.
-    fn resolvable(&self, data: &Data, state: &GameState, plan: Order) -> bool {
-        let mut trial = state.clone();
-        if trial.apply(data, self.side, plan).is_err() {
-            return false;
-        }
-        // The other side's answer, if still owed, taken to be nothing.
-        while matches!(trial.pending, Some(Pending::Sealed { .. })) {
-            let Some(other) = trial.to_act() else {
-                return true;
-            };
-            let nothing = Order::AssignForces {
-                assignments: vec![],
-            };
-            if trial.apply(data, other, nothing).is_err() {
-                return true;
-            }
-        }
-        while let Some(target) = trial.assaults_to_resolve().first().cloned() {
-            if let Err(e) = trial.apply(data, self.side, Order::Assault { target }) {
-                return e.case != "32.21";
-            }
-        }
-        true
     }
 
     /// Resolves the next assault, first turning idle anti-armour fire

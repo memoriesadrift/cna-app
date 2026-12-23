@@ -4,12 +4,13 @@
 //! its face says. Strengths are guessed, never read.
 
 use cna_data::map::HexId;
+use cna_data::oa::Nation;
 use cna_data::scenario::{Side, VictoryKind};
 use cna_game::data::Data;
 use cna_game::piece::{Piece, PieceKind};
 use cna_game::state::GameState;
 use cna_game::victory::objective_hexes;
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 
 /// The strength a counter is taken to have when it cannot be read.
 pub const GUESS: f32 = 5.0;
@@ -18,6 +19,9 @@ pub const GUESS: f32 = 5.0;
 pub struct Intel {
     /// Enemy combat counters by hex.
     pub enemy: BTreeMap<HexId, u32>,
+    /// Enemy hexes held by Italian counters alone, whose troops are the
+    /// likeliest to surrender. Their morale itself is not on the face.
+    pub wavering: BTreeSet<HexId>,
     /// Enemy hexes with a tank counter.
     pub enemy_armour: Vec<HexId>,
     /// Hexes worth moving to, with their weight.
@@ -33,6 +37,12 @@ impl Intel {
                 continue;
             }
             let Some(hex) = p.hex() else { continue };
+            let italian = p.nation == Some(Nation::It);
+            if italian && !intel.enemy.contains_key(hex) {
+                intel.wavering.insert(hex.clone());
+            } else if !italian {
+                intel.wavering.remove(hex);
+            }
             *intel.enemy.entry(hex.clone()).or_default() += 1;
             if is_tank(data, p) {
                 intel.enemy_armour.push(hex.clone());
