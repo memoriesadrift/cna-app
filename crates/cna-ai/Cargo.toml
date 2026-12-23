@@ -1,0 +1,10 @@
+[package]
+name = "cna-ai"
+version = "0.1.0"
+edition.workspace = true
+license.workspace = true
+description = "A heuristic computer opponent for cna-game"
+
+[dependencies]
+cna-data = { path = "../../vendor/engine/crates/cna-data" }
+cna-game = { path = "../../vendor/engine/crates/cna-game" }

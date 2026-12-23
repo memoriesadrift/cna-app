@@ -1,0 +1,20 @@
+[package]
+name = "cna-app"
+version = "0.1.0"
+edition.workspace = true
+license.workspace = true
+description = "The app's WASM module: the engine's bindings plus the computer opponent"
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+cna-ai = { path = "../cna-ai" }
+cna-web = { path = "../../vendor/engine/crates/cna-web" }
+anyhow.workspace = true
+serde_json.workspace = true
+wasm-bindgen.workspace = true
+
+# wasm-pack's download of wasm-opt fails on Windows; see PROGRESS.md.
+[package.metadata.wasm-pack.profile.release]
+wasm-opt = false

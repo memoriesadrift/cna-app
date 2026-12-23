@@ -1,0 +1,102 @@
+//! All the AI knows of the board and of what it is fighting for. Enemy
+//! pieces are read here and nowhere else, and only as far as a player
+//! looking at the map would see them: where a counter stands and what
+//! its face says. Strengths are guessed, never read.
+
+use cna_data::map::HexId;
+use cna_data::scenario::{Side, VictoryKind};
+use cna_game::data::Data;
+use cna_game::piece::{Piece, PieceKind};
+use cna_game::state::GameState;
+use cna_game::victory::objective_hexes;
+use std::collections::BTreeMap;
+
+/// The strength a counter is taken to have when it cannot be read.
+pub const GUESS: f32 = 5.0;
+
+#[derive(Debug, Default)]
+pub struct Intel {
+    /// Enemy combat counters by hex.
+    pub enemy: BTreeMap<HexId, u32>,
+    /// Enemy hexes with a tank counter.
+    pub enemy_armour: Vec<HexId>,
+    /// Hexes worth moving to, with their weight.
+    pub goals: BTreeMap<HexId, f32>,
+}
+
+impl Intel {
+    pub fn gather(data: &Data, state: &GameState, side: Side) -> Intel {
+        let mut intel = Intel::default();
+        for p in state.pieces.values() {
+            if p.side == side || p.hidden || p.kind != PieceKind::Combat || p.attached_to.is_some()
+            {
+                continue;
+            }
+            let Some(hex) = p.hex() else { continue };
+            *intel.enemy.entry(hex.clone()).or_default() += 1;
+            if is_tank(data, p) {
+                intel.enemy_armour.push(hex.clone());
+            }
+        }
+
+        // Our own objectives to take, then the enemy's to deny.
+        if let Some(victory) = &data.scenario.victory {
+            let mut goal = |hexes: Vec<HexId>, weight: f32| {
+                for h in hexes {
+                    let w = intel.goals.entry(h).or_default();
+                    *w = w.max(weight);
+                }
+            };
+            match victory.kind {
+                VictoryKind::Levels => {
+                    for level in &victory.levels {
+                        let weight = if level.side == side { 10.0 } else { 7.0 };
+                        for o in level.all_of.iter().chain(&level.any_of) {
+                            goal(objective_hexes(data, o).1, weight);
+                        }
+                    }
+                }
+                VictoryKind::Points => {
+                    for o in &victory.points {
+                        let hexes = o
+                            .place
+                            .iter()
+                            .filter_map(|id| data.map.place(id))
+                            .flat_map(|p| p.hexes.iter().cloned())
+                            .chain(o.hexes.iter().cloned())
+                            .collect();
+                        goal(hexes, 10.0);
+                    }
+                }
+            }
+        }
+        // Seek the enemy's army too: in some scenarios it is the objective.
+        let enemies: Vec<HexId> = intel.enemy.keys().cloned().collect();
+        for h in enemies {
+            intel.goals.entry(h).or_insert(5.0);
+        }
+        intel
+    }
+
+    /// The guessed strength of the enemy standing in `hex`.
+    pub fn strength(&self, hex: &HexId) -> f32 {
+        self.enemy.get(hex).map_or(0.0, |&n| n as f32 * GUESS)
+    }
+
+    /// The guessed strength of all enemies next to `hex`.
+    pub fn threat(&self, data: &Data, hex: &HexId) -> f32 {
+        data.map
+            .neighbours(hex)
+            .iter()
+            .map(|n| self.strength(n))
+            .sum()
+    }
+}
+
+/// Whether the counter's face shows a tank unit.
+pub fn is_tank(data: &Data, p: &Piece) -> bool {
+    p.nation
+        .zip(p.id_code.as_deref())
+        .and_then(|(nation, code)| data.chars.row(nation, code))
+        .is_some_and(|row| row.unit_type.to_lowercase().contains("tank"))
+}

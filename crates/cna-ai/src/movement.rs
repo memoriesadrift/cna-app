@@ -1,0 +1,276 @@
+//! Moving: each stack is offered once a segment the best hex the engine
+//! says it can reach, and stays where it is unless that hex is better.
+
+use crate::intel::Intel;
+use crate::{Ai, Move, attempt};
+use cna_data::map::HexId;
+use cna_game::data::Data;
+use cna_game::order::Order;
+use cna_game::piece::{PieceId, PieceKind};
+use cna_game::reach::{Purpose, Reach};
+use cna_game::state::GameState;
+use std::collections::BTreeMap;
+
+/// Candidate hexes tried against the engine before a stack is left alone.
+const TRIES: usize = 6;
+/// What a move must gain to be worth its fuel and wear.
+const WORTH: f32 = 0.25;
+
+/// A side's pieces standing together that move as one.
+struct Body {
+    hex: HexId,
+    pieces: Vec<PieceId>,
+    /// Their TOE points, attached units included.
+    strength: f32,
+}
+
+impl Ai {
+    pub(crate) fn movement(&mut self, data: &Data, state: &mut GameState) -> Option<Move> {
+        if self.segment.as_ref() != Some(&state.clock) {
+            self.segment = Some(state.clock);
+            self.handled.clear();
+        }
+        let intel = Intel::gather(data, state, self.side);
+        loop {
+            let body = self
+                .bodies(state)
+                .into_iter()
+                .find(|b| !self.handled.contains(&b.hex))?;
+            self.handled.insert(body.hex.clone());
+            if let Some(m) = self.move_body(data, state, &intel, &body) {
+                return Some(m);
+            }
+        }
+    }
+
+    fn bodies(&self, state: &GameState) -> Vec<Body> {
+        let mut by_hex: BTreeMap<HexId, Body> = BTreeMap::new();
+        for p in state.pieces.values() {
+            if p.side != self.side || !matches!(p.kind, PieceKind::Combat | PieceKind::Hq) {
+                continue;
+            }
+            let Some(hex) = p.hex() else { continue };
+            let body = by_hex.entry(hex.clone()).or_insert_with(|| Body {
+                hex: hex.clone(),
+                pieces: vec![],
+                strength: 0.0,
+            });
+            if p.kind == PieceKind::Combat {
+                body.strength += p.toe as f32;
+            }
+            // An attached unit goes where its parent counter goes.
+            if p.attached_to.is_none() {
+                body.pieces.push(p.id.clone());
+            }
+        }
+        by_hex
+            .into_values()
+            .filter(|b| !b.pieces.is_empty())
+            .collect()
+    }
+
+    fn move_body(
+        &mut self,
+        data: &Data,
+        state: &mut GameState,
+        intel: &Intel,
+        body: &Body,
+    ) -> Option<Move> {
+        // The whole stack; failing that, each counter on its own, as when
+        // one of them may not move at all.
+        let mut groups = vec![body.pieces.clone()];
+        if state
+            .reachable(data, self.side, &body.pieces, Purpose::Move)
+            .is_err()
+            && body.pieces.len() > 1
+        {
+            groups = body.pieces.iter().map(|p| vec![p.clone()]).collect();
+        }
+        for pieces in groups {
+            let Ok(reaches) = state.reachable(data, self.side, &pieces, Purpose::Move) else {
+                continue;
+            };
+            let here = self.value(data, intel, body, &body.hex);
+            let mut scored: Vec<(f32, Reach)> = reaches
+                .into_iter()
+                // Spending past the allowance disorganises (6.21).
+                .filter(|r| r.dp == 0)
+                .map(|r| (self.value(data, intel, body, &r.hex), r))
+                .filter(|(v, _)| *v > here + WORTH)
+                .collect();
+            scored.sort_by(|a, b| b.0.total_cmp(&a.0).then_with(|| a.1.cp.cmp(&b.1.cp)));
+            for (_, reach) in scored.into_iter().take(TRIES) {
+                let order = Order::Move {
+                    pieces: pieces.clone(),
+                    path: reach.path,
+                    assault: false,
+                    fuel_from: None,
+                };
+                // A stack over its hex's ceiling would hold up the end
+                // of the segment (9.14).
+                let mut trial = state.clone();
+                if trial.apply(data, self.side, order.clone()).is_err() {
+                    continue;
+                }
+                let end = trial.pieces.get(&pieces[0]).and_then(|p| p.hex().cloned());
+                if end.is_some_and(|h| trial.over_ceiling_at(data, &h).is_some()) {
+                    continue;
+                }
+                if let Some(m) = attempt(data, state, self.side, order) {
+                    // It has had its turn, wherever it ended up.
+                    if let Some(hex) = state.pieces.get(&pieces[0]).and_then(|p| p.hex()) {
+                        self.handled.insert(hex.clone());
+                    }
+                    return Some(m);
+                }
+            }
+        }
+        None
+    }
+
+    /// How good `hex` is for `body`: nearness to what is worth having,
+    /// less the danger of ending outmatched beside the enemy.
+    fn value(&mut self, data: &Data, intel: &Intel, body: &Body, hex: &HexId) -> f32 {
+        let mut pull: f32 = 0.0;
+        for (goal, weight) in &intel.goals {
+            let d = f32::from(self.distances.get(data, hex, goal));
+            pull = pull.max(weight / (1.0 + d / 6.0));
+        }
+        let threat = intel.threat(data, hex);
+        if threat > 0.0 {
+            let odds = body.strength / threat;
+            pull += if odds >= 1.5 {
+                3.0
+            } else if odds >= 0.8 {
+                0.0
+            } else {
+                -6.0 * (1.0 - odds)
+            };
+        }
+        pull
+    }
+
+    /// Phase H: a supply unit follows the nearest fighting stack, keeping
+    /// clear of the enemy.
+    pub(crate) fn convoy(&mut self, data: &Data, state: &mut GameState) -> Option<Move> {
+        if self.segment.as_ref() != Some(&state.clock) {
+            self.segment = Some(state.clock);
+            self.handled.clear();
+        }
+        let intel = Intel::gather(data, state, self.side);
+        let front: Vec<HexId> = self.bodies(state).into_iter().map(|b| b.hex).collect();
+        let supply: Vec<(PieceId, HexId)> = state
+            .pieces
+            .values()
+            .filter(|p| p.side == self.side && p.kind == PieceKind::SupplyUnit)
+            .filter_map(|p| Some((p.id.clone(), p.hex()?.clone())))
+            .collect();
+        for (piece, at) in supply {
+            // `handled` holds one entry a hex: several supply units in a
+            // hex move as the first does, which keeps them together.
+            if !self.handled.insert(at.clone()) {
+                continue;
+            }
+            let pieces = vec![piece];
+            let Ok(reaches) = state.reachable(data, self.side, &pieces, Purpose::Move) else {
+                continue;
+            };
+            let mut nearest = |h: &HexId| {
+                front
+                    .iter()
+                    .map(|f| self.distances.get(data, h, f))
+                    .min()
+                    .unwrap_or(0)
+            };
+            let now = nearest(&at);
+            let best = reaches
+                .into_iter()
+                .filter(|r| intel.threat(data, &r.hex) == 0.0)
+                .map(|r| (nearest(&r.hex), r))
+                .filter(|(d, _)| *d < now)
+                .min_by_key(|(d, r)| (*d, r.cp));
+            if let Some((_, r)) = best {
+                let order = Order::Move {
+                    pieces,
+                    path: r.path,
+                    assault: false,
+                    fuel_from: None,
+                };
+                if let Some(m) = attempt(data, state, self.side, order) {
+                    return Some(m);
+                }
+            }
+        }
+        None
+    }
+
+    /// Pulls back a stack badly outmatched where it stands (13.2x).
+    pub(crate) fn retreat_before_assault(
+        &mut self,
+        data: &Data,
+        state: &mut GameState,
+    ) -> Option<Move> {
+        let intel = Intel::gather(data, state, self.side);
+        for body in self.bodies(state) {
+            let threat = intel.threat(data, &body.hex);
+            // Objectives are held, whatever the odds.
+            if threat < body.strength * 3.0 || intel.goals.get(&body.hex).is_some_and(|w| *w >= 7.0)
+            {
+                continue;
+            }
+            let Ok(reaches) =
+                state.reachable(data, self.side, &body.pieces, Purpose::RetreatBeforeAssault)
+            else {
+                continue;
+            };
+            let best = reaches
+                .into_iter()
+                .filter(|r| r.dp == 0 && intel.threat(data, &r.hex) < threat)
+                .min_by(|a, b| {
+                    intel
+                        .threat(data, &a.hex)
+                        .total_cmp(&intel.threat(data, &b.hex))
+                        .then_with(|| a.cp.cmp(&b.cp))
+                });
+            if let Some(r) = best {
+                let order = Order::RetreatBeforeAssault {
+                    pieces: body.pieces.clone(),
+                    path: r.path,
+                };
+                if let Some(m) = attempt(data, state, self.side, order) {
+                    return Some(m);
+                }
+            }
+        }
+        None
+    }
+
+    /// A retreat the engine orders (15.82): as far as asked, then away
+    /// from the enemy.
+    pub(crate) fn forced_retreat(
+        &mut self,
+        data: &Data,
+        state: &mut GameState,
+        pieces: &[PieceId],
+    ) -> Option<Move> {
+        let standing: Vec<PieceId> = pieces
+            .iter()
+            .filter(|id| state.pieces.get(*id).is_some_and(|p| p.hex().is_some()))
+            .cloned()
+            .collect();
+        let intel = Intel::gather(data, state, self.side);
+        let mut reaches = state
+            .reachable(data, self.side, &standing, Purpose::ForcedRetreat)
+            .ok()?;
+        reaches.sort_by(|a, b| {
+            a.short.cmp(&b.short).then_with(|| {
+                intel
+                    .threat(data, &a.hex)
+                    .total_cmp(&intel.threat(data, &b.hex))
+            })
+        });
+        reaches
+            .into_iter()
+            .find_map(|r| attempt(data, state, self.side, Order::Retreat { path: r.path }))
+    }
+}

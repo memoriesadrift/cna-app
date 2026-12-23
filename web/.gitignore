@@ -1,0 +1,7 @@
+node_modules
+dist
+src/pkg
+test-results
+playwright-report
+*.local
+dist-multiplayer
