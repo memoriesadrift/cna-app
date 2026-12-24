@@ -50,6 +50,7 @@
   const dry = $derived(here.filter((p) => l.water?.thirst?.[p.id]));
   const eaters = $derived(here.filter(isUnit));
   const harbour = $derived(hasPort(hex));
+  const engineers = $derived(eaters.filter((p) => view.harbour_engineers?.includes(p.id)));
   let docker: PieceId = $state("");
   const onHalf = $derived(eaters.filter((p) => l.rations?.half?.includes(p.id)));
   const setUp = $derived(!!view.pending && "set-up" in view.pending);
@@ -98,12 +99,12 @@
         {#if found?.poisoned}<button type="button" data-order="sweeten-well" title="5 CP; succeeds on 1 to 3 (52.17)" onclick={() => onorder({ "sweeten-well": { piece: pick(drawer, drawers) } })}>Sweeten</button>{/if}
       </p>
     {/if}
-    {#if organisation && !view.pending && eaters.length > 0 && harbour}
+    {#if organisation && !view.pending && engineers.length > 0 && harbour}
       <p data-testid="harbour">
         Harbour:
-        <select aria-label="Engineers in port" value={pick(docker, eaters)} onchange={(e) => (docker = e.currentTarget.value)}>{#each eaters as p (p.id)}<option value={p.id}>{nameOf(p)}</option>{/each}</select>
-        <button type="button" data-order="clear-port" title="Engineers win back a blocked level (55.26)" onclick={() => onorder({ "clear-port": { piece: pick(docker, eaters) } })}>Clear</button>
-        <button type="button" data-order="block-port" title="Engineers sink ships: one level (55.22)" onclick={() => onorder({ "block-port": { piece: pick(docker, eaters) } })}>Block</button>
+        <select aria-label="Engineers in port" value={pick(docker, engineers)} onchange={(e) => (docker = e.currentTarget.value)}>{#each engineers as p (p.id)}<option value={p.id}>{nameOf(p)}</option>{/each}</select>
+        <button type="button" data-order="clear-port" title="Engineers win back a blocked level (55.26)" onclick={() => onorder({ "clear-port": { piece: pick(docker, engineers) } })}>Clear</button>
+        <button type="button" data-order="block-port" title="Engineers sink ships: one level (55.22)" onclick={() => onorder({ "block-port": { piece: pick(docker, engineers) } })}>Block</button>
       </p>
     {/if}
     {#if organisation && eaters.length > 0}

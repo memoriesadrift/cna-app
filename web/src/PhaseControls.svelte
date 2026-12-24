@@ -53,7 +53,7 @@
   const endSegment = $derived(c.phase === "movement-combat" && (c.segment === "movement" || c.segment === "close-assault" || c.segment === "reserve-release"));
   const n = $derived(ticked.length);
   // Phase C under abstract supply: the first ticked supply unit takes or gives up its motorisation points (32.31).
-  const organise = $derived(c.phase === "organisation");
+  const organise = $derived(c.phase === "organisation" && !view.logistics);
   const supply = $derived(ticked.find((id) => view.pieces[id]?.kind === "supply-unit" || view.pieces[id]?.kind === "dummy-supply-unit") ?? null);
   const motorised = $derived(supply ? (view.pieces[supply].motorised ?? 0) > 0 : false);
   // With no supply unit ticked, the first ticked combat unit: a foot unit takes a point per TOE point (32.54, R-123); the engine refuses the rest.
@@ -127,7 +127,7 @@
           <button type="button" data-order="air-lift" onclick={() => onfly?.(supply)}>Fly…</button>
         {/if}
       {/if}
-      {#if view.to_act === "axis"}
+      {#if view.to_act === "axis" && !view.logistics}
         <span class="lanes" data-testid="convoy-lanes">
           Convoys: {lanes.length === 0 ? "lane 2 (Tripoli)" : lanes.map(laneName).join(" → ")}
           {#each Object.keys(LANE_PORTS).map(Number) as lane (lane)}

@@ -658,6 +658,8 @@ export interface View {
   motorisation?: Partial<Record<Side, Record<string, number>>>;
   /** The Logistics Game's supplies and trucks, the viewer's own (48.0); absent with the module off. */
   logistics?: LogisticsView;
+  /** The Logistics Game, phase C: the side to act's engineers in a port it holds (55.22, 55.26). */
+  harbour_engineers?: PieceId[];
   /** Logistics Game, the planner's own: a cargo plan to start from (56.2). */
   convoy_suggestion?: Shipment[];
   /** Logistics Game, phase J: the railway's open hexes, railhead first. */
