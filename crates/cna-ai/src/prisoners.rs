@@ -1,10 +1,10 @@
 //! The computer's answer when it takes prisoners (28.12, 28.14): a hex
 //! over 40 points is brought down to it; otherwise they stay.
 
+use cna_data::map::HexId;
 use cna_game::data::Data;
 use cna_game::order::Order;
 use cna_game::state::GameState;
-use cna_data::map::HexId;
 
 use crate::{Ai, Move, attempt};
 
@@ -30,7 +30,12 @@ impl Ai {
             .find_map(|path| {
                 let room = 40u32.saturating_sub(held(state, path.last()?));
                 let points = excess.min(room);
-                attempt(data, state, self.side, Order::ShiftPrisoners { path, points })
+                attempt(
+                    data,
+                    state,
+                    self.side,
+                    Order::ShiftPrisoners { path, points },
+                )
             })
     }
 }
