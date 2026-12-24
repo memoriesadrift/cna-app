@@ -247,6 +247,20 @@ export function formatEvent(e: Event, name: Namer = plain): string {
   if ("trucks-moved" in e) return `${truckText(e["trucks-moved"].trucks)} pass from ${name(e["trucks-moved"].from)} to ${name(e["trucks-moved"].to)}.`;
   if ("dump-built" in e) return `A dump is laid out in ${e["dump-built"].hex}.`;
   if ("dump-blown" in e) return `${e["dump-blown"].percent}% of a dump is blown up.`;
+  if ("trucks-broke-down" in e) {
+    const d = e["trucks-broke-down"];
+    const n = (d.trucks.light ?? 0) + (d.trucks.medium ?? 0) + (d.trucks.heavy ?? 0);
+    return n === 0 ? `${name(d.piece)}'s trucks check for breakdown: none stop.` : `${name(d.piece)} leaves ${truckText(d.trucks)} broken down.`;
+  }
+  if ("trucks-abandoned" in e) return `${name(e["trucks-abandoned"].piece)} abandons ${truckText(e["trucks-abandoned"].trucks)} in the salt marsh at ${e["trucks-abandoned"].hex}.`;
+  if ("trucks-recovered" in e) return `${name(e["trucks-recovered"].piece)} recovers ${truckText(e["trucks-recovered"].trucks)} from ${e["trucks-recovered"].hex}.`;
+  if ("trucks-repaired" in e) {
+    const d = e["trucks-repaired"];
+    const n = (d.trucks.light ?? 0) + (d.trucks.medium ?? 0) + (d.trucks.heavy ?? 0);
+    return n === 0 ? `No truck is repaired at ${d.hex}.` : `${truckText(d.trucks)} are repaired at ${d.hex}.`;
+  }
+  if ("trucks-captured" in e) return `${name(e["trucks-captured"].piece)}'s trucks are captured.`;
+  if ("truck-wrecks-captured" in e) return `Broken-down trucks at ${e["truck-wrecks-captured"].hex} are captured.`;
   if ("dump-captured" in e) return `The dump in ${e["dump-captured"].hex} is taken.`;
   if ("ammunition-short" in e) return `${name(e["ammunition-short"].piece)} has no ammunition in range and does not defend.`;
   if ("supply-unit-spent" in e) return `${name(e["supply-unit-spent"].piece)} is empty and removed.`;

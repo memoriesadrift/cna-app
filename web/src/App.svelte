@@ -430,6 +430,12 @@
     return run;
   }
 
+  /** A dump to be blown by a unit of the stack as it retreats (54.14). */
+  let blowing: { blower: PieceId; dump: PieceId } | null = $state(null);
+  $effect(() => {
+    if (!view?.pending || !("retreat-before-assault" in view.pending)) blowing = null;
+  });
+
   /** The ticked stack along `path`, as the order the moment calls for. */
   async function sendPath(path: HexId[]): Promise<boolean> {
     if (!purpose || ticked.length === 0) return false;
@@ -437,7 +443,9 @@
       purpose === "react"
         ? { react: { pieces: ticked, path } }
         : purpose === "retreat-before-assault"
-          ? { "retreat-before-assault": { pieces: ticked, path } }
+          ? blowing && ticked.includes(blowing.blower)
+            ? { "retreat-and-blow": { pieces: ticked, path, ...blowing } }
+            : { "retreat-before-assault": { pieces: ticked, path } }
           : purpose === "forced-retreat"
             ? { retreat: { path } }
             : purpose === "rail"
@@ -882,7 +890,7 @@
           {#if purpose}
             <MovePanel {view} {purpose} {ticked} {reaches} {fuelSources} bind:fuelPick hovered={hover} refusal={reach.illegal} bind:assault {custom} {onMap} {offMap} {raid} {dumps} onsend={() => sendPath(custom)} onclear={() => (custom = [])} {onoffmap} onorder={(o) => send(o)} bind:railStops bind:stopping />
           {/if}
-          {#if view.logistics && hex}<LogisticsPanel {view} {hex} onorder={(o) => send(o)} />{/if}
+          {#if view.logistics && hex}<LogisticsPanel {view} {hex} bind:blowing onorder={(o) => send(o)} />{/if}
           <StackPanel {view} {hex} {ticked} {ontoggle} takeBack={placedNow} onorder={async (o) => {
             if ((await send(o)) && typeof o === "object" && "unplace" in o) {
               placedNow = placedNow.filter((id) => id !== o.unplace.piece);

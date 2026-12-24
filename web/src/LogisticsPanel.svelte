@@ -5,7 +5,7 @@
   import { stockText, truckText, type SupplySource } from "./logistics";
   import type { HexId, Order, Piece, PieceId, View } from "./types";
 
-  let { view, hex, onorder }: { view: View; hex: HexId; onorder: (o: Order) => void } = $props();
+  let { view, hex, onorder, blowing = $bindable(null) }: { view: View; hex: HexId; onorder: (o: Order) => void; blowing?: { blower: PieceId; dump: PieceId } | null } = $props();
 
   const here = $derived(Object.values(view.pieces).filter((p) => p.side === view.to_act && typeof p.location === "object" && "hex" in p.location && p.location.hex === hex));
   const l = $derived(view.logistics ?? {});
@@ -42,6 +42,20 @@
   let blown: PieceId = $state("");
   let extra = $state(0);
 
+  const setUp = $derived(!!view.pending && "set-up" in view.pending);
+  const retreating = $derived(!!view.pending && "retreat-before-assault" in view.pending);
+  const broken = $derived((l.wrecks?.[hex] ?? []).filter((w) => w.side === view.to_act));
+  const abandoned = $derived(Object.entries(l.wrecks ?? {}).filter(([, w]) => w.some((x) => x.abandoned)).map(([h]) => h));
+  let recoverer: PieceId = $state("");
+  let recoverHex: HexId = $state("");
+  let loading: PieceId = $state("");
+  let load = $state({ fuel: 0, ammo: 0, stores: 0, water: 0 });
+  // The inputs start at what the chosen trucks hold.
+  $effect(() => {
+    const held = l.lots?.[pick(loading, truckers)]?.cargo ?? {};
+    load = { fuel: held.fuel ?? 0, ammo: held.ammo ?? 0, stores: held.stores ?? 0, water: held.water ?? 0 };
+  });
+
   // A choice gone from the hex falls back to the first left.
   const pick = (chosen: PieceId, list: Piece[]) => (list.some((p) => p.id === chosen) ? chosen : (list[0]?.id ?? ""));
   const source = $derived(from === "base" && view.to_act === "cw" ? "base" : pick(from, sources) || (view.to_act === "cw" ? "base" : ""));
@@ -53,7 +67,7 @@
   }
 </script>
 
-{#if view.to_act && here.length > 0 && (sources.length > 0 || builders.length > 0)}
+{#if view.to_act && (broken.length > 0 || (here.length > 0 && (sources.length > 0 || builders.length > 0)))}
   <section class="panel" data-testid="logistics-panel">
     <h3>Trucks and dumps in {hex}</h3>
     <ul>
@@ -62,6 +76,34 @@
         <li data-holder={p.id}>{nameOf(p)}: {lot ? `${truckText(lot.trucks)}, ${stockText(lot.cargo ?? {})}` : stockText(l.dumps?.[p.id] ?? {})}</li>
       {/each}
     </ul>
+    {#each broken as w}
+      <p data-testid="truck-wreck">{truckText(w.trucks)} {w.abandoned ? "abandoned" : "broken down"} here{w.cargo ? `: ${stockText(w.cargo)}` : ""}
+        {#if phase === "repair" && !w.abandoned}<button type="button" data-order="repair-trucks" title="One die (22.23)" onclick={() => onorder({ "repair-trucks": { hex } })}>Repair</button>{/if}
+      </p>
+    {/each}
+    {#if setUp && truckers.length > 0}
+      <p>
+        <label>Load the trucks of <select value={pick(loading, truckers)} onchange={(e) => (loading = e.currentTarget.value)} data-testid="load-piece">{#each truckers as p (p.id)}<option value={p.id}>{nameOf(p)}</option>{/each}</select></label>
+        <label>fuel <input type="number" min="0" bind:value={load.fuel} data-testid="load-fuel" /></label>
+        <label>ammo <input type="number" min="0" bind:value={load.ammo} data-testid="load-ammo" /></label>
+        <label>stores <input type="number" min="0" bind:value={load.stores} data-testid="load-stores" /></label>
+        <label>water <input type="number" min="0" bind:value={load.water} data-testid="load-water" /></label>
+        <button type="button" data-order="load-trucks" title="Free at set-up, in place of what they hold (59.45)" onclick={() => onorder({ "load-trucks": { piece: pick(loading, truckers), cargo: { fuel: load.fuel || 0, ammo: load.ammo || 0, stores: load.stores || 0, water: load.water || 0 } } })}>Load</button>
+      </p>
+    {/if}
+    {#if (organisation || phase === "movement-combat") && !retreating && abandoned.length > 0 && builders.length > 0}
+      <p>
+        <label>Recover abandoned trucks at <select value={abandoned.includes(recoverHex) ? recoverHex : abandoned[0]} onchange={(e) => (recoverHex = e.currentTarget.value)} data-testid="recover-hex">{#each abandoned as h (h)}<option value={h}>{h}</option>{/each}</select></label>
+        <label>by <select value={pick(recoverer, builders)} onchange={(e) => (recoverer = e.currentTarget.value)} data-testid="recover-by">{#each builders as p (p.id)}<option value={p.id}>{nameOf(p)}</option>{/each}</select></label>
+        <button type="button" data-order="recover-trucks" title="An engineer unit next to them, 10 CP (53.32)" onclick={() => onorder({ "recover-trucks": { piece: pick(recoverer, builders), hex: abandoned.includes(recoverHex) ? recoverHex : abandoned[0] } })}>Recover</button>
+      </p>
+    {/if}
+    {#if retreating && dumps.length > 0 && blowers.length > 0}
+      <p>
+        <label><input type="checkbox" data-testid="blow-leaving" checked={blowing !== null} onchange={(e) => (blowing = e.currentTarget.checked ? { blower: pick(blower, blowers), dump: pick(blown, dumps) } : null)} /> Blow the dump as the stack retreats (54.14)</label>
+        {#if blowing}<span class="hint">by {nameOf(view.pieces[blowing.blower])}: tick it in the stack, then click where to go</span>{/if}
+      </p>
+    {/if}
     {#if organising && (sources.length > 0 || view.to_act === "cw") && targets.length > 0}
       <p>
         <label>Move <input type="number" min="1" bind:value={points} data-testid="transfer-points" /></label>
@@ -104,7 +146,7 @@
         <button type="button" data-order="build-dump" title={dummy ? "2 CP" : "3 CP and 10 stores from the hex (R-018)"} onclick={() => onorder({ "build-dump": { piece: pick(builder, builders), dummy } })}>Build</button>
       </p>
     {/if}
-    {#if (organisation || phase === "movement-combat") && dumps.length > 0 && blowers.length > 0}
+    {#if (organisation || phase === "movement-combat") && !retreating && dumps.length > 0 && blowers.length > 0}
       <p>
         <label>Blow <select value={pick(blown, dumps)} onchange={(e) => (blown = e.currentTarget.value)} data-testid="blow-dump">{#each dumps as p (p.id)}<option value={p.id}>{nameOf(p)}</option>{/each}</select></label>
         <label>by <select value={pick(blower, blowers)} onchange={(e) => (blower = e.currentTarget.value)} data-testid="blow-by">{#each blowers as p (p.id)}<option value={p.id}>{nameOf(p)}</option>{/each}</select></label>

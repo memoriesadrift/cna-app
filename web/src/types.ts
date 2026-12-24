@@ -203,6 +203,10 @@ export type Order =
   | { "build-dump": { piece: PieceId; dummy?: boolean } }
   | { "blow-dump": { piece: PieceId; dump: PieceId; extra?: number } }
   | { "destroy-supply": { hex: HexId } }
+  | { "load-trucks": { piece: PieceId; cargo: Stock } }
+  | { "repair-trucks": { hex: HexId } }
+  | { "recover-trucks": { piece: PieceId; hex: HexId } }
+  | { "retreat-and-blow": { pieces: PieceId[]; path: HexId[]; blower: PieceId; dump: PieceId } }
   | { attach: { piece: PieceId; to: PieceId } }
   | { detach: { piece: PieceId } }
   | { reassign: { piece: PieceId } }
@@ -439,6 +443,12 @@ export type Event =
   | { "trucks-moved": { from: PieceId; to: PieceId; trucks: TruckPoints; cargo: Stock } }
   | { "dump-built": { piece: PieceId; hex: HexId } }
   | { "dump-blown": { piece: PieceId; percent: number; lost?: Stock } }
+  | { "trucks-broke-down": { piece: PieceId; reading: number; percent: number; trucks: TruckPoints } }
+  | { "trucks-abandoned": { piece: PieceId; hex: HexId; trucks: TruckPoints } }
+  | { "trucks-recovered": { piece: PieceId; hex: HexId; trucks: TruckPoints; cargo: Stock } }
+  | { "trucks-repaired": { side: Side; hex: HexId; trucks: TruckPoints } }
+  | { "trucks-captured": { piece: PieceId; by: PieceId; trucks?: TruckPoints } }
+  | { "truck-wrecks-captured": { side: Side; hex: HexId; trucks?: TruckPoints } }
   | { "dump-captured": { piece: PieceId; hex: HexId; lost?: Stock } }
   | { "supply-unit-spent": { piece: PieceId } }
   | { "supply-destroyed": { piece: PieceId } }

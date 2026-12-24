@@ -20,6 +20,16 @@ export interface LogisticsView {
   held?: Record<PieceId, { fuel?: number; ammo?: number }>;
   lots?: Record<PieceId, { trucks: TruckPoints; cargo?: Stock }>;
   dumps?: Record<PieceId, Stock>;
+  /** Broken-down and abandoned trucks by hex; an enemy's show only that they are there. */
+  wrecks?: Record<string, TruckWreck[]>;
+}
+
+export interface TruckWreck {
+  side: "axis" | "cw";
+  trucks: TruckPoints;
+  cargo?: Stock;
+  tanks?: number;
+  abandoned?: boolean;
 }
 
 export type SupplySource = "base" | "own" | { dump: PieceId } | { trucks: PieceId };
