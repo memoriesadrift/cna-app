@@ -256,6 +256,9 @@ export type Order =
   | { absorb: { piece: PieceId; weapon: string; points: number } }
   | { "plan-replacements": { nation: string; item: string; points: number; stage: number; port: string } }
   | { "move-replacements": { from: HexId; path: HexId[]; name: string; points: number } }
+  | { "move-squadron": { squadron: number; path: HexId[]; tow: { weapon: string; points: number; destroyed: boolean }[] } }
+  | { "squadron-reserve": { squadron: number; name: string; points: number; load: boolean } }
+  | { "squadron-repair": { squadron: number; weapon: string } }
   | { build: { item: BuildItem; hex: HexId; builders: PieceId[] } }
   | { "detail-guards": { piece: PieceId; points: number } }
   | { "release-guards": { piece: PieceId; points: number } }
@@ -558,6 +561,10 @@ export type Event =
   | { replacements_moved: { side: Side; path: HexId[]; name: string; points: number } }
   | { production_rolled: { side: Side; turn: number; trucks: { light: number; medium: number; heavy: number }; infantry: number } }
   | { production_trucks: { side: Side; hex: HexId; trucks: { light: number; medium: number; heavy: number } } }
+  | { squadron_moved: { side: Side; squadron: number; path: HexId[]; towed: number } }
+  | { squadron_reserve: { side: Side; squadron: number; name: string; points: number; load: boolean } }
+  | { squadron_repaired: { side: Side; squadron: number; hex: HexId; weapon: string; dice: number[]; repaired: number } }
+  | { squadron_eliminated: { side: Side; squadron: number; hex: HexId; returns: number } }
   | { "loss-order-set": { piece: PieceId; weapons: string[] } }
   | { "broke-down": { piece: PieceId; weapon: string; reading: number; percent: number; points: number } }
   | { eliminated: { piece: PieceId } }
@@ -743,6 +750,9 @@ export interface View {
   /** The Commonwealth, to act in a campaign game: the units it may withdraw voluntarily, those it may bring back, and its net withdrawal half-points (20.9, 64.75). */
   /** Pieces out of the game by withdrawal, as they left: the Commonwealth's own view (20.8x, 64.75). */
   withdrawn?: Record<PieceId, Piece>;
+  squadrons?: { id: number; side: Side; at: Location; reserve?: Record<string, number>; returns?: number }[];
+  squadron_moves?: [number, HexId[][]][];
+  squadron_repairs?: [number, string, number][];
   production?: {
     lots?: { side: Side; nation: string; item: string; points: number; turn: number; stage: number; port: string; landed?: boolean }[];
     training?: { side: Side; hex: HexId; name: string; points: number; left: number }[];

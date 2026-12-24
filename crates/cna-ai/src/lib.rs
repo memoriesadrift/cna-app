@@ -133,11 +133,14 @@ impl Ai {
                 .handle_supplies(data, state)
                 .or_else(|| self.move_freight(data, state))
                 .or_else(|| self.drive_convoys(data, state))
-                .or_else(|| self.forward_replacements(data, state)),
+                .or_else(|| self.forward_replacements(data, state))
+                .or_else(|| self.move_squadrons(data, state)),
             Phase::Rail if state.modules.logistics_game => self.rail_freight(data, state),
+            Phase::Repair => self.squadron_repairs(data, state),
             Phase::TruckConvoy => self
                 .convoy(data, state)
-                .or_else(|| self.forward_replacements(data, state)),
+                .or_else(|| self.forward_replacements(data, state))
+                .or_else(|| self.move_squadrons(data, state)),
             _ => None,
         }
     }

@@ -240,6 +240,10 @@ export function formatEvent(e: Event, name: Namer = plain): string {
   if ("replacements_moved" in e) return `${e.replacements_moved.points} ${e.replacements_moved.name} points move to ${e.replacements_moved.path[e.replacements_moved.path.length - 1]}.`;
   if ("production_rolled" in e) return `Production for Game-Turn ${e.production_rolled.turn}: ${e.production_rolled.infantry} infantry points; trucks ${e.production_rolled.trucks.light} light, ${e.production_rolled.trucks.medium} medium, ${e.production_rolled.trucks.heavy} heavy.`;
   if ("production_trucks" in e) return `New trucks reach Cairo: ${e.production_trucks.trucks.light} light, ${e.production_trucks.trucks.medium} medium, ${e.production_trucks.trucks.heavy} heavy.`;
+  if ("squadron_moved" in e) return `Repair squadron ${e.squadron_moved.squadron} moves to ${e.squadron_moved.path[e.squadron_moved.path.length - 1]}${e.squadron_moved.towed ? `, towing ${e.squadron_moved.towed} tank points` : ""}.`;
+  if ("squadron_reserve" in e) return `Repair squadron ${e.squadron_reserve.squadron} ${e.squadron_reserve.load ? "takes" : "hands over"} ${e.squadron_reserve.points} ${e.squadron_reserve.name}.`;
+  if ("squadron_repaired" in e) return `Repair squadron ${e.squadron_repaired.squadron} repairs ${e.squadron_repaired.repaired} of ${e.squadron_repaired.dice.length} destroyed ${e.squadron_repaired.weapon} at ${e.squadron_repaired.hex}.`;
+  if ("squadron_eliminated" in e) return `Repair squadron ${e.squadron_eliminated.squadron} is caught at ${e.squadron_eliminated.hex} and lost until Game-Turn ${e.squadron_eliminated.returns}.`;
   if ("absorbed" in e) return `${name(e.absorbed.piece)} absorbs ${e.absorbed.points} ${replacementName(e.absorbed.weapon)} points for ${e.absorbed.cp} CP.`;
   if ("equipment-captured" in e) {
     const d = e["equipment-captured"];
