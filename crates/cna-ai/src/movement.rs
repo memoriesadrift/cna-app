@@ -275,6 +275,7 @@ impl Ai {
                 let order = Order::RetreatBeforeAssault {
                     pieces: body.pieces.clone(),
                     path: r.path,
+                    fuel_from: None,
                 };
                 if let Some(m) = attempt(data, state, self.side, order) {
                     return Some(m);
@@ -310,8 +311,16 @@ impl Ai {
                     .then_with(|| a.cp.cmp(&b.cp))
             })
         });
-        reaches
-            .into_iter()
-            .find_map(|r| attempt(data, state, self.side, Order::Retreat { path: r.path }))
+        reaches.into_iter().find_map(|r| {
+            attempt(
+                data,
+                state,
+                self.side,
+                Order::Retreat {
+                    path: r.path,
+                    fuel_from: None,
+                },
+            )
+        })
     }
 }
