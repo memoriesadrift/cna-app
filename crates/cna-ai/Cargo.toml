@@ -10,5 +10,4 @@ cna-data = { path = "../../vendor/engine/crates/cna-data" }
 cna-game = { path = "../../vendor/engine/crates/cna-game" }
 
 [dev-dependencies]
-serde_json = { workspace = true }
 anyhow = { workspace = true }
