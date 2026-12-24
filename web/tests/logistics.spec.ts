@@ -50,3 +50,32 @@ test("a unit's supplies show in its stack, and a move quotes and pays its fuel",
   await page.locator(`polygon.hex[data-hex="${target}"]`).click();
   await expect(page.getByTestId("log-entries").locator("li.event").filter({ hasText: /draws \d+ fuel from / }).first()).toBeVisible();
 });
+
+test("phase C: trucks leave a unit as a convoy, and a dummy dump is laid out (53.11, 54.11)", async ({ page }) => {
+  await openFixture(page, "logistics-organisation");
+  // A unit of the side to act with a truck point to spare, and no dump with it.
+  const found = await page.evaluate(() => {
+    const view: View = window.__cna.view();
+    const dumpHexes = new Set(Object.values(view.pieces).flatMap((p) => ((p.kind === "dump" || p.kind === "dummy-dump") && typeof p.location === "object" && "hex" in p.location ? [p.location.hex] : [])));
+    for (const [id, lot] of Object.entries(view.logistics?.lots ?? {})) {
+      const p = view.pieces[id];
+      if (p?.side === view.to_act && p.kind === "combat" && typeof p.location === "object" && "hex" in p.location && !dumpHexes.has(p.location.hex)) {
+        const k = (["light", "medium", "heavy"] as const).find((k) => (lot.trucks[k] ?? 0) > 0);
+        if (k) return { id, hex: p.location.hex, k };
+      }
+    }
+    return null;
+  });
+  expect(found).not.toBeNull();
+  await clickHex(page, found!.hex);
+  const panel = page.getByTestId("logistics-panel");
+  await panel.getByTestId("detach-from").selectOption(found!.id);
+  await panel.getByTestId(`detach-${found!.k}`).fill("1");
+  await panel.locator('[data-order="detach-trucks"]').click();
+  const log = page.getByTestId("log-entries").locator("li.event");
+  await expect(log.filter({ hasText: /truck points pass from / })).toHaveCount(1);
+  await expect(panel.getByTestId("attach-convoy")).toBeVisible();
+  await panel.getByTestId("build-dummy").check();
+  await panel.locator('[data-order="build-dump"]').click();
+  await expect(log.filter({ hasText: `A dump is laid out in ${found!.hex}.` })).toHaveCount(1);
+});

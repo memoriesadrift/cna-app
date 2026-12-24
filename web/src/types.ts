@@ -3,7 +3,7 @@
 // as serde writes them. If these drift from the Rust, generating them
 // (tsify / ts-rs) is the later option (slice plan, task 3).
 
-import type { LogisticsView, Stock, SupplySource } from "./logistics.ts";
+import type { LogisticsView, Stock, SupplySource, TruckPoints } from "./logistics.ts";
 
 export type Side = "axis" | "cw";
 export type HexId = string;
@@ -85,7 +85,7 @@ export type Location =
   | { port: string }
   | "eliminated";
 
-export type PieceKind = "combat" | "hq" | "commander" | "supply-unit" | "dummy-supply-unit" | "dump" | "dummy-dump" | "raider" | "ship" | "blockship";
+export type PieceKind = "combat" | "hq" | "commander" | "supply-unit" | "dummy-supply-unit" | "dump" | "dummy-dump" | "convoy" | "raider" | "ship" | "blockship";
 export type Equivalent = "brigade" | "battalion" | "company" | "hq" | "by-unit";
 export type Reserve = "I" | "II";
 
@@ -197,6 +197,11 @@ export type Order =
   | { "designate-reserve": { pieces: PieceId[] } }
   | { "release-reserve": { pieces: PieceId[] } }
   | "end-segment"
+  | { "transfer-supply": { from: SupplySource; to: PieceId; supply: "fuel" | "ammo" | "stores" | "water"; points: number } }
+  | { "detach-trucks": { piece: PieceId; trucks: TruckPoints; cargo?: Stock } }
+  | { "attach-trucks": { convoy: PieceId; piece: PieceId } }
+  | { "build-dump": { piece: PieceId; dummy?: boolean } }
+  | { "blow-dump": { piece: PieceId; dump: PieceId; extra?: number } }
   | { "destroy-supply": { hex: HexId } }
   | { attach: { piece: PieceId; to: PieceId } }
   | { detach: { piece: PieceId } }
@@ -430,6 +435,10 @@ export type Event =
   | { "supply-drawn": { piece: PieceId; from: SupplySource; supply: "fuel" | "ammo" | "stores" | "water"; points: number } }
   | { "supply-lost": { piece: PieceId; stock: Stock } }
   | { "trucks-loaded": { piece: PieceId; cargo: Stock } }
+  | { "supply-transferred": { from: SupplySource; to: PieceId; supply: "fuel" | "ammo" | "stores" | "water"; points: number } }
+  | { "trucks-moved": { from: PieceId; to: PieceId; trucks: TruckPoints; cargo: Stock } }
+  | { "dump-built": { piece: PieceId; hex: HexId } }
+  | { "dump-blown": { piece: PieceId; percent: number; lost?: Stock } }
   | { "dump-captured": { piece: PieceId; hex: HexId; lost?: Stock } }
   | { "supply-unit-spent": { piece: PieceId } }
   | { "supply-destroyed": { piece: PieceId } }

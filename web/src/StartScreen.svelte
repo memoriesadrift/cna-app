@@ -82,7 +82,7 @@
       </p>
       {#if logistics}
         <p class="where" data-testid="logistics-note">
-          Supply points in place of supply units: every vehicle burns fuel and every shot costs ammunition, from dumps and trucks in the unit's own hex. Stores, water, convoys, ports, evaporation and breaking down of trucks are not played yet, and the computer does not manage supply.
+          Supply points in place of supply units: every vehicle burns fuel and every shot costs ammunition, from dumps and trucks in the unit's own hex, with truck convoys and supply dumps to run. Stores and water consumption, naval convoys, ports, evaporation and truck breakdown are not played yet, and the computer does not manage supply.
         </p>
       {/if}
     {/if}

@@ -1,7 +1,7 @@
 // One English line per engine Event for the log panel (spec, *Log*).
 // Exhaustive: a new variant in `types.ts` fails `tsc` at the `never`.
 // Our own words, never the rulebook's.
-import { fromText, stockText } from "./logistics";
+import { fromText, stockText, truckText } from "./logistics";
 import { itemName } from "./construction";
 import { PHASE_NAMES, SEGMENT_NAMES, sideName } from "./clock";
 import { laneName } from "./supply";
@@ -240,6 +240,13 @@ export function formatEvent(e: Event, name: Namer = plain): string {
   }
   if ("supply-lost" in e) return `${name(e["supply-lost"].piece)} loses supplies: ${stockText(e["supply-lost"].stock)}.`;
   if ("trucks-loaded" in e) return `${name(e["trucks-loaded"].piece)}'s trucks are loaded: ${stockText(e["trucks-loaded"].cargo)}.`;
+  if ("supply-transferred" in e) {
+    const d = e["supply-transferred"];
+    return `${d.points} ${d.supply === "ammo" ? "ammunition" : d.supply} moved to ${name(d.to)} from ${fromText(d.from, name)}.`;
+  }
+  if ("trucks-moved" in e) return `${truckText(e["trucks-moved"].trucks)} pass from ${name(e["trucks-moved"].from)} to ${name(e["trucks-moved"].to)}.`;
+  if ("dump-built" in e) return `A dump is laid out in ${e["dump-built"].hex}.`;
+  if ("dump-blown" in e) return `${e["dump-blown"].percent}% of a dump is blown up.`;
   if ("dump-captured" in e) return `The dump in ${e["dump-captured"].hex} is taken.`;
   if ("ammunition-short" in e) return `${name(e["ammunition-short"].piece)} has no ammunition in range and does not defend.`;
   if ("supply-unit-spent" in e) return `${name(e["supply-unit-spent"].piece)} is empty and removed.`;

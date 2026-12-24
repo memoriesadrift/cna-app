@@ -111,6 +111,62 @@
   "attachment_tracked": true,
   "logistics": {
     "held": {
+      "supply:axis:10": {
+        "fuel": 256,
+        "ammo": 0
+      },
+      "supply:axis:11": {
+        "fuel": 250,
+        "ammo": 0
+      },
+      "supply:axis:12": {
+        "fuel": 242,
+        "ammo": 0
+      },
+      "supply:axis:13": {
+        "fuel": 242,
+        "ammo": 0
+      },
+      "supply:axis:9": {
+        "fuel": 1280,
+        "ammo": 0
+      },
+      "supply:cw:10": {
+        "fuel": 98,
+        "ammo": 0
+      },
+      "supply:cw:11": {
+        "fuel": 98,
+        "ammo": 0
+      },
+      "supply:cw:12": {
+        "fuel": 90,
+        "ammo": 0
+      },
+      "supply:cw:4": {
+        "fuel": 300,
+        "ammo": 0
+      },
+      "supply:cw:5": {
+        "fuel": 54,
+        "ammo": 0
+      },
+      "supply:cw:6": {
+        "fuel": 54,
+        "ammo": 0
+      },
+      "supply:cw:7": {
+        "fuel": 46,
+        "ammo": 0
+      },
+      "supply:cw:8": {
+        "fuel": 46,
+        "ammo": 0
+      },
+      "supply:cw:9": {
+        "fuel": 104,
+        "ammo": 0
+      },
       "unit:cw:1-6-rajrf": {
         "fuel": 18,
         "ammo": 6
@@ -1217,6 +1273,188 @@
       }
     },
     "lots": {
+      "supply:axis:10": {
+        "trucks": {
+          "light": 8,
+          "medium": 25,
+          "heavy": 7
+        },
+        "cargo": {
+          "fuel": 2575,
+          "ammo": 86,
+          "stores": 0,
+          "water": 0
+        }
+      },
+      "supply:axis:11": {
+        "trucks": {
+          "light": 8,
+          "medium": 25,
+          "heavy": 6
+        },
+        "cargo": {
+          "fuel": 2450,
+          "ammo": 82,
+          "stores": 0,
+          "water": 0
+        }
+      },
+      "supply:axis:12": {
+        "trucks": {
+          "light": 7,
+          "medium": 25,
+          "heavy": 6
+        },
+        "cargo": {
+          "fuel": 2425,
+          "ammo": 81,
+          "stores": 0,
+          "water": 0
+        }
+      },
+      "supply:axis:13": {
+        "trucks": {
+          "light": 7,
+          "medium": 25,
+          "heavy": 6
+        },
+        "cargo": {
+          "fuel": 2425,
+          "ammo": 81,
+          "stores": 0,
+          "water": 0
+        }
+      },
+      "supply:axis:9": {
+        "trucks": {
+          "light": 25,
+          "medium": 140,
+          "heavy": 40
+        },
+        "cargo": {
+          "fuel": 14025,
+          "ammo": 465,
+          "stores": 0,
+          "water": 0
+        }
+      },
+      "supply:cw:10": {
+        "trucks": {
+          "light": 4,
+          "medium": 10,
+          "heavy": 1
+        },
+        "cargo": {
+          "fuel": 825,
+          "ammo": 28,
+          "stores": 0,
+          "water": 0
+        }
+      },
+      "supply:cw:11": {
+        "trucks": {
+          "light": 4,
+          "medium": 10,
+          "heavy": 1
+        },
+        "cargo": {
+          "fuel": 825,
+          "ammo": 28,
+          "stores": 0,
+          "water": 0
+        }
+      },
+      "supply:cw:12": {
+        "trucks": {
+          "light": 3,
+          "medium": 10,
+          "heavy": 1
+        },
+        "cargo": {
+          "fuel": 800,
+          "ammo": 27,
+          "stores": 0,
+          "water": 0
+        }
+      },
+      "supply:cw:4": {
+        "trucks": {
+          "light": 0,
+          "medium": 40,
+          "heavy": 10
+        },
+        "cargo": {
+          "fuel": 3650,
+          "ammo": 120,
+          "stores": 0,
+          "water": 0
+        }
+      },
+      "supply:cw:5": {
+        "trucks": {
+          "light": 3,
+          "medium": 5,
+          "heavy": 0
+        },
+        "cargo": {
+          "fuel": 375,
+          "ammo": 13,
+          "stores": 0,
+          "water": 0
+        }
+      },
+      "supply:cw:6": {
+        "trucks": {
+          "light": 3,
+          "medium": 5,
+          "heavy": 0
+        },
+        "cargo": {
+          "fuel": 375,
+          "ammo": 13,
+          "stores": 0,
+          "water": 0
+        }
+      },
+      "supply:cw:7": {
+        "trucks": {
+          "light": 2,
+          "medium": 5,
+          "heavy": 0
+        },
+        "cargo": {
+          "fuel": 350,
+          "ammo": 12,
+          "stores": 0,
+          "water": 0
+        }
+      },
+      "supply:cw:8": {
+        "trucks": {
+          "light": 2,
+          "medium": 5,
+          "heavy": 0
+        },
+        "cargo": {
+          "fuel": 350,
+          "ammo": 12,
+          "stores": 0,
+          "water": 0
+        }
+      },
+      "supply:cw:9": {
+        "trucks": {
+          "light": 4,
+          "medium": 10,
+          "heavy": 2
+        },
+        "cargo": {
+          "fuel": 950,
+          "ammo": 32,
+          "stores": 0,
+          "water": 0
+        }
+      },
       "unit:cw:1-6-rajrf": {
         "trucks": {
           "light": 0,
@@ -3564,8 +3802,8 @@
     "ledger": {
       "axis": {
         "received": {
-          "fuel": 37852,
-          "ammo": 5425,
+          "fuel": 64022,
+          "ammo": 6220,
           "stores": 3650,
           "water": 400
         },
@@ -3596,8 +3834,8 @@
       },
       "cw": {
         "received": {
-          "fuel": 17140,
-          "ammo": 2696,
+          "fuel": 26530,
+          "ammo": 2981,
           "stores": 4600,
           "water": 0
         },
@@ -3918,6 +4156,102 @@
       "contact": false,
       "engaged": false
     },
+    "supply:axis:10": {
+      "id": "supply:axis:10",
+      "side": "axis",
+      "kind": "convoy",
+      "nation": null,
+      "id_code": null,
+      "parent": null,
+      "toe": 0,
+      "cpa": "30",
+      "morale": null,
+      "status": null,
+      "equivalent": null,
+      "location": {
+        "hex": "B0833"
+      },
+      "cp_spent": 0.0,
+      "cp_enemy_half": 0.0,
+      "cohesion": {
+        "level": 0,
+        "dp_tally": 0
+      },
+      "contact": false,
+      "engaged": false
+    },
+    "supply:axis:11": {
+      "id": "supply:axis:11",
+      "side": "axis",
+      "kind": "convoy",
+      "nation": null,
+      "id_code": null,
+      "parent": null,
+      "toe": 0,
+      "cpa": "30",
+      "morale": null,
+      "status": null,
+      "equivalent": null,
+      "location": {
+        "hex": "B0833"
+      },
+      "cp_spent": 0.0,
+      "cp_enemy_half": 0.0,
+      "cohesion": {
+        "level": 0,
+        "dp_tally": 0
+      },
+      "contact": false,
+      "engaged": false
+    },
+    "supply:axis:12": {
+      "id": "supply:axis:12",
+      "side": "axis",
+      "kind": "convoy",
+      "nation": null,
+      "id_code": null,
+      "parent": null,
+      "toe": 0,
+      "cpa": "30",
+      "morale": null,
+      "status": null,
+      "equivalent": null,
+      "location": {
+        "hex": "B0833"
+      },
+      "cp_spent": 0.0,
+      "cp_enemy_half": 0.0,
+      "cohesion": {
+        "level": 0,
+        "dp_tally": 0
+      },
+      "contact": false,
+      "engaged": false
+    },
+    "supply:axis:13": {
+      "id": "supply:axis:13",
+      "side": "axis",
+      "kind": "convoy",
+      "nation": null,
+      "id_code": null,
+      "parent": null,
+      "toe": 0,
+      "cpa": "30",
+      "morale": null,
+      "status": null,
+      "equivalent": null,
+      "location": {
+        "hex": "B0833"
+      },
+      "cp_spent": 0.0,
+      "cp_enemy_half": 0.0,
+      "cohesion": {
+        "level": 0,
+        "dp_tally": 0
+      },
+      "contact": false,
+      "engaged": false
+    },
     "supply:axis:2": {
       "id": "supply:axis:2",
       "side": "axis",
@@ -4086,6 +4420,30 @@
       "contact": false,
       "engaged": false
     },
+    "supply:axis:9": {
+      "id": "supply:axis:9",
+      "side": "axis",
+      "kind": "convoy",
+      "nation": null,
+      "id_code": null,
+      "parent": null,
+      "toe": 0,
+      "cpa": "30",
+      "morale": null,
+      "status": null,
+      "equivalent": null,
+      "location": {
+        "box": "tripoli"
+      },
+      "cp_spent": 0.0,
+      "cp_enemy_half": 0.0,
+      "cohesion": {
+        "level": 0,
+        "dp_tally": 0
+      },
+      "contact": false,
+      "engaged": false
+    },
     "supply:axis:dummy-1": {
       "id": "supply:axis:dummy-1",
       "side": "axis",
@@ -4158,6 +4516,78 @@
       "contact": false,
       "engaged": false
     },
+    "supply:cw:10": {
+      "id": "supply:cw:10",
+      "side": "cw",
+      "kind": "convoy",
+      "nation": null,
+      "id_code": null,
+      "parent": null,
+      "toe": 0,
+      "cpa": "30",
+      "morale": null,
+      "status": null,
+      "equivalent": null,
+      "location": {
+        "hex": "C3926"
+      },
+      "cp_spent": 0.0,
+      "cp_enemy_half": 0.0,
+      "cohesion": {
+        "level": 0,
+        "dp_tally": 0
+      },
+      "contact": false,
+      "engaged": false
+    },
+    "supply:cw:11": {
+      "id": "supply:cw:11",
+      "side": "cw",
+      "kind": "convoy",
+      "nation": null,
+      "id_code": null,
+      "parent": null,
+      "toe": 0,
+      "cpa": "30",
+      "morale": null,
+      "status": null,
+      "equivalent": null,
+      "location": {
+        "hex": "C3926"
+      },
+      "cp_spent": 0.0,
+      "cp_enemy_half": 0.0,
+      "cohesion": {
+        "level": 0,
+        "dp_tally": 0
+      },
+      "contact": false,
+      "engaged": false
+    },
+    "supply:cw:12": {
+      "id": "supply:cw:12",
+      "side": "cw",
+      "kind": "convoy",
+      "nation": null,
+      "id_code": null,
+      "parent": null,
+      "toe": 0,
+      "cpa": "30",
+      "morale": null,
+      "status": null,
+      "equivalent": null,
+      "location": {
+        "hex": "C3926"
+      },
+      "cp_spent": 0.0,
+      "cp_enemy_half": 0.0,
+      "cohesion": {
+        "level": 0,
+        "dp_tally": 0
+      },
+      "contact": false,
+      "engaged": false
+    },
     "supply:cw:2": {
       "id": "supply:cw:2",
       "side": "cw",
@@ -4191,6 +4621,150 @@
       "parent": null,
       "toe": 0,
       "cpa": null,
+      "morale": null,
+      "status": null,
+      "equivalent": null,
+      "location": {
+        "hex": "C3926"
+      },
+      "cp_spent": 0.0,
+      "cp_enemy_half": 0.0,
+      "cohesion": {
+        "level": 0,
+        "dp_tally": 0
+      },
+      "contact": false,
+      "engaged": false
+    },
+    "supply:cw:4": {
+      "id": "supply:cw:4",
+      "side": "cw",
+      "kind": "convoy",
+      "nation": null,
+      "id_code": null,
+      "parent": null,
+      "toe": 0,
+      "cpa": "30",
+      "morale": null,
+      "status": null,
+      "equivalent": null,
+      "location": {
+        "hex": "E1730"
+      },
+      "cp_spent": 0.0,
+      "cp_enemy_half": 0.0,
+      "cohesion": {
+        "level": 0,
+        "dp_tally": 0
+      },
+      "contact": false,
+      "engaged": false
+    },
+    "supply:cw:5": {
+      "id": "supply:cw:5",
+      "side": "cw",
+      "kind": "convoy",
+      "nation": null,
+      "id_code": null,
+      "parent": null,
+      "toe": 0,
+      "cpa": "30",
+      "morale": null,
+      "status": null,
+      "equivalent": null,
+      "location": {
+        "hex": "E3613"
+      },
+      "cp_spent": 0.0,
+      "cp_enemy_half": 0.0,
+      "cohesion": {
+        "level": 0,
+        "dp_tally": 0
+      },
+      "contact": false,
+      "engaged": false
+    },
+    "supply:cw:6": {
+      "id": "supply:cw:6",
+      "side": "cw",
+      "kind": "convoy",
+      "nation": null,
+      "id_code": null,
+      "parent": null,
+      "toe": 0,
+      "cpa": "30",
+      "morale": null,
+      "status": null,
+      "equivalent": null,
+      "location": {
+        "hex": "E3613"
+      },
+      "cp_spent": 0.0,
+      "cp_enemy_half": 0.0,
+      "cohesion": {
+        "level": 0,
+        "dp_tally": 0
+      },
+      "contact": false,
+      "engaged": false
+    },
+    "supply:cw:7": {
+      "id": "supply:cw:7",
+      "side": "cw",
+      "kind": "convoy",
+      "nation": null,
+      "id_code": null,
+      "parent": null,
+      "toe": 0,
+      "cpa": "30",
+      "morale": null,
+      "status": null,
+      "equivalent": null,
+      "location": {
+        "hex": "E3613"
+      },
+      "cp_spent": 0.0,
+      "cp_enemy_half": 0.0,
+      "cohesion": {
+        "level": 0,
+        "dp_tally": 0
+      },
+      "contact": false,
+      "engaged": false
+    },
+    "supply:cw:8": {
+      "id": "supply:cw:8",
+      "side": "cw",
+      "kind": "convoy",
+      "nation": null,
+      "id_code": null,
+      "parent": null,
+      "toe": 0,
+      "cpa": "30",
+      "morale": null,
+      "status": null,
+      "equivalent": null,
+      "location": {
+        "hex": "E3613"
+      },
+      "cp_spent": 0.0,
+      "cp_enemy_half": 0.0,
+      "cohesion": {
+        "level": 0,
+        "dp_tally": 0
+      },
+      "contact": false,
+      "engaged": false
+    },
+    "supply:cw:9": {
+      "id": "supply:cw:9",
+      "side": "cw",
+      "kind": "convoy",
+      "nation": null,
+      "id_code": null,
+      "parent": null,
+      "toe": 0,
+      "cpa": "30",
       "morale": null,
       "status": null,
       "equivalent": null,
@@ -12002,6 +12576,42 @@
       "player": "axis",
       "order": {
         "place": {
+          "piece": "supply:axis:10",
+          "hex": "B0833"
+        }
+      }
+    },
+    {
+      "player": "axis",
+      "order": {
+        "place": {
+          "piece": "supply:axis:11",
+          "hex": "B0833"
+        }
+      }
+    },
+    {
+      "player": "axis",
+      "order": {
+        "place": {
+          "piece": "supply:axis:12",
+          "hex": "B0833"
+        }
+      }
+    },
+    {
+      "player": "axis",
+      "order": {
+        "place": {
+          "piece": "supply:axis:13",
+          "hex": "B0833"
+        }
+      }
+    },
+    {
+      "player": "axis",
+      "order": {
+        "place": {
           "piece": "supply:axis:6",
           "hex": "C1013"
         }
@@ -12128,7 +12738,79 @@
       "player": "cw",
       "order": {
         "place": {
+          "piece": "supply:cw:10",
+          "hex": "C3926"
+        }
+      }
+    },
+    {
+      "player": "cw",
+      "order": {
+        "place": {
+          "piece": "supply:cw:11",
+          "hex": "C3926"
+        }
+      }
+    },
+    {
+      "player": "cw",
+      "order": {
+        "place": {
+          "piece": "supply:cw:12",
+          "hex": "C3926"
+        }
+      }
+    },
+    {
+      "player": "cw",
+      "order": {
+        "place": {
           "piece": "supply:cw:3",
+          "hex": "C3926"
+        }
+      }
+    },
+    {
+      "player": "cw",
+      "order": {
+        "place": {
+          "piece": "supply:cw:5",
+          "hex": "E3613"
+        }
+      }
+    },
+    {
+      "player": "cw",
+      "order": {
+        "place": {
+          "piece": "supply:cw:6",
+          "hex": "E3613"
+        }
+      }
+    },
+    {
+      "player": "cw",
+      "order": {
+        "place": {
+          "piece": "supply:cw:7",
+          "hex": "E3613"
+        }
+      }
+    },
+    {
+      "player": "cw",
+      "order": {
+        "place": {
+          "piece": "supply:cw:8",
+          "hex": "E3613"
+        }
+      }
+    },
+    {
+      "player": "cw",
+      "order": {
+        "place": {
+          "piece": "supply:cw:9",
           "hex": "C3926"
         }
       }
