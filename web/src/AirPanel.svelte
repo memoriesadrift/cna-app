@@ -82,24 +82,34 @@
   // The strategic air war (41.65): who is held for it, and the convoys.
   let held: string[] = $state([]);
   let lane = $state(2);
-  let convoyKind: "convoy-recon" | "convoy-cap" | "convoy-bomb" = $state("convoy-cap");
+  let convoyKind: "convoy-recon" | "convoy-cap" | "convoy-bomb" | "malta-cap" | "malta-bomb" = $state("convoy-cap");
   let torpedoes = $state(false);
+  let level = $state(0);
   $effect(() => {
     void side;
     void step;
     held = [];
+    level = 0;
     convoyKind = step === "strategic" ? "convoy-recon" : "convoy-cap";
   });
+
+  const maltaFields = $derived(air.facilities.filter((f) => ["takali", "luqa", "safi", "hal-far", "kalafrana", "valletta"].includes(f.id)));
+  let maltaField = $state("luqa");
 
   function addConvoy() {
     const r = rows.find((r) => r.key === row);
     if (!r) return;
+    if (step === "convoy" && (convoyKind === "malta-cap" || convoyKind === "malta-bomb")) {
+      const mission: Mission = convoyKind === "malta-cap" ? "malta-cap" : { bomb: { target: { facility: { facility: maltaField } } } };
+      sorties = [...sorties, { squadron: r.s.id, from: r.p.facility, count, mission }];
+      return;
+    }
     const kind = step === "strategic" ? "convoy-recon" : convoyKind === "convoy-recon" ? "convoy-cap" : convoyKind;
     const mission: Mission = kind === "convoy-bomb" ? { "convoy-bomb": { lane, ...(torpedoes ? { torpedoes } : {}) } } : kind === "convoy-cap" ? { "convoy-cap": { lane } } : { "convoy-recon": { lane } };
     sorties = [...sorties, { squadron: r.s.id, from: r.p.facility, count, mission }];
   }
 
-  const plan = () => send({ plan: { squadrons: [...new Set([...held, ...sorties.map((s) => s.squadron)])], recon: sorties } });
+  const plan = () => send({ plan: { squadrons: [...new Set([...held, ...sorties.map((s) => s.squadron)])], recon: sorties, ...(level ? { raid: level } : {}) } });
 
   // Answers to the missions in the air.
   let intercepting: number[] = $state([]);
@@ -129,7 +139,7 @@
   const setTactics = (t: Partial<AirTactics>) => send({ tactics: { ...tactics, ...t } });
   const crews = $derived(air.sgsus.filter((g) => g.side === side && g.hex));
   /** Hexes where this side attacks without being asked (45.14). */
-  const attacking = $derived(new Set(air.flights.flatMap((f) => (f.side === side && f.hex && "cap" in f.mission && f.mission.cap.offensive ? [f.hex] : []))));
+  const attacking = $derived(new Set(air.flights.flatMap((f) => (f.side === side && f.hex && typeof f.mission === "object" && "cap" in f.mission && f.mission.cap.offensive ? [f.hex] : []))));
 
   function setFallback(sgsu: string, choice: string) {
     const to = choice === "hold" ? "hold" : choice === "nearest" || !hex ? null : { to: hex };
@@ -250,6 +260,22 @@
           {/each}
         </ul>
       {/if}
+      {#if step === "strategic" && side === "axis"}
+        <p class="form">
+          <label>Raid on Malta (44.24)
+            <select data-testid="air-raid" bind:value={level}>
+              <option value={0}>none</option>
+              <option value={1}>level I</option>
+              <option value={2}>level II</option>
+              <option value={3}>level III</option>
+              <option value={4}>level IV</option>
+            </select>
+          </label>
+        </p>
+      {/if}
+      {#if step === "convoy" && side === "axis" && air.raid}
+        <p data-testid="air-raid-allowance">Malta raid, level {air.raid.level}: {Object.entries(air.raid_allowance ?? {}).map(([type, [own, outside]]) => `${type.split(":").pop()}: ${own} from Italy and Sicily, ${outside} join from outside`).join("; ") || "nothing may fly"} (44.25).</p>
+      {/if}
       {#if step === "convoy" || side === "cw"}
         <p class="form">
           <select aria-label="Planes" data-testid="air-planes" bind:value={row}>
@@ -263,14 +289,22 @@
             <select aria-label="Mission" data-testid="air-kind" bind:value={convoyKind}>
               <option value="convoy-cap">Cover</option>
               {#if side === "cw"}<option value="convoy-bomb">Bomb</option>{/if}
+              <option value="malta-cap">Cover over Malta</option>
+              {#if side === "axis" && air.raid}<option value="malta-bomb">Raid a Malta field</option>{/if}
             </select>
             {#if convoyKind === "convoy-bomb"}
               <label><input type="checkbox" data-testid="air-torpedoes" bind:checked={torpedoes} /> Torpedoes</label>
             {/if}
           {/if}
-          <select aria-label="Convoy lane" data-testid="air-lane" bind:value={lane}>
-            {#each LANE_NUMBERS as n (n)}<option value={n}>{laneName(n)}</option>{/each}
-          </select>
+          {#if convoyKind === "malta-bomb"}
+            <select aria-label="Malta field" data-testid="air-malta-field" bind:value={maltaField}>
+              {#each maltaFields as f (f.id)}<option value={f.id}>{f.name} (level {f.level})</option>{/each}
+            </select>
+          {:else if convoyKind !== "malta-cap"}
+            <select aria-label="Convoy lane" data-testid="air-lane" bind:value={lane}>
+              {#each LANE_NUMBERS as n (n)}<option value={n}>{laneName(n)}</option>{/each}
+            </select>
+          {/if}
           <button type="button" data-testid="air-add" disabled={!row} onclick={addConvoy}>{step === "strategic" ? "Add reconnaissance" : "Add"}</button>
         </p>
         <ul data-testid="air-sorties">
@@ -280,7 +314,7 @@
         </ul>
       {/if}
       {#if step === "strategic"}
-        <button type="button" class="primary" data-testid="air-plan" disabled={held.length === 0 && sorties.length === 0} onclick={plan}>Commit the plan</button>
+        <button type="button" class="primary" data-testid="air-plan" disabled={held.length === 0 && sorties.length === 0 && level === 0} onclick={plan}>Commit the plan</button>
       {:else}
         <button type="button" class="primary" data-testid="air-commit" disabled={sorties.length === 0} onclick={() => send({ fly: { sorties } })}>Commit missions</button>
       {/if}

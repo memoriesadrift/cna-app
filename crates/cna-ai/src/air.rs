@@ -9,9 +9,14 @@
 //! In the strategic air war the Commonwealth holds its Malta bombers and
 //! whatever can reconnoitre a convoy lane, looks over the lanes, and
 //! sends every bomber that reaches at each convoy it finds. The Axis holds
-//! and flies its Mediterranean fighters over its richest convoy.
+//! and flies its Mediterranean fighters over its richest convoy. Where it
+//! has bombers in Italy or Sicily it raids Malta at the highest level the
+//! scenario still allows, each squadron against the field standing
+//! highest, fighters as cover; where a scenario allows raids, the
+//! Commonwealth keeps Malta's fighters over the island.
 
 use crate::{Ai, Move, attempt};
+use cna_data::air::Allowed;
 use cna_data::scenario::Side;
 use cna_game::air::{
     AirOrder, AirStep, BombTarget, Condition, Intercept, Mission, Scramble, Site, Sortie,
@@ -123,7 +128,7 @@ impl Ai {
         order: &dyn Fn(&[Sortie]) -> AirOrder,
     ) -> bool {
         // The ready complement, then fewer where the engine will not.
-        for count in [count.min(12), count.min(9), count.min(3), 1] {
+        for count in [count.min(12), count.min(9), count.min(6), count.min(3), 1] {
             out.push(Sortie {
                 squadron: squadron.to_owned(),
                 from: from.to_owned(),
@@ -153,13 +158,20 @@ impl Ai {
             })
         };
         let mut scouts = 0;
+        let raids_allowed = data.air.malta.commitment(&data.scenario.id, 1) != Allowed::Times(0);
+        let mut raiding = false;
         for ((squadron, from), (type_id, count)) in self.squadrons_at(state) {
             let t = &data.air.types[&type_id];
             if self.side == Side::Axis {
-                if off_africa(&from) && t.can.cap {
+                if off_africa(&from) && (t.can.cap || t.can.bomb) {
+                    raiding |= t.can.bomb;
                     squadrons.insert(squadron);
                 }
                 continue;
+            }
+            // Malta's fighters, where the Axis may raid it.
+            if raids_allowed && off_africa(&from) && t.can.cap {
+                squadrons.insert(squadron.clone());
             }
             // Malta's bombers have nothing else to do.
             if off_africa(&from) && (t.can.bomb || t.torpedo > 0) {
@@ -176,6 +188,7 @@ impl Ai {
                 let order = |r: &[Sortie]| AirOrder::Plan {
                     squadrons: held.clone(),
                     recon: r.to_vec(),
+                    raid: None,
                 };
                 if self.add_most(
                     data,
@@ -192,7 +205,24 @@ impl Ai {
                 }
             }
         }
-        AirOrder::Plan { squadrons, recon }
+        // The highest level the engine still takes.
+        let raid = raiding
+            .then(|| {
+                (1..=4).rev().find(|level| {
+                    let order = Order::Air(AirOrder::Plan {
+                        squadrons: squadrons.clone(),
+                        recon: Vec::new(),
+                        raid: Some(*level),
+                    });
+                    state.clone().apply(data, self.side, order).is_ok()
+                })
+            })
+            .flatten();
+        AirOrder::Plan {
+            squadrons,
+            recon,
+            raid,
+        }
     }
 
     fn convoy_flights(&self, data: &Data, state: &GameState) -> Vec<Sortie> {
@@ -216,11 +246,60 @@ impl Ai {
             air.found.iter().copied().collect()
         };
         lanes.dedup();
+        // The field on Malta standing highest.
+        let field = air
+            .facilities
+            .iter()
+            .filter(|(_, f)| matches!(&f.at, Site::Away(a) if a == "malta") && f.level > 0)
+            .max_by_key(|(id, f)| (f.level, std::cmp::Reverse(id.as_str())))
+            .map(|(id, _)| id.clone());
+        let raids_allowed = data.air.malta.commitment(&data.scenario.id, 1) != Allowed::Times(0);
         for ((squadron, from), (type_id, count)) in self.squadrons_at(state) {
             if !air.strategic.contains(&squadron) {
                 continue;
             }
             let t = &data.air.types[&type_id];
+            let on_malta = matches!(&air.facilities[&from].at, Site::Away(a) if a == "malta");
+            if self.side == Side::Cw && on_malta && t.can.cap {
+                if raids_allowed {
+                    self.add_most(
+                        data,
+                        state,
+                        &mut out,
+                        (&squadron, &from),
+                        count,
+                        Mission::MaltaCap,
+                        &order,
+                    );
+                }
+                continue;
+            }
+            // The raid: bombers on the field, fighters over them.
+            if self.side == Side::Axis
+                && air.raid.is_some()
+                && let Some(field) = &field
+            {
+                let mission = if t.can.bomb {
+                    Mission::Bomb {
+                        target: BombTarget::Facility {
+                            facility: field.clone(),
+                        },
+                    }
+                } else {
+                    Mission::MaltaCap
+                };
+                if self.add_most(
+                    data,
+                    state,
+                    &mut out,
+                    (&squadron, &from),
+                    count,
+                    mission,
+                    &order,
+                ) {
+                    continue;
+                }
+            }
             for &lane in &lanes {
                 let missions = if self.side == Side::Axis {
                     vec![Mission::ConvoyCap { lane }]

@@ -27,6 +27,7 @@ export const LANE_NUMBERS = Object.keys(LANES).map(Number);
 const cargo = (c: { supply: number; depots: number; motorisation: number }) => `${c.supply} supply units, ${c.depots} depots, ${c.motorisation} motorisation points`;
 
 export function missionWords(m: Mission): string {
+  if (m === "malta-cap") return "cover over Malta";
   if ("convoy-recon" in m) return `reconnoitre convoy ${laneName(m["convoy-recon"].lane)}`;
   if ("convoy-cap" in m) return `cover convoy ${laneName(m["convoy-cap"].lane)}`;
   if ("convoy-bomb" in m) return `${m["convoy-bomb"].torpedoes ? "torpedo" : "bomb"} convoy ${laneName(m["convoy-bomb"].lane)}`;
@@ -110,6 +111,16 @@ export function formatAirEvent(e: AirEvent): string {
   }
   if ("convoy-lost" in e) return `The convoy in ${laneName(e["convoy-lost"].lane)} loses ${cargo(e["convoy-lost"])} (47.65).`;
   if ("motorised" in e) return `${e.motorised.points} motorisation points land at ${e.motorised.at} (47.53).`;
+  if ("malta-level" in e) {
+    const d = e["malta-level"];
+    return `Malta raid at level ${d.level}, dice ${d.dice}: ${d.in_play}% of the force in Italy and Sicily, ${d.outside}% more from outside the game (44.25).`;
+  }
+  if ("malta-raided" in e) return `The Axis raids Malta: ${e["malta-raided"].facilities.join(", ") || "fighters only"} (44.0).`;
+  if ("malta-flak" in e) {
+    const d = e["malta-flak"];
+    return `Malta's flak over ${d.facility}: ${d.destroyed} down, ${d.aborted} turned back (44.18).`;
+  }
+  if ("malta-built" in e) return `${e["malta-built"].facility} on Malta is built up to level ${e["malta-built"].level} (44.13).`;
   if ("cancelled" in e) return `Neither side will fight over ${e.cancelled.hex}: the missions there go home (45.14).`;
   if ("flak" in e) {
     const d = e.flak;

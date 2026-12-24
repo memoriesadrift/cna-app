@@ -755,7 +755,8 @@ export type Mission = { transfer: { to: string } } | { bomb: { target: BombTarge
   | { "flak-suppression": { hex: HexId } }
   | { "convoy-recon": { lane: number } }
   | { "convoy-cap": { lane: number } }
-  | { "convoy-bomb": { lane: number; torpedoes?: boolean } };
+  | { "convoy-bomb": { lane: number; torpedoes?: boolean } }
+  | "malta-cap";
 
 export interface Intercept {
   squadron: string;
@@ -786,7 +787,7 @@ export type AirOrder =
   | { base: { squadron: string; facility: string } }
   | { pilots: { from: string; to: string; rating: number; count: number } }
   | { fly: { sorties: Sortie[] } }
-  | { plan: { squadrons: string[]; recon: Sortie[] } }
+  | { plan: { squadrons: string[]; recon: Sortie[]; raid?: number } }
   | { refuel: { squadron: string } }
   | { arm: { squadron: string } }
   | { refit: { squadron: string } }
@@ -829,6 +830,10 @@ export interface AirView {
   found: number[];
   /** The side's own depot supply units (47.14). */
   depots: PieceId[];
+  /** This Game-Turn's raid on Malta, the Axis's secret (44.24). */
+  raid?: { level: number; in_play: number; outside: number } | null;
+  /** By Axis type: how many may fly from Italy and Sicily, and join them from outside. */
+  raid_allowance?: Record<string, [number, number]>;
 }
 
 export type AirEvent =
@@ -859,4 +864,8 @@ export type AirEvent =
   | { "convoy-sighted": { side: Side; lane: number; supply: number; depots: number; motorisation: number } }
   | { "convoy-struck": { side: Side; lane: number; bomb_points: number; reading: number; percent: number } }
   | { "convoy-lost": { side: Side; lane: number; supply: number; depots: number; motorisation: number } }
-  | { motorised: { side: Side; points: number; at: string } };
+  | { motorised: { side: Side; points: number; at: string } }
+  | { "malta-level": { side: Side; level: number; dice: number; in_play: number; outside: number } }
+  | { "malta-raided": { side: Side; facilities: string[] } }
+  | { "malta-flak": { side: Side; facility: string; destroyed: number; aborted: number } }
+  | { "malta-built": { side: Side; facility: string; level: number } };

@@ -192,3 +192,87 @@ fn timing_per_opstage_with_and_without_the_air_game() {
         }
     }
 }
+
+/// Graziani's gives the Axis nothing to raid Malta with, so a squadron is
+/// moved to Sicily by hand: the AI picks a level and, where the dice let
+/// anything fly, sends it at a Maltese field.
+#[test]
+fn the_axis_ai_raids_malta_from_sicily() {
+    use cna_game::air::{AirStep, BombTarget, Facility, Site};
+    use cna_game::state::Pending;
+    let data = Data::load("grazianis-offensive").unwrap();
+    let mut modules = Modules::ALL;
+    modules.air_game = true;
+    let mut raided = false;
+    for seed in 0..12 {
+        let mut state = GameState::with_modules(&data, seed, modules).unwrap();
+        let mut ais = [Ai::new(Side::Axis), Ai::new(Side::Cw)];
+        for n in 0.. {
+            assert!(n < LIMIT, "stuck at {}", state.clock);
+            if matches!(
+                state.pending,
+                Some(Pending::Air {
+                    step: AirStep::Strategic,
+                    ..
+                })
+            ) {
+                break;
+            }
+            let side = state.to_act().unwrap();
+            ais[usize::from(side == Side::Cw)]
+                .act(&data, &mut state)
+                .unwrap();
+        }
+        let air = state.air.as_mut().unwrap();
+        air.facilities.insert(
+            "sicily".into(),
+            Facility {
+                side: Side::Axis,
+                name: "Sicily".into(),
+                kind: cna_data::air::FacilityType::Airfield,
+                at: Site::Away("sicily".into()),
+                level: 12,
+                busy: Default::default(),
+            },
+        );
+        for a in air.aircraft.values_mut() {
+            if a.type_id == "aircraft:it:s-m-79-sparviero" {
+                a.facility = "sicily".into();
+                a.refitted = true;
+                a.fuelled = true;
+                a.armed = true;
+            }
+        }
+        while matches!(
+            state.pending,
+            Some(Pending::Air {
+                step: AirStep::Strategic | AirStep::Convoy,
+                ..
+            })
+        ) {
+            let side = state.to_act().unwrap();
+            let m = ais[usize::from(side == Side::Cw)]
+                .act(&data, &mut state)
+                .unwrap()
+                .unwrap();
+            match m.order {
+                Order::Air(AirOrder::Plan { raid, .. }) if side == Side::Axis => {
+                    assert_eq!(raid, Some(1), "Graziani's allows level I only");
+                }
+                Order::Air(AirOrder::Fly { sorties }) if side == Side::Axis => {
+                    raided |= sorties.iter().any(|s| {
+                        matches!(
+                            s.mission,
+                            Mission::Bomb {
+                                target: BombTarget::Facility { .. }
+                            }
+                        )
+                    });
+                }
+                _ => {}
+            }
+        }
+        state.air_check().unwrap();
+    }
+    assert!(raided);
+}
