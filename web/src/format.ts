@@ -234,6 +234,12 @@ export function formatEvent(e: Event, name: Namer = plain): string {
     const d = e["loss-order-set"];
     return d.weapons.length === 0 ? `${name(d.piece)} leaves its losses to the engine.` : `${name(d.piece)} will lose ${d.weapons.join(", then ")} first.`;
   }
+  if ("replacements_planned" in e) return `${e.replacements_planned.points} ${e.replacements_planned.name} replacement points planned for ${e.replacements_planned.port}, Game-Turn ${e.replacements_planned.turn}.`;
+  if ("replacements_arrived" in e) return `${e.replacements_arrived.points} ${e.replacements_arrived.name} replacement points land at ${e.replacements_arrived.hex}${e.replacements_arrived.training ? `, to train ${e.replacements_arrived.training} more OpStages` : ""}.`;
+  if ("replacements_trained" in e) return `${e.replacements_trained.points} ${e.replacements_trained.name} points in ${e.replacements_trained.hex} are trained.`;
+  if ("replacements_moved" in e) return `${e.replacements_moved.points} ${e.replacements_moved.name} points move to ${e.replacements_moved.path[e.replacements_moved.path.length - 1]}.`;
+  if ("production_rolled" in e) return `Production for Game-Turn ${e.production_rolled.turn}: ${e.production_rolled.infantry} infantry points; trucks ${e.production_rolled.trucks.light} light, ${e.production_rolled.trucks.medium} medium, ${e.production_rolled.trucks.heavy} heavy.`;
+  if ("production_trucks" in e) return `New trucks reach Cairo: ${e.production_trucks.trucks.light} light, ${e.production_trucks.trucks.medium} medium, ${e.production_trucks.trucks.heavy} heavy.`;
   if ("absorbed" in e) return `${name(e.absorbed.piece)} absorbs ${e.absorbed.points} ${replacementName(e.absorbed.weapon)} points for ${e.absorbed.cp} CP.`;
   if ("equipment-captured" in e) {
     const d = e["equipment-captured"];

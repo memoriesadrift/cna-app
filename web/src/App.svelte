@@ -39,6 +39,7 @@
   import AirPanel from "./AirPanel.svelte";
   import FleetPanel from "./FleetPanel.svelte";
   import WithdrawalPanel from "./WithdrawalPanel.svelte";
+  import ProductionPanel from "./ProductionPanel.svelte";
   import Ships from "./Ships.svelte";
   import { marchable } from "./prisoners";
   import StackPanel from "./StackPanel.svelte";
@@ -867,6 +868,7 @@
           />
           <FleetPanel {view} bind:picked={shipPick} />
           <WithdrawalPanel {view} onsend={send} />
+          <ProductionPanel {view} onsend={send} />
           <SetupPanel
             {view}
             picked={pickedPiece}

@@ -254,6 +254,8 @@ export type Order =
   | { "repair-destroyed-tanks": { hex: HexId; weapon: string; points: number; fuel_from?: PieceId } }
   | { "march-prisoners": { from: HexId; path: HexId[]; points: number } }
   | { absorb: { piece: PieceId; weapon: string; points: number } }
+  | { "plan-replacements": { nation: string; item: string; points: number; stage: number; port: string } }
+  | { "move-replacements": { from: HexId; path: HexId[]; name: string; points: number } }
   | { build: { item: BuildItem; hex: HexId; builders: PieceId[] } }
   | { "detail-guards": { piece: PieceId; points: number } }
   | { "release-guards": { piece: PieceId; points: number } }
@@ -550,6 +552,12 @@ export type Event =
   | { "prisoners-escaped": { side: Side; hex: HexId; rejoined: number; escapees: number } }
   | { "prisoners-freed": { side: Side; hex: HexId; points: number } }
   | { absorbed: { piece: PieceId; weapon: string; points: number; cp: number } }
+  | { replacements_planned: { side: Side; name: string; points: number; turn: number; port: string } }
+  | { replacements_arrived: { side: Side; hex: HexId; name: string; points: number; training: number } }
+  | { replacements_trained: { side: Side; hex: HexId; name: string; points: number } }
+  | { replacements_moved: { side: Side; path: HexId[]; name: string; points: number } }
+  | { production_rolled: { side: Side; turn: number; trucks: { light: number; medium: number; heavy: number }; infantry: number } }
+  | { production_trucks: { side: Side; hex: HexId; trucks: { light: number; medium: number; heavy: number } } }
   | { "loss-order-set": { piece: PieceId; weapons: string[] } }
   | { "broke-down": { piece: PieceId; weapon: string; reading: number; percent: number; points: number } }
   | { eliminated: { piece: PieceId } }
@@ -735,6 +743,12 @@ export interface View {
   /** The Commonwealth, to act in a campaign game: the units it may withdraw voluntarily, those it may bring back, and its net withdrawal half-points (20.9, 64.75). */
   /** Pieces out of the game by withdrawal, as they left: the Commonwealth's own view (20.8x, 64.75). */
   withdrawn?: Record<PieceId, Piece>;
+  production?: {
+    lots?: { side: Side; nation: string; item: string; points: number; turn: number; stage: number; port: string; landed?: boolean }[];
+    training?: { side: Side; hex: HexId; name: string; points: number; left: number }[];
+  };
+  production_options?: { nation: string; item: string; name: string; room: number; turn: number; tonnage: number }[];
+  replacement_moves?: { from: HexId; name: string; points: number; to: HexId[][] }[];
   voluntary_options?: { withdrawable: PieceId[]; returnable: PieceId[]; halves: number };
   /** The hexes the viewer may surrender now, and the enemy hexes to surrender them into (17.5). */
   surrender_options?: { hex: HexId; into: HexId[] }[];

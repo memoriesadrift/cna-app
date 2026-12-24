@@ -16,6 +16,7 @@ mod freight;
 mod intel;
 mod map;
 mod movement;
+mod replacements;
 mod setup;
 mod supply;
 
@@ -121,7 +122,8 @@ impl Ai {
             Phase::Organisation => self
                 .handle_supplies(data, state)
                 .or_else(|| self.organise_freight(data, state))
-                .or_else(|| self.motorise(data, state)),
+                .or_else(|| self.motorise(data, state))
+                .or_else(|| self.replacements(data, state)),
             Phase::MovementCombat => match state.clock.segment {
                 Some(Segment::Movement) => self.movement(data, state),
                 Some(Segment::CloseAssault) => self.assault(data, state),
@@ -130,9 +132,12 @@ impl Ai {
             Phase::TruckConvoy if state.modules.logistics_game => self
                 .handle_supplies(data, state)
                 .or_else(|| self.move_freight(data, state))
-                .or_else(|| self.drive_convoys(data, state)),
+                .or_else(|| self.drive_convoys(data, state))
+                .or_else(|| self.forward_replacements(data, state)),
             Phase::Rail if state.modules.logistics_game => self.rail_freight(data, state),
-            Phase::TruckConvoy => self.convoy(data, state),
+            Phase::TruckConvoy => self
+                .convoy(data, state)
+                .or_else(|| self.forward_replacements(data, state)),
             _ => None,
         }
     }
