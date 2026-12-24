@@ -268,7 +268,7 @@
   $effect(() => {
     const e = engine, t = ticked;
     fuelSources = [];
-    if (!e || !view?.to_act || purpose !== "move" || !onMap || reaches.length === 0) return;
+    if (!e || !view?.to_act || purpose === "rail" || !purpose || !onMap || reaches.length === 0) return;
     return answer(e.fuelSources(view.to_act, t), (r) => (fuelSources = r));
   });
   /** A lone ticked raider that may raid Rommel now: the engine's preview of the raid does not refuse it (27.6x). */
@@ -440,18 +440,19 @@
   /** The ticked stack along `path`, as the order the moment calls for. */
   async function sendPath(path: HexId[]): Promise<boolean> {
     if (!purpose || ticked.length === 0) return false;
+    const paid = fuelFrom ? { fuel_from: fuelFrom } : {};
     const order: Order =
       purpose === "react"
-        ? { react: { pieces: ticked, path } }
+        ? { react: { pieces: ticked, path, ...paid } }
         : purpose === "retreat-before-assault"
           ? blowing && ticked.includes(blowing.blower)
-            ? { "retreat-and-blow": { pieces: ticked, path, ...blowing } }
-            : { "retreat-before-assault": { pieces: ticked, path } }
+            ? { "retreat-and-blow": { pieces: ticked, path, ...blowing, ...paid } }
+            : { "retreat-before-assault": { pieces: ticked, path, ...paid } }
           : purpose === "forced-retreat"
-            ? { retreat: { path } }
+            ? { retreat: { path, ...paid } }
             : purpose === "rail"
               ? { rail: { pieces: ticked, path, ...(stopsOn(railStops, path).length > 0 ? { stops: stopsOn(railStops, path) } : {}) } }
-              : { move: { pieces: ticked, path, assault, ...(fuelFrom ? { fuel_from: fuelFrom } : {}) } };
+              : { move: { pieces: ticked, path, assault, ...paid } };
     const ok = await send(order);
     if (ok) assault = false;
     return ok;

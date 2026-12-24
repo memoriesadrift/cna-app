@@ -175,7 +175,10 @@ fn every_logistics_scenario_takes_the_ai_for_three_game_turns() {
         "the-long-retreat",
         "campaign-game",
     ] {
-        if only.as_ref().is_some_and(|o| !o.split(',').any(|o| o == slug)) {
+        if only
+            .as_ref()
+            .is_some_and(|o| !o.split(',').any(|o| o == slug))
+        {
             continue;
         }
         let started = std::time::Instant::now();

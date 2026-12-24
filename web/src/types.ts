@@ -208,15 +208,15 @@ export type Order =
   | { "place-motorisation": { hex: HexId; points: number } }
   | { "declare-initiative": { player_a: Side } }
   | { move: { pieces: PieceId[]; path: HexId[]; assault?: boolean; fuel_from?: PieceId } }
-  | { react: { pieces: PieceId[]; path: HexId[] } }
+  | { react: { pieces: PieceId[]; path: HexId[]; fuel_from?: PieceId } }
   | { "declare-zoc": { exerting: HexId[] } }
   | { "move-off-map": { pieces: PieceId[]; to: OffMapPlace } }
   | { "gun-positions": { forward: PieceId[] } }
   | { barrage: { fires: Fire[] } }
-  | { "retreat-before-assault": { pieces: PieceId[]; path: HexId[] } }
+  | { "retreat-before-assault": { pieces: PieceId[]; path: HexId[]; fuel_from?: PieceId } }
   | { "assign-forces": { assignments: Assignment[] } }
   | { assault: { target: HexId } }
-  | { retreat: { path: HexId[] } }
+  | { retreat: { path: HexId[]; fuel_from?: PieceId } }
   | { "designate-reserve": { pieces: PieceId[] } }
   | { "release-reserve": { pieces: PieceId[] } }
   | "end-segment"
@@ -233,7 +233,7 @@ export type Order =
   | { "poison-well": { piece: PieceId } }
   | { "sweeten-well": { piece: PieceId } }
   | { "recover-trucks": { piece: PieceId; hex: HexId } }
-  | { "retreat-and-blow": { pieces: PieceId[]; path: HexId[]; blower: PieceId; dump: PieceId } }
+  | { "retreat-and-blow": { pieces: PieceId[]; path: HexId[]; blower: PieceId; dump: PieceId; fuel_from?: PieceId } }
   | { attach: { piece: PieceId; to: PieceId } }
   | { detach: { piece: PieceId } }
   | { reassign: { piece: PieceId } }
