@@ -158,3 +158,37 @@ fn logistics_game(seed: u64) {
     assert!(tally.get("move").is_some_and(|&n| n > 0), "{tally:?}");
     state.check_invariants(&data).unwrap();
 }
+
+/// Slice 7: every scenario the Logistics Game is built for, both sides
+/// the AI, for three Game-Turns: no order is refused, nothing soft-locks
+/// and every point of supply is accounted for.
+#[test]
+fn every_logistics_scenario_takes_the_ai_for_three_game_turns() {
+    let only = std::env::var("CNA_SCENARIOS").ok();
+    for slug in [
+        "italian-campaign",
+        "rommels-arrival",
+        "desert-fox-campaign",
+        "short-campaign-game",
+        "operation-crusader",
+        "the-last-chance",
+        "the-long-retreat",
+        "campaign-game",
+    ] {
+        if only.as_ref().is_some_and(|o| !o.split(',').any(|o| o == slug)) {
+            continue;
+        }
+        let started = std::time::Instant::now();
+        let data = Data::load(slug).unwrap();
+        let (state, tally) = play_with(slug, 7, 9, Modules::LOGISTICS);
+        eprintln!(
+            "{slug}: {} at {} in {:.0} s; {:?}",
+            tally.values().sum::<usize>(),
+            state.clock,
+            started.elapsed().as_secs_f64(),
+            tally
+        );
+        state.check_invariants(&data).unwrap();
+        state.check_logistics(&data).unwrap();
+    }
+}

@@ -5,10 +5,13 @@ import type { View } from "../src/types.ts";
 // The Logistics Game (48.0), unfinished: the start screen's option, the
 // supplies in the stack panel, and fuel paid from the hex (49.13-49.16).
 
-test("the start screen offers the Logistics Game, labelled unfinished, for Graziani's Offensive alone", async ({ page }) => {
+test("the start screen offers the Logistics Game, labelled unfinished, wherever it can be played", async ({ page }) => {
   await openStart(page);
   await bothSides(page);
   await expect(page.getByTestId("logistics")).not.toBeChecked();
+  await page.getByTestId("scenario").selectOption("operation-crusader");
+  await expect(page.getByTestId("logistics")).toHaveCount(1);
+  // The training scenario has its own sequence of play and no logistics set-up.
   await page.getByTestId("scenario").selectOption("operation-brevity");
   await expect(page.getByTestId("logistics")).toHaveCount(0);
   await page.getByTestId("scenario").selectOption("grazianis-offensive");
@@ -114,4 +117,15 @@ test("phase C: units may be allowed half rations (51.23)", async ({ page }) => {
   await clickHex(page, hex!);
   await page.getByTestId("logistics-panel").locator('[data-order="set-rations"]').click();
   await expect(page.getByTestId("log-entries").locator("li.event").filter({ hasText: /takes half rations when short/ }).first()).toBeVisible();
+});
+
+test("another scenario starts a logistics game with its own dumps (59.5)", async ({ page }) => {
+  await openStart(page);
+  await bothSides(page);
+  await page.getByTestId("scenario").selectOption("operation-crusader");
+  await page.getByTestId("logistics").check();
+  await page.getByTestId("new-game").click();
+  await page.locator("[data-stack]").first().waitFor();
+  const dumps = await page.evaluate(() => Object.keys((window.__cna.view() as View).logistics?.dumps ?? {}).length);
+  expect(dumps).toBeGreaterThan(0);
 });

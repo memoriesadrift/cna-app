@@ -37,10 +37,10 @@
   let scenario = $state(DEFAULT_SCENARIO);
   /** The player's side against the computer, or "both" for two at one screen. */
   let opponent: Side | "both" = $state("cw");
-  /** The one scenario the Logistics Game is built for. */
-  const LOGISTICS_SCENARIO = "grazianis-offensive";
+  /** The one scenario the Logistics Game cannot be played in: it has its own sequence of play and no logistics set-up. */
+  const NO_LOGISTICS = "operation-brevity";
   let logisticsTicked = $state(false);
-  const logistics = $derived(logisticsTicked && scenario === LOGISTICS_SCENARIO);
+  const logistics = $derived(logisticsTicked && scenario !== NO_LOGISTICS);
 
   function onfile(e: Event) {
     const input = e.currentTarget as HTMLInputElement;
@@ -76,7 +76,7 @@
         </select>
       </label>
     </p>
-    {#if scenario === LOGISTICS_SCENARIO}
+    {#if scenario !== NO_LOGISTICS}
       <p class="scenario">
         <label><input type="checkbox" data-testid="logistics" bind:checked={logisticsTicked} /> Logistics Game (unfinished)</label>
       </p>
