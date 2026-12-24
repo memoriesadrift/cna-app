@@ -142,3 +142,48 @@ fn grazianis_offensive_plays_out_with_the_air_game() {
         assert!(raids > 0 && patrols > 0 && answers > 0 && maintained > 0);
     }
 }
+
+/// Prints what an AI game costs per OpStage, with and without the Air
+/// Game, and where the time goes. Not a check: run it with
+/// `cargo test -p cna-ai --test self_play -- --ignored --nocapture timing`.
+#[test]
+#[ignore = "a measurement, not a check"]
+fn timing_per_opstage_with_and_without_the_air_game() {
+    use std::time::{Duration, Instant};
+    let data = Data::load("grazianis-offensive").unwrap();
+    for air_game in [false, true] {
+        let mut modules = Modules::ALL;
+        modules.air_game = air_game;
+        let mut state = GameState::with_modules(&data, 7, modules).unwrap();
+        let mut ais = [Ai::new(Side::Axis), Ai::new(Side::Cw)];
+        let mut stages = std::collections::BTreeSet::new();
+        let mut by: BTreeMap<String, (Duration, u32)> = BTreeMap::new();
+        let start = Instant::now();
+        while let Some(side) = state.to_act() {
+            stages.insert((state.clock.game_turn, state.clock.stage));
+            let what = match &state.pending {
+                Some(cna_game::state::Pending::Air { step, .. }) => format!("air {step:?}"),
+                Some(_) => "other pending".into(),
+                None => format!("{:?}", state.clock.phase),
+            };
+            let t = Instant::now();
+            ais[usize::from(side == Side::Cw)]
+                .act(&data, &mut state)
+                .unwrap();
+            let e = by.entry(what).or_default();
+            e.0 += t.elapsed();
+            e.1 += 1;
+        }
+        let total = start.elapsed();
+        eprintln!(
+            "air_game {air_game}: {total:?} for {} OpStages, {:?} each",
+            stages.len(),
+            total / stages.len() as u32
+        );
+        let mut by: Vec<_> = by.into_iter().collect();
+        by.sort_by_key(|(_, (d, _))| std::cmp::Reverse(*d));
+        for (what, (d, n)) in by.into_iter().take(10) {
+            eprintln!("  {what}: {d:?} over {n}");
+        }
+    }
+}
