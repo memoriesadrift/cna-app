@@ -72,9 +72,6 @@
     margin: 0 0 0.3rem;
     font-size: 15px;
   }
-  p {
-    margin: 0 0 0.3rem;
-  }
   ul {
     list-style: none;
     margin: 0 0 0.3rem;
@@ -84,8 +81,5 @@
   }
   li {
     margin-bottom: 0.2rem;
-  }
-  input {
-    width: 4em;
   }
 </style>

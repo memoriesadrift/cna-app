@@ -273,6 +273,17 @@ export function formatEvent(e: Event, name: Namer = plain): string {
     return `${sideName(d.side)} prisoners escape in ${d.hex}: ${parts.join(", ")}.`;
   }
   if ("prisoners-freed" in e) return `${sideName(e["prisoners-freed"].side)} frees ${e["prisoners-freed"].points} of its men held prisoner in ${e["prisoners-freed"].hex}.`;
+  if ("prisoners-shifted" in e) {
+    const d = e["prisoners-shifted"];
+    return `${sideName(d.side)} moves ${count(d.points, "prisoner points", "prisoners")} taken in ${d.from} to ${d.to} (28.12).`;
+  }
+  if ("escapees-walked" in e) {
+    const d = e["escapees-walked"];
+    const lost = d.lost > 0 ? `; ${d.lost} die of thirst` : "";
+    return d.rejoined
+      ? `${d.points} escaped ${sideName(d.side)} prisoners reach their own side at ${d.to} (28.24).`
+      : `Escaped ${sideName(d.side)} prisoners walk from ${d.from} to ${d.to}, ${d.points} left${lost} (28.24).`;
+  }
   if ("convoy-lanes-set" in e) {
     const lanes = e["convoy-lanes-set"].lanes;
     return lanes.length === 0 ? "Axis convoys sail by the Tripoli lane." : `Axis convoys sail by ${lanes.map(laneName).join(", then ")}.`;

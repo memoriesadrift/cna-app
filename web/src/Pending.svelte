@@ -56,7 +56,7 @@
   const name = (id: PieceId) => (view.pieces[id] ? label(view.pieces[id]).long : id);
 </script>
 
-{#if kind !== "set-up" && kind !== "place-arrivals"}
+{#if kind !== "set-up" && kind !== "place-arrivals" && kind !== "shift-prisoners"}
   <section class="panel kind-{kind}" data-testid="pending" data-kind={kind}>
     <h2>{pendingTitle(pending)}</h2>
     {#if "declare-zoc" in pending}

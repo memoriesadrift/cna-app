@@ -16,6 +16,7 @@ mod freight;
 mod intel;
 mod map;
 mod movement;
+mod prisoners;
 mod replacements;
 mod setup;
 mod supply;
@@ -96,6 +97,7 @@ impl Ai {
                 self.forced_retreat(data, state, &pieces)
             }
             Some(Pending::ConvoyPlan { .. }) => self.plan_convoys(data, state),
+            Some(Pending::ShiftPrisoners { hex, .. }) => self.shift_prisoners(data, state, &hex),
             Some(Pending::Air { step, .. }) => self.air(data, state, step),
             None => self.phase(data, state),
         };

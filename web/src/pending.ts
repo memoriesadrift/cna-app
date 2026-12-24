@@ -5,7 +5,7 @@
 import { sideName } from "./clock";
 import type { Pending, SealedStep, Side } from "./types";
 
-export type PendingKind = "set-up" | "place-arrivals" | "declare-zoc" | "reaction" | "sealed" | "retreat-before-assault" | "forced-retreat" | "convoy-plan" | "air";
+export type PendingKind = "set-up" | "place-arrivals" | "declare-zoc" | "reaction" | "sealed" | "retreat-before-assault" | "forced-retreat" | "convoy-plan" | "shift-prisoners" | "air";
 
 export function pendingKind(p: Pending): PendingKind {
   if ("air" in p) return "air";
@@ -17,6 +17,7 @@ export function pendingKind(p: Pending): PendingKind {
   if ("retreat-before-assault" in p) return "retreat-before-assault";
   if ("forced-retreat" in p) return "forced-retreat";
   if ("convoy-plan" in p) return "convoy-plan";
+  if ("shift-prisoners" in p) return "shift-prisoners";
   return unreachable(p);
 }
 
@@ -33,6 +34,7 @@ export function pendingTitle(p: Pending): string {
   if ("retreat-before-assault" in p) return `Retreat before assault · ${sideName(p["retreat-before-assault"].side)}`;
   if ("forced-retreat" in p) return `Forced retreat · ${sideName(p["forced-retreat"].side)}`;
   if ("convoy-plan" in p) return `Convoys · ${sideName(p["convoy-plan"].side)}`;
+  if ("shift-prisoners" in p) return `Prisoners · ${sideName(p["shift-prisoners"].side)}`;
   return unreachable(p);
 }
 

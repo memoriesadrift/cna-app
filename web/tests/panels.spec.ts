@@ -72,3 +72,18 @@ test("a raider raids a convoy beside it (27.91)", async ({ page }) => {
   await shot(page, "raid-after");
   await plain(page);
 });
+
+test("prisoners just taken are moved on until forty are left (28.12, 28.14)", async ({ page }) => {
+  await openFixture(page, "panel-shift");
+  const panel = page.getByTestId("shift-panel");
+  await expect(panel).toContainText("55 prisoner points taken in C3511");
+  await panel.locator('[data-order="pass"]').click();
+  await expect(panel).toContainText("55 prisoner points");
+  await panel.getByLabel("Prisoner points to move").fill("15");
+  await panel.locator('[data-order="shift-prisoners"]').click();
+  await expect(log(page).filter({ hasText: /moves 15 prisoner points taken in C3511 to / })).toHaveCount(1);
+  await shot(page, "shift-after");
+  await panel.locator('[data-order="pass"]').click();
+  await expect(panel).toHaveCount(0);
+  await plain(page);
+});

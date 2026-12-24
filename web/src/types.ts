@@ -152,6 +152,7 @@ export type Pending =
   | { "retreat-before-assault": { side: Side } }
   /** Logistics Game: the Axis's cargo plan for a Game-Turn (56.2). */
   | { "convoy-plan": { side: Side } }
+  | { "shift-prisoners": { side: Side; hex: HexId; points: number } }
   | {
       "forced-retreat": {
         side: Side;
@@ -255,6 +256,7 @@ export type Order =
   | { "facility-repair": { hex: HexId; weapon: string; fuel_from?: PieceId; unit?: PieceId } }
   | { tow: { hex: HexId; weapon: string; points: number; path: HexId[] } }
   | { "repair-destroyed-tanks": { hex: HexId; weapon: string; points: number; fuel_from?: PieceId } }
+  | { "shift-prisoners": { path: HexId[]; points: number } }
   | { "march-prisoners": { from: HexId; path: HexId[]; points: number } }
   | { absorb: { piece: PieceId; weapon: string; points: number } }
   | { "plan-replacements": { nation: string; item: string; points: number; stage: number; port: string } }
@@ -559,6 +561,8 @@ export type Event =
   | { "guards-released": { piece: PieceId; hex: HexId; points?: number } }
   | { "prisoners-escaped": { side: Side; hex: HexId; rejoined: number; escapees: number } }
   | { "prisoners-freed": { side: Side; hex: HexId; points: number } }
+  | { "prisoners-shifted": { side: Side; from: HexId; to: HexId; points: number } }
+  | { "escapees-walked": { side: Side; from: HexId; to: HexId; points: number; lost: number; rejoined: boolean } }
   | { absorbed: { piece: PieceId; weapon: string; points: number; cp: number } }
   | { "replacements-planned": { side: Side; name: string; points: number; turn: number; port: string } }
   | { "replacements-arrived": { side: Side; hex: HexId; name: string; points: number; training: number } }
@@ -763,6 +767,8 @@ export interface View {
   squadrons?: { id: number; side: Side; at: Location; reserve?: Record<string, number>; returns?: number }[];
   squadron_moves?: [number, HexId[][]][];
   squadron_tow_moves?: [number, HexId[][]][];
+  /** Where prisoners just taken may be moved, each a path (28.12). */
+  shift_options?: HexId[][];
   squadron_repairs?: [number, string, number][];
   raid_options?: { piece: PieceId; hex: HexId; target: RaidKind }[];
   building_options?: { work: WorkKind; hex: HexId; builders: PieceId[]; stores: number; fuel: number }[];

@@ -57,7 +57,9 @@
     "tank_delivery": true,
     "works_in_play": true,
     "small_units": true,
-    "logistics_game": true
+    "logistics_game": true,
+    "prisoner_rules": true,
+    "air_extras": true
   },
   "clock": {
     "game_turn": 1,
@@ -4113,7 +4115,7 @@
       "status": null,
       "equivalent": null,
       "location": {
-        "hex": "A4827"
+        "hex": "C3511"
       },
       "cp_spent": 0.0,
       "cp_enemy_half": 0.0,
@@ -10465,7 +10467,7 @@
       "equivalent": "battalion",
       "garrison_of": "A4827",
       "location": {
-        "hex": "A4827"
+        "hex": "C3511"
       },
       "cp_spent": 0.0,
       "cp_enemy_half": 0.0,
@@ -11610,7 +11612,7 @@
       "equivalent": "battalion",
       "garrison_of": "A4827",
       "location": {
-        "hex": "A4827"
+        "hex": "C3511"
       },
       "cp_spent": 0.0,
       "cp_enemy_half": 0.0,
@@ -11945,7 +11947,7 @@
       "equivalent": "battalion",
       "garrison_of": "A4827",
       "location": {
-        "hex": "A4827"
+        "hex": "C3511"
       },
       "cp_spent": 0.0,
       "cp_enemy_half": 0.0,
