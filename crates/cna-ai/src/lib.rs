@@ -11,6 +11,7 @@
 //! does nothing.
 
 mod air;
+mod airfields;
 mod combat;
 mod freight;
 mod intel;
@@ -39,6 +40,11 @@ pub struct Move {
     pub events: Vec<Event>,
 }
 
+/// Orders an opponent gives at one moment of the clock before it stops
+/// looking for more to do. The busiest moments of the biggest scenarios
+/// take some hundreds.
+const PATIENCE: u32 = 5_000;
+
 /// One side's opponent. Its memory only stops it repeating itself, so a
 /// fresh one may take over a loaded game.
 #[derive(Debug)]
@@ -57,6 +63,13 @@ pub struct Ai {
     stage: Option<(u8, u8)>,
     /// Freight work already tried this OpStage.
     done: BTreeSet<String>,
+    /// Orders after which, at one moment of the clock, it gives only the
+    /// answer that does nothing to whatever can be answered so: however
+    /// it errs, its turn ends.
+    pub patience: u32,
+    /// The clock `given` counts the orders of.
+    now: Option<Clock>,
+    given: u32,
 }
 
 impl Ai {
@@ -70,6 +83,9 @@ impl Ai {
             roads: map::Distances::up_to(map::ROAD_FAR),
             stage: None,
             done: BTreeSet::new(),
+            patience: PATIENCE,
+            now: None,
+            given: 0,
         }
     }
 
@@ -79,6 +95,11 @@ impl Ai {
         if state.to_act() != Some(self.side) {
             return Ok(None);
         }
+        if self.now != Some(state.clock) {
+            self.now = Some(state.clock);
+            self.given = 0;
+        }
+        self.given = self.given.saturating_add(1);
         // The orders are tried on copies, and the log, which no rule
         // reads and which grows with the game, need not be in them.
         let past = std::mem::take(&mut state.log);
@@ -86,8 +107,13 @@ impl Ai {
         self.decide(data, aside.state).map(Some)
     }
 
+    /// The order [`Ai::act`] makes, its side being the one to act.
     fn decide(&mut self, data: &Data, state: &mut GameState) -> Result<Move, Illegal> {
+        // Nothing pending, or an air step, may always be let go.
+        let spent =
+            self.given > self.patience && matches!(state.pending, None | Some(Pending::Air { .. }));
         let chosen = match state.pending.clone() {
+            _ if spent => None,
             Some(Pending::SetUp { .. } | Pending::PlaceArrivals { .. }) => self.set_up(data, state),
             Some(Pending::DeclareZoc { hexes, .. }) => attempt(
                 data,
@@ -137,6 +163,7 @@ impl Ai {
             },
             Phase::TruckConvoy if state.modules.logistics_game => self
                 .handle_supplies(data, state)
+                .or_else(|| self.march_crews(data, state))
                 .or_else(|| self.move_freight(data, state))
                 .or_else(|| self.drive_convoys(data, state)),
             Phase::Rail if state.modules.logistics_game => self.rail_freight(data, state),

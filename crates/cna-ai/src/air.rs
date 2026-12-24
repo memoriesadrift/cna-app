@@ -75,11 +75,11 @@ impl Ai {
                     Order::Air(AirOrder::Fly { sorties }),
                 )
             }
-            AirStep::Maintenance => {
-                attempt(data, state, self.side, Order::Air(AirOrder::MaintainAll))
-            }
+            AirStep::Maintenance => self.maintain(data, state),
             AirStep::Missions => {
-                let mut sorties = self.raids(data, state);
+                let mut sorties = Vec::new();
+                self.abandon_fields(data, state, &mut sorties);
+                self.raids(data, state, &mut sorties);
                 self.patrols(data, state, &mut sorties);
                 if sorties.is_empty() {
                     return None;
@@ -132,7 +132,7 @@ impl Ai {
     /// Adds to `out` the most planes of one squadron the engine will take
     /// on `mission`; `order` makes the whole order to try.
     #[allow(clippy::too_many_arguments)]
-    fn add_most(
+    pub(crate) fn add_most(
         &self,
         data: &Data,
         state: &GameState,
@@ -344,10 +344,11 @@ impl Ai {
         out
     }
 
-    fn raids(&self, data: &Data, state: &GameState) -> Vec<Sortie> {
+    fn raids(&self, data: &Data, state: &GameState, out: &mut Vec<Sortie>) {
         let Some(air) = &state.air else {
-            return Vec::new();
+            return;
         };
+        let before = out.len();
         // What stands on the map for anyone to see (3.61).
         let targets: BTreeSet<_> = state
             .pieces
@@ -372,10 +373,9 @@ impl Ai {
                 *ready.entry((&a.squadron, &a.facility)).or_default() += 1;
             }
         }
-        let mut out: Vec<Sortie> = Vec::new();
         let mut tries = 0;
         for ((squadron, from), count) in ready {
-            if out.len() >= RAIDS || tries >= TRIES {
+            if out.len() >= before + RAIDS || tries >= TRIES {
                 break;
             }
             for hex in targets.iter().take(8) {
@@ -401,7 +401,6 @@ impl Ai {
                 out.pop();
             }
         }
-        out
     }
 
     /// Fighters ready to fly, by squadron and facility.

@@ -102,6 +102,7 @@ impl Ai {
                 }
             }
         }
-        None
+        // With the dumps down, the squadrons can be based by them.
+        self.base_squadrons(data, state)
     }
 }

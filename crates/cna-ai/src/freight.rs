@@ -66,7 +66,7 @@ fn attempt_up_to(
 
 impl Ai {
     /// Whether `key` has had its turn this OpStage; it has now.
-    fn once(&mut self, state: &GameState, key: String) -> bool {
+    pub(crate) fn once(&mut self, state: &GameState, key: String) -> bool {
         let stage = (state.clock.game_turn, state.clock.stage);
         if self.stage != Some(stage) {
             self.stage = Some(stage);

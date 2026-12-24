@@ -150,12 +150,12 @@ impl Ai {
     /// A convoy gives the hex it stands in what the hex is short of.
     fn unload(&mut self, data: &Data, state: &mut GameState) -> Option<Move> {
         // Good until an order is taken, and then this is left.
-        let fields = state.air_wants(data, self.side);
+        let fields = self.field_needs(data, state);
         for (convoy, hex) in standing(state, self.side, PieceKind::Convoy) {
             let mut want = state.supply_wants(data, self.side, &hex);
             // An air facility's needs are met through its dump (38.2).
             if let Some(air) = fields.get(&hex) {
-                want.add(*air);
+                want.add(air.want);
             }
             let mut cargo = state.logistics.lots.get(&convoy).map(|l| l.cargo)?;
             let keep = reserve(data, state, &convoy);
@@ -226,7 +226,8 @@ impl Ai {
     /// whoever is short elsewhere.
     fn load(&mut self, data: &Data, state: &mut GameState) -> Option<Move> {
         let short = self.shortages(data, state);
-        let air = state.air_wants(data, self.side);
+        let needs = self.field_needs(data, state);
+        let air: Vec<Stock> = needs.values().map(|n| n.want).collect();
         let needed = short.values().fold(Stock::default(), |mut a, b| {
             a.add(*b);
             a
@@ -237,7 +238,10 @@ impl Ai {
             a.sgsus
                 .values()
                 .filter(|g| g.side == self.side && state.air_joint())
-                .filter_map(|g| a.facilities[&g.facility].at.hex().cloned())
+                .filter_map(|g| {
+                    let at = a.facilities.get(&g.facility).and_then(|f| f.at.hex());
+                    g.at.as_ref().or(at).cloned()
+                })
                 .collect()
         });
         for (convoy, hex) in standing(state, self.side, PieceKind::Convoy) {
@@ -257,7 +261,7 @@ impl Ai {
                 (
                     Supply::Water,
                     keep.water.saturating_add(
-                        air.values()
+                        air.iter()
                             .map(|w| w.water)
                             .sum::<u32>()
                             .min(state.cargo_capacity(data, &convoy, Supply::Water) / 4),
@@ -267,7 +271,7 @@ impl Ai {
                     Supply::Fuel,
                     // Its own, and what the airfields are waiting for.
                     keep.fuel.saturating_add(
-                        air.values()
+                        air.iter()
                             .map(|w| w.fuel)
                             .sum::<u32>()
                             .min(state.cargo_capacity(data, &convoy, Supply::Fuel) / 4),
@@ -292,10 +296,23 @@ impl Ai {
                     continue;
                 }
                 let carried = fields.contains(&hex);
-                if carried && !own {
+                // Of its stores and ammunition, only what is well over
+                // its keep, or it would be carried straight back.
+                let over = (carried && !own).then(|| {
+                    let keeps = needs.get(&hex).map_or(0, |n| n.keep.get(supply));
+                    let held: u32 = dumps
+                        .iter()
+                        .filter_map(|d| state.logistics.dumps.get(d))
+                        .map(|s| s.get(supply))
+                        .sum();
+                    held.saturating_sub(keeps.saturating_mul(2))
+                });
+                if carried && !own && over.is_none() {
                     continue;
                 }
-                let room = if carried {
+                let room = if let Some(over) = over {
+                    room.min(over)
+                } else if carried {
                     let keeps = if supply == Supply::Water {
                         keep.water
                     } else {
@@ -312,7 +329,9 @@ impl Ai {
                         (Source::Dump(d.clone()), n.min(spare.get(supply)))
                     })
                     .collect();
-                froms.push((Source::Base, u32::MAX));
+                if over.is_none() {
+                    froms.push((Source::Base, u32::MAX));
+                }
                 for (from, held) in froms {
                     let points = room.min(held);
                     if points == 0 {
@@ -377,7 +396,8 @@ impl Ai {
                 *m.entry(h).or_default() += 1;
                 m
             });
-        let mut airfields = state.air_wants(data, self.side);
+        let mut airfields = self.field_needs(data, state);
+        airfields.retain(|_, n| n.urgent);
         // The army eats too: only so many convoys serve the airfields.
         let mut diverted = 0;
         for (convoy, at) in standing(state, self.side, PieceKind::Convoy) {
@@ -411,14 +431,19 @@ impl Ai {
             let airfield = airfields
                 .iter()
                 .filter(|_| diverted < CONVOYS / 4)
-                .map(|(h, w)| {
+                .map(|(h, n)| {
                     let worth: u32 = SUPPLIES
                         .iter()
-                        .map(|s| w.get(*s).min(cargo.get(*s).saturating_sub(kept.get(*s))))
+                        .map(|s| {
+                            n.want
+                                .get(*s)
+                                .min(cargo.get(*s).saturating_sub(kept.get(*s)))
+                        })
                         .sum();
                     (worth, self.roads.get(data, &at, h), h.clone())
                 })
-                .filter(|(worth, ..)| *worth >= WORTH_CARRYING)
+                // A crew's keep is small, and worth a journey.
+                .filter(|(worth, ..)| *worth >= WORTH_CARRYING / 4)
                 .max_by_key(|(worth, d, h)| (worth * 100 / (8 + u32::from(*d)), h.clone()))
                 .map(|(_, _, h)| h);
             if let Some(h) = &airfield {
