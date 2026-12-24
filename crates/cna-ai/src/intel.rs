@@ -26,6 +26,8 @@ pub struct Intel {
     pub enemy_armour: Vec<HexId>,
     /// Hexes worth moving to, with their weight.
     pub goals: BTreeMap<HexId, f32>,
+    /// Victory hexes a counter should stay in while the enemy is about.
+    pub hold: BTreeSet<HexId>,
 }
 
 impl Intel {
@@ -63,6 +65,23 @@ impl Intel {
                         let weight = if level.side == side { 10.0 } else { 7.0 };
                         for o in level.all_of.iter().chain(&level.any_of) {
                             goal(objective_hexes(data, o).1, weight);
+                        }
+                    }
+                }
+                VictoryKind::Control => {
+                    if let Some(c) = &victory.control {
+                        for h in &c.hexes {
+                            let holder = state.control.get(h).copied().unwrap_or(c.initial);
+                            let weight = if holder != side {
+                                10.0
+                            } else if side == c.counted {
+                                // Taken: a garrison stays, the rest go on.
+                                3.0
+                            } else {
+                                8.0
+                            };
+                            goal(vec![h.clone()], weight);
+                            intel.hold.insert(h.clone());
                         }
                     }
                 }

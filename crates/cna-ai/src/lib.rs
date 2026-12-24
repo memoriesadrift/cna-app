@@ -65,7 +65,7 @@ impl Ai {
             return Ok(None);
         }
         let chosen = match state.pending.clone() {
-            Some(Pending::SetUp { .. }) => self.set_up(data, state),
+            Some(Pending::SetUp { .. } | Pending::PlaceArrivals { .. }) => self.set_up(data, state),
             Some(Pending::DeclareZoc { hexes, .. }) => attempt(
                 data,
                 state,

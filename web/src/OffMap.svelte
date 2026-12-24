@@ -3,6 +3,7 @@
   // place" tray, the six off-map boxes and the units in transit, each
   // piece as a small counter. The tray of the side setting up is
   // clickable: a click picks the piece to place (spec, *Placements*).
+  import { placingSide } from "./pending";
   import Counter from "./Counter.svelte";
   import { BOX_NAMES, COUNTER, label, offMap } from "./counters";
   import { tickable } from "./moves";
@@ -17,7 +18,7 @@
   }: { view: View; picked?: PieceId | null; onpick?: (id: PieceId) => void; ticked?: PieceId[]; ontick?: (id: PieceId) => void } = $props();
 
   /** The side whose tray may be clicked: the one the engine is waiting on to set up. */
-  const placing: Side | null = $derived(view.pending && "set-up" in view.pending ? view.pending["set-up"].side : null);
+  const placing: Side | null = $derived(placingSide(view.pending));
 
   const off = $derived(offMap(view));
   const transitLine = (p: Piece) => {

@@ -10,6 +10,20 @@ function list(items: string[]): string {
   return `${items.slice(0, -1).join(", ")} or ${items[items.length - 1]}`;
 }
 
+/** "any hex of sheet C in rows 37 and up, column 14": row then column,
+ * the two halves of a hex number. */
+function boundsWords(b: NonNullable<Placement["bounds"]>): string {
+  const range = (lo: number | undefined, hi: number | undefined, one: string, many: string) => {
+    if (lo !== undefined && lo === hi) return `${one} ${lo}`;
+    if (lo !== undefined && hi !== undefined) return `${many} ${lo}–${hi}`;
+    if (lo !== undefined) return `${many} ${lo} and up`;
+    if (hi !== undefined) return `${many} ${hi} and below`;
+    return null;
+  };
+  const limits = [range(b.min_row, b.max_row, "row", "rows"), range(b.min_col, b.max_col, "column", "columns")].filter(Boolean);
+  return `any hex of sheet ${b.sheet}${limits.length ? ` in ${limits.join(", ")}` : ""}`;
+}
+
 /** "any hex of sheet C, not within 4 hexes of an enemy unit"; several
  * locators read as one area: "any hex in Libya on sheet C". */
 export function placementWords(p: Placement): string {
@@ -23,9 +37,13 @@ export function placementWords(p: Placement): string {
   }
   if (p.west_of) parts.push(parts.length ? `west of ${p.west_of}` : `any hex west of ${p.west_of}`);
   if (p.place) parts.push(typeof p.place === "string" ? p.place : list(p.place));
+  if (p.bounds) parts.push(boundsWords(p.bounds));
   if (p.box) parts.push(`the ${p.box} box`);
   if (p.air_facility) parts.push("any air facility");
-  if (p.stacked_with) parts.push(parts.length ? "with a German unit" : "any hex with a German unit");
+  if (p.stacked_with) {
+    const unit = p.stacked_with === "german-unit" ? "a German unit" : "another of your units";
+    parts.push(parts.length ? `with ${unit}` : `any hex with ${unit}`);
+  }
   let where = parts.length ? parts.join(" ") : "nowhere";
   if (p.not_within) {
     const of = p.not_within.of === "enemy-unit" ? "an enemy unit" : p.not_within.of;

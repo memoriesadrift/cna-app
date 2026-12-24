@@ -17,6 +17,7 @@
   import { addStop, stopsOn, type RailStop } from "./rail";
   import OffMap from "./OffMap.svelte";
   import Pending from "./Pending.svelte";
+  import { placingSide } from "./pending";
   import PhaseControls from "./PhaseControls.svelte";
   import Placements from "./Placements.svelte";
   import BuiltHexsides from "./BuiltHexsides.svelte";
@@ -466,11 +467,12 @@
       if (await send({ "place-motorisation": { hex: h, points } }) && !motorQuotas.length) motorArmed = false;
       return;
     }
-    if (picked && view.pending && "set-up" in view.pending) {
+    if (picked && placingSide(view.pending)) {
       hex = h;
       const side = view.to_act;
       const piece = picked;
       if (await send({ place: { piece, hex: h } })) {
+        // Only a set-up placement can be taken back (59.2).
         placedNow = view!.pending && "set-up" in view!.pending && view!.to_act === side ? [...placedNow, piece] : [];
         picked = view!.to_act === side && side ? nextToPlace(view!, side) : null;
       }

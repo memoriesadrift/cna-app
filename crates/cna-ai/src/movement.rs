@@ -5,6 +5,7 @@ use crate::intel::Intel;
 use crate::{Ai, Move, attempt};
 use cna_data::map::HexId;
 use cna_game::data::Data;
+use cna_game::event::Event;
 use cna_game::order::Order;
 use cna_game::piece::{PieceId, PieceKind};
 use cna_game::reach::{Purpose, Reach};
@@ -13,6 +14,8 @@ use std::collections::BTreeMap;
 
 /// Candidate hexes tried against the engine before a stack is left alone.
 const TRIES: usize = 6;
+/// How near an enemy counter keeps a garrison in a victory hex.
+const NEAR: u16 = 8;
 /// What a move must gain to be worth its fuel and wear.
 const WORTH: f32 = 0.25;
 
@@ -76,15 +79,34 @@ impl Ai {
         intel: &Intel,
         body: &Body,
     ) -> Option<Move> {
+        let mut movers = body.pieces.clone();
+        // A victory hex keeps its weakest counter while the enemy could
+        // come for it.
+        if intel.hold.contains(&body.hex)
+            && intel
+                .enemy
+                .keys()
+                .any(|e| self.distances.get(data, &body.hex, e) <= NEAR)
+            && let Some(guard) = movers
+                .iter()
+                .enumerate()
+                .min_by_key(|(_, id)| state.pieces.get(*id).map_or(0, |p| p.toe))
+                .map(|(i, _)| i)
+        {
+            movers.remove(guard);
+        }
+        if movers.is_empty() {
+            return None;
+        }
         // The whole stack; failing that, each counter on its own, as when
         // one of them may not move at all.
-        let mut groups = vec![body.pieces.clone()];
+        let mut groups = vec![movers.clone()];
         if state
-            .reachable(data, self.side, &body.pieces, Purpose::Move)
+            .reachable(data, self.side, &movers, Purpose::Move)
             .is_err()
-            && body.pieces.len() > 1
+            && movers.len() > 1
         {
-            groups = body.pieces.iter().map(|p| vec![p.clone()]).collect();
+            groups = movers.iter().map(|p| vec![p.clone()]).collect();
         }
         for pieces in groups {
             let Ok(reaches) = state.reachable(data, self.side, &pieces, Purpose::Move) else {
@@ -109,10 +131,16 @@ impl Ai {
                 // A stack over its hex's ceiling would hold up the end
                 // of the segment (9.14).
                 let mut trial = state.clone();
-                if trial.apply(data, self.side, order.clone()).is_err() {
+                let Ok(events) = trial.apply(data, self.side, order.clone()) else {
                     continue;
-                }
-                let end = trial.pieces.get(&pieces[0]).and_then(|p| p.hex().cloned());
+                };
+                // Where the move stopped, from its events: the counter
+                // ordered may itself be gone (broken down on the way)
+                // while those attached to it arrived.
+                let end = events.iter().rev().find_map(|e| match e {
+                    Event::Moved { to, .. } => Some(to.clone()),
+                    _ => None,
+                });
                 if end.is_some_and(|h| trial.over_ceiling_at(data, &h).is_some()) {
                     continue;
                 }
@@ -267,6 +295,8 @@ impl Ai {
                 intel
                     .threat(data, &a.hex)
                     .total_cmp(&intel.threat(data, &b.hex))
+                    // No further than need be.
+                    .then_with(|| a.cp.cmp(&b.cp))
             })
         });
         reaches

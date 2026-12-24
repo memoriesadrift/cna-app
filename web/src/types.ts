@@ -64,7 +64,9 @@ export interface Placement {
   west_of?: HexId;
   air_facility?: boolean;
   /** A hex holding a unit of this kind once the rest is placed (R-135, Rommel). */
-  stacked_with?: "german-unit";
+  stacked_with?: "german-unit" | "friendly-unit";
+  /** A rectangle of one sheet's hex numbers, bounds inclusive; a missing one is open. */
+  bounds?: { sheet: string; min_row?: number; max_row?: number; min_col?: number; max_col?: number } | null;
   not_within?: { of: string; hexes: number } | null;
   /** The whole block goes into one hex. */
   together?: boolean;
@@ -138,6 +140,8 @@ export type RetreatReason = "assault-result" | "withheld" | "must-attack" | "rom
 
 export type Pending =
   | { "set-up": { side: Side } }
+  /** A side places its arriving units in their area before play goes on. */
+  | { "place-arrivals": { side: Side } }
   | { "declare-zoc": { side: Side; hexes: HexId[]; at_start: boolean } }
   | { reaction: { side: Side; eligible: PieceId[] } }
   | { sealed: { step: SealedStep; waiting: Side[] } }

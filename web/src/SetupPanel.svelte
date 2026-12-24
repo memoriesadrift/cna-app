@@ -3,6 +3,7 @@
   // allows (in words; the hexes are the engine's `placements`) and the
   // constraint prose the owner must honour (spec, *Placements*).
   import { sideName } from "./clock";
+  import { placingSide } from "./pending";
   import { label, nameParts } from "./counters";
   import { placementWords } from "./setup";
   import type { WorkItem, HexId, Piece, Side, View } from "./types";
@@ -39,7 +40,8 @@
     ["dummy-minefield", "Dummy minefield"],
   ];
 
-  const side: Side | null = $derived(view.pending && "set-up" in view.pending ? view.pending["set-up"].side : null);
+  const side: Side | null = $derived(placingSide(view.pending));
+  const arriving = $derived(!!view.pending && "place-arrivals" in view.pending);
   const left = $derived(Object.values(view.pieces).filter((p) => p.side === side && typeof p.location === "object" && "pending" in p.location).length);
   const placement = $derived(picked && typeof picked.location === "object" && "pending" in picked.location ? picked.location.pending : null);
 </script>
@@ -47,7 +49,7 @@
 {#if side}
   <div class="pin">
     <section class="setup" data-testid="setup">
-      <h2>Set-up · {sideName(side)} <span class="n">{left} to place</span></h2>
+      <h2>{arriving ? "Reinforcements" : "Set-up"} · {sideName(side)} <span class="n">{left} to place</span></h2>
       {#if picked && placement}
         {@const name = nameParts(label(picked).long)}
         <p class="picked" data-unit={picked.id}>

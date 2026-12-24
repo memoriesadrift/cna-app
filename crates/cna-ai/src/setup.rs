@@ -48,6 +48,10 @@ impl Ai {
                     }
                     // Not in the enemy's face before play starts.
                     s -= intel.threat(data, &h).min(10.0);
+                    // The hexes the set-up must hold come first.
+                    if data.scenario.side(self.side).must_occupy.contains(&h) && !own.contains(&h) {
+                        s += 100.0;
+                    }
                     // Spread out a little, one hex per few units.
                     s -= 0.3 * own.iter().filter(|o| **o == h).count() as f32;
                     (s, h)

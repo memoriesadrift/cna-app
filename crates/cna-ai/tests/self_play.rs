@@ -68,3 +68,32 @@ fn every_scenario_takes_the_ai_for_two_opstages() {
         eprintln!("{slug}: {tally:?} at {}", state.clock);
     }
 }
+
+/// Operation Brevity, both sides the AI, thirty seeds: every game reaches
+/// its end. The spread of results is printed as a balance check; it is
+/// no proof of balance.
+#[test]
+fn operation_brevity_plays_out_thirty_times() {
+    let mut spread: BTreeMap<String, usize> = BTreeMap::new();
+    let mut held: BTreeMap<i32, usize> = BTreeMap::new();
+    let mut assaults = 0;
+    for seed in 1..=30 {
+        let (state, tally) = play("operation-brevity", seed, usize::MAX);
+        let report = state.over.as_ref().unwrap_or_else(|| {
+            panic!("seed {seed}: not over at {}", state.clock);
+        });
+        let result = match (report.axis, report.cw) {
+            (Some(l), None) => format!("Axis {l:?}"),
+            (None, Some(l)) => format!("Commonwealth {l:?}"),
+            other => panic!("seed {seed}: one side wins: {other:?}"),
+        };
+        *spread.entry(result).or_default() += 1;
+        *held.entry(report.points.unwrap().cw).or_default() += 1;
+        assaults += tally.get("assign").copied().unwrap_or(0);
+    }
+    eprintln!(
+        "spread {spread:?}; hexes the Commonwealth held {held:?}; {assaults} force assignments"
+    );
+    assert_eq!(spread.values().sum::<usize>(), 30);
+    assert!(assaults > 0, "nobody ever attacked");
+}

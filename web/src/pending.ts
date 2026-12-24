@@ -3,12 +3,13 @@
 // panels hang off. A new variant in `types.ts` fails `tsc` at the
 // `never`, so the panel for it cannot be forgotten.
 import { sideName } from "./clock";
-import type { Pending, SealedStep } from "./types";
+import type { Pending, SealedStep, Side } from "./types";
 
-export type PendingKind = "set-up" | "declare-zoc" | "reaction" | "sealed" | "retreat-before-assault" | "forced-retreat";
+export type PendingKind = "set-up" | "place-arrivals" | "declare-zoc" | "reaction" | "sealed" | "retreat-before-assault" | "forced-retreat";
 
 export function pendingKind(p: Pending): PendingKind {
   if ("set-up" in p) return "set-up";
+  if ("place-arrivals" in p) return "place-arrivals";
   if ("declare-zoc" in p) return "declare-zoc";
   if ("reaction" in p) return "reaction";
   if ("sealed" in p) return "sealed";
@@ -22,6 +23,7 @@ const STEP: Record<SealedStep, string> = { "gun-positions": "gun positions", bar
 /** The panel's heading for a pending. */
 export function pendingTitle(p: Pending): string {
   if ("set-up" in p) return `Set-up · ${sideName(p["set-up"].side)}`;
+  if ("place-arrivals" in p) return `Reinforcements · ${sideName(p["place-arrivals"].side)}`;
   if ("declare-zoc" in p) return `ZOC declaration · ${sideName(p["declare-zoc"].side)}`;
   if ("reaction" in p) return `Reaction · ${sideName(p.reaction.side)}`;
   if ("sealed" in p) return `Sealed ${STEP[p.sealed.step]} · ${sideName(p.sealed.waiting[0] ?? null)}`;
@@ -37,6 +39,14 @@ export function zocQuestion(p: { hexes: string[]; at_start: boolean }): string {
   return p.at_start
     ? `The movement segment opens with enemy units next to you: say whether ${these} a zone of control (10.16).`
     : `An enemy stack is about to move next to you: say whether ${these} a zone of control (10.16).`;
+}
+
+/** The side placing pieces on the map, at set-up or as they arrive. */
+export function placingSide(p: Pending | null | undefined): Side | null {
+  if (!p) return null;
+  if ("set-up" in p) return p["set-up"].side;
+  if ("place-arrivals" in p) return p["place-arrivals"].side;
+  return null;
 }
 
 function unreachable(p: never): never {
