@@ -793,6 +793,10 @@ export type AirOrder =
   | { refit: { squadron: string } }
   | { tactics: AirTactics }
   | { fallback: { sgsu: string; to: Fallback | null } }
+  | { "flak-reserve": { ammo: number } }
+  | { "arrival-base": { facility: string | null } }
+  | { "nominate-withdrawal": { squadrons: string[] } }
+  | { "call-sgsu": { facility: string } }
   | "maintain-all";
 
 /** A side's standing choices as attacker in air combat (45.23, 45.33). */
@@ -808,6 +812,12 @@ export interface AirView {
   facilities: AirFacility[];
   squadrons: AirSquadron[];
   sgsus: { id: string; side: Side; facility: string; squadron: string | null; hex: HexId | null; moved: boolean; fallback: Fallback | null }[];
+  /** Where the side has its reinforcements land (34.81), if it has chosen. */
+  arrival_base?: Partial<Record<Side, string>>;
+  /** The Commonwealth's squadrons named to be withdrawn first (34.85). */
+  withdraw_named?: string[];
+  /** Ammunition the side's guns keep back from flak (47.21), if any. */
+  flak_reserve?: Partial<Record<Side, number>>;
   /** The side's own combat tactics, if it has set any. */
   tactics?: Partial<Record<Side, AirTactics>>;
   /** The side's own missions in the air. */
@@ -868,4 +878,8 @@ export type AirEvent =
   | { "malta-level": { side: Side; level: number; dice: number; in_play: number; outside: number } }
   | { "malta-raided": { side: Side; facilities: string[] } }
   | { "malta-flak": { side: Side; facility: string; destroyed: number; aborted: number } }
-  | { "malta-built": { side: Side; facility: string; level: number } };
+  | { "malta-built": { side: Side; facility: string; level: number } }
+  | { reinforced: { side: Side; squadron: string; facility: string; planes: number } }
+  | { "sgsu-arrived": { side: Side; sgsu: string; facility: string } }
+  | { "pilot-arrived": { side: Side; squadron: string; rating: number } }
+  | { withdrawn: { side: Side; squadron: string; planes: number; pilots: number } };

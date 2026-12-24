@@ -121,6 +121,16 @@ export function formatAirEvent(e: AirEvent): string {
     return `Malta's flak over ${d.facility}: ${d.destroyed} down, ${d.aborted} turned back (44.18).`;
   }
   if ("malta-built" in e) return `${e["malta-built"].facility} on Malta is built up to level ${e["malta-built"].level} (44.13).`;
+  if ("reinforced" in e) {
+    const d = e.reinforced;
+    return `${d.planes} aircraft join ${squadronName(d.squadron)} at ${d.facility} (34.84).`;
+  }
+  if ("sgsu-arrived" in e) return `A ground crew arrives at ${e["sgsu-arrived"].facility} (34.82).`;
+  if ("pilot-arrived" in e) return `A pilot rated ${e["pilot-arrived"].rating} joins ${squadronName(e["pilot-arrived"].squadron)} (34.83).`;
+  if ("withdrawn" in e) {
+    const d = e.withdrawn;
+    return `${d.planes} aircraft${d.pilots ? ` and ${d.pilots} pilots` : ""} of ${squadronName(d.squadron)} are withdrawn (34.85).`;
+  }
   if ("cancelled" in e) return `Neither side will fight over ${e.cancelled.hex}: the missions there go home (45.14).`;
   if ("flak" in e) {
     const d = e.flak;

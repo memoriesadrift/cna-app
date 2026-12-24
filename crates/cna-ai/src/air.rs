@@ -33,6 +33,10 @@ const RAIDS: usize = 3;
 /// The bases off Africa (41.63).
 const MEDITERRANEAN: [&str; 4] = ["malta", "sicily", "italy", "crete"];
 
+/// Ammunition its guns leave in each supply unit for barrages and
+/// assaults rather than fire at aircraft (47.21).
+const FLAK_RESERVE: u32 = 20;
+
 /// Orders tried on a copy at most, so a turn stays quick.
 const TRIES: usize = 40;
 
@@ -43,6 +47,17 @@ impl Ai {
         state: &mut GameState,
         step: AirStep,
     ) -> Option<Move> {
+        // A standing order, given once; the step goes on.
+        if state
+            .air
+            .as_ref()
+            .is_some_and(|a| !a.flak_reserve.contains_key(&self.side))
+        {
+            let order = Order::Air(AirOrder::FlakReserve { ammo: FLAK_RESERVE });
+            if let Some(m) = attempt(data, state, self.side, order) {
+                return Some(m);
+            }
+        }
         match step {
             AirStep::Strategic => {
                 let order = self.strategic_plan(data, state);

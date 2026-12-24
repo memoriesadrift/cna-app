@@ -52,7 +52,7 @@
     ["cap-offensive", "Offensive patrol"],
     ["cap-defensive", "Defensive patrol"],
     ["flak-suppression", "Suppress flak"],
-    ["transport", "Fly troops to"],
+    ["transport", "Fly troops or supply to"],
   ] as const;
 
   let row = $state("");
@@ -77,7 +77,8 @@
 
   const toFacility = $derived(kind === "transfer" || kind === "transport" || kind === "bomb-facility" || kind === "strafe-aircraft");
   const choices = $derived(kind === "transfer" || kind === "transport" ? own : enemy);
-  const troops = $derived(Object.values(view.pieces).filter((p) => p.side === side && p.kind === "combat"));
+  /** What transports may take: infantry (42.3) and supply units (47.35). */
+  const troops = $derived(Object.values(view.pieces).filter((p) => p.side === side && (p.kind === "combat" || p.kind === "supply-unit" || p.kind === "dummy-supply-unit")));
 
   // The strategic air war (41.65): who is held for it, and the convoys.
   let held: string[] = $state([]);
@@ -137,6 +138,12 @@
   // Standing choices: sent as they are made, and the step goes on.
   const tactics = $derived((side && air.tactics?.[side]) || { surplus: "weakest" as const, screened: "spread" as const });
   const setTactics = (t: Partial<AirTactics>) => send({ tactics: { ...tactics, ...t } });
+  let crewTo = $state("");
+  const nominate = (id: string, on: boolean) => {
+    const named = (air.withdraw_named ?? []).filter((s) => s !== id);
+    send({ "nominate-withdrawal": { squadrons: on ? [...named, id] : named } });
+  };
+  const flakReserve = $derived((side && air.flak_reserve?.[side]) || 0);
   const crews = $derived(air.sgsus.filter((g) => g.side === side && g.hex));
   /** Hexes where this side attacks without being asked (45.14). */
   const attacking = $derived(new Set(air.flights.flatMap((f) => (f.side === side && f.hex && typeof f.mission === "object" && "cap" in f.mission && f.mission.cap.offensive ? [f.hex] : []))));
@@ -333,7 +340,7 @@
         </select>
         {#if kind === "transport"}
           <select aria-label="Unit carried" data-testid="air-unit" bind:value={unit}>
-            <option value="">Unit…</option>
+            <option value="">Unit or supply…</option>
             {#each troops as p (p.id)}<option value={p.id}>{p.id}</option>{/each}
           </select>
         {/if}
@@ -433,6 +440,56 @@
             </select>
           </label>
         </p>
+      </details>
+    {/if}
+    {#if !setUp}
+      <details data-testid="air-reinforcements">
+        <summary>Reinforcements and withdrawals (34.8)</summary>
+        <p class="form">
+          <label>New aircraft land at
+            <select data-testid="air-arrival-base" value={(side && air.arrival_base?.[side]) || ""} onchange={(e) => send({ "arrival-base": { facility: e.currentTarget.value || null } })}>
+              <option value="">the engine's choice</option>
+              {#each own as f (f.id)}<option value={f.id}>{f.name}</option>{/each}
+            </select>
+          </label>
+        </p>
+        <p class="form">
+          <label>Call a ground crew to
+            <select aria-label="Ground crew to" bind:value={crewTo}>
+              <option value="">choose a base</option>
+              {#each own as f (f.id)}<option value={f.id}>{f.name}</option>{/each}
+            </select>
+          </label>
+          <button type="button" data-testid="air-call-sgsu" disabled={!crewTo} onclick={() => send({ "call-sgsu": { facility: crewTo } })}>Call</button>
+        </p>
+        {#if side === "cw"}
+          <p>Squadrons to be withdrawn first when the chart next asks (34.85):</p>
+          <ul>
+            {#each squadrons as s (s.id)}
+              <li>
+                <label>
+                  <input type="checkbox" checked={air.withdraw_named?.includes(s.id)} onchange={(e) => nominate(s.id, e.currentTarget.checked)} />
+                  {squadronName(s.id)}: {[...new Set(s.planes.map((p) => p.name))].join(", ")}
+                </label>
+              </li>
+            {/each}
+          </ul>
+        {/if}
+      </details>
+      <details data-testid="air-flak">
+        <summary>Anti-aircraft ammunition (47.21)</summary>
+        <p class="form">
+          <label>Each supply unit keeps at least
+            <input
+              data-testid="air-flak-reserve"
+              type="number"
+              min="0"
+              value={flakReserve}
+              onchange={(e) => send({ "flak-reserve": { ammo: Math.max(0, Math.floor(Number(e.currentTarget.value) || 0)) } })}
+            />
+          </label>
+        </p>
+        <p class="note">A gun unit spends 1 ammunition point to fire at a group of planes, and holds its fire without it.</p>
       </details>
     {/if}
     {#if !setUp && crews.length}

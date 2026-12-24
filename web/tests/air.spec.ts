@@ -177,6 +177,13 @@ test("fighter tactics and a ground crew's orders are given without spending the 
   const crew = crews.locator("li[data-sgsu]").first();
   await crew.getByRole("button", { name: "Hold" }).click();
   await expect(crew).toContainText("holds where it is");
+  await page.getByTestId("air-reinforcements").locator("summary").click();
+  await page.getByTestId("air-arrival-base").selectOption("tripoli");
+  await expect.poll(async () => (await view(page)).air!.arrival_base?.axis).toBe("tripoli");
+  await page.getByTestId("air-flak").locator("summary").click();
+  await page.getByTestId("air-flak-reserve").fill("15");
+  await page.getByTestId("air-flak-reserve").blur();
+  await expect.poll(async () => (await view(page)).air!.flak_reserve?.axis).toBe(15);
   expect((await view(page)).to_act).toBe("axis");
 });
 
