@@ -15,3 +15,16 @@ describe("the Air Game's words", () => {
     expect(line).toContain("dice 34");
   });
 });
+
+describe("the Air Game's later orders and events", () => {
+  it("words the new missions", () => {
+    expect(missionWords({ cap: { hex: "C4807", offensive: true } })).toBe("offensive patrol over C4807");
+    expect(missionWords({ "flak-suppression": { hex: "C4807" } })).toBe("flak suppression at C4807");
+    expect(missionWords({ bomb: { target: { port: { hex: "C4807" } } } })).toBe("bomb port at C4807");
+  });
+
+  it("words air combat and flak without telling the guns' strength", () => {
+    expect(formatAirEvent({ flak: { side: "cw", hex: "C4807", destroyed: 1, aborted: 2 } })).toBe("Commonwealth flak at C4807: 1 down, 2 turned back (46.0).");
+    expect(formatAirEvent({ "shot-down": { side: "axis", aircraft: "aircraft:it:c-r-32", cause: "flak" } })).toBe("Axis c-r-32 brought down by flak.");
+  });
+});

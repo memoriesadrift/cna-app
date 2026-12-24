@@ -140,7 +140,7 @@ export type RetreatReason = "assault-result" | "withheld" | "must-attack" | "rom
 
 export type Pending =
   /** A step of the Land Support Air Phase (`air_game`). */
-  | { air: { step: "missions" | "maintenance"; waiting: Side[] } }
+  | { air: { step: "missions" | "respond" | "engage" | "maintenance"; waiting: Side[] } }
   | { "set-up": { side: Side } }
   /** A side places its arriving units in their area before play goes on. */
   | { "place-arrivals": { side: Side } }
@@ -239,7 +239,7 @@ export type Order =
   | "pass";
 
 /** What a construction project builds (24.1x). */
-export type BuildItem = "fortification" | "real-minefield" | "dummy-minefield" | "clear-minefield";
+export type BuildItem = "fortification" | "real-minefield" | "dummy-minefield" | "clear-minefield" | "repair-road" | "repair-railway";
 /** A set-up work a side places (59.12): any build item but clearing a field. */
 export type WorkItem = Exclude<BuildItem, "clear-minefield">;
 
@@ -740,20 +740,46 @@ export type BombTarget =
   | { dump: { hex: HexId } }
   | { facility: { facility: string } }
   | { fortification: { hex: HexId } }
-  | { ship: { ship: PieceId } };
+  | { ship: { ship: PieceId } }
+  | { port: { hex: HexId } }
+  | { mine: { hex: HexId } }
+  | { road: { hex: HexId } }
+  | { railway: { hex: HexId } }
+  | { flak: { hex: HexId } };
 
-export type StrafeTarget = { infantry: { hex: HexId } } | { trucks: { hex: HexId } } | { dump: { hex: HexId } } | { aircraft: { facility: string } };
+export type StrafeTarget = { infantry: { hex: HexId } } | { trucks: { hex: HexId } } | { dump: { hex: HexId } } | { aircraft: { facility: string } } | { port: { hex: HexId } };
 
-export type Mission = { transfer: { to: string } } | { bomb: { target: BombTarget } } | { strafe: { target: StrafeTarget } } | { recon: { hex: HexId } };
+export type Mission = { transfer: { to: string } } | { bomb: { target: BombTarget } } | { strafe: { target: StrafeTarget } } | { recon: { hex: HexId } }
+  | { transport: { to: string; unit: PieceId } }
+  | { cap: { hex: HexId; offensive?: boolean } }
+  | { "flak-suppression": { hex: HexId } };
+
+export interface Intercept {
+  squadron: string;
+  target: HexId;
+  at: HexId;
+}
+
+export interface Scramble {
+  squadron: string;
+  from: string;
+  count: number;
+  hex: HexId;
+}
 
 export interface Sortie {
   squadron: string;
   from: string;
   count: number;
   mission: Mission;
+  night?: boolean;
 }
 
 export type AirOrder =
+  | { respond: { intercepts: Intercept[]; scrambles: Scramble[] } }
+  | { engage: { fight: HexId[]; abort: { squadron: string; hex: HexId }[] } }
+  | { "move-sgsu": { sgsu: string; to: HexId } }
+  | { raid: { raider: PieceId; facility: string; planes: boolean } }
   | { base: { squadron: string; facility: string } }
   | { pilots: { from: string; to: string; rating: number; count: number } }
   | { fly: { sorties: Sortie[] } }
@@ -765,7 +791,16 @@ export type AirOrder =
 export interface AirView {
   facilities: AirFacility[];
   squadrons: AirSquadron[];
-  sgsus: { id: string; side: Side; facility: string; squadron: string | null }[];
+  sgsus: { id: string; side: Side; facility: string; squadron: string | null; hex: HexId | null; moved: boolean }[];
+  /** The side's own missions in the air. */
+  flights: { side: Side; squadron: string; from: string; hex: HexId | null; mission: Mission; night: boolean; planes: number }[];
+  /** The hexes the enemy's missions are bound for (34.71). */
+  contacts: { side: Side; hex: HexId; night: boolean }[];
+  /** The interceptions open to the side looking (40.27). */
+  intercepts: Intercept[];
+  ports: Record<HexId, { lost: number; mines: number }>;
+  roads_cut?: HexId[];
+  rail_cut?: HexId[];
   committed: Partial<Record<Side, Sortie[]>>;
   pinned: PieceId[];
   unconfirmed: Side[];
@@ -782,4 +817,16 @@ export type AirEvent =
   | { serviced: { side: Side; squadron: string; service: "refuel" | "arm" | "refit"; planes: number; reading: number | null } }
   | { "crash-landed": { side: Side; squadron: string; planes_saved: number; planes_lost: number; pilots_lost: number } }
   | { "emergency-flight": { side: Side; facility: string; escaped: number; caught: number } }
-  | { overrun: { side: Side; facility: string } };
+  | { overrun: { side: Side; facility: string } }
+  | { repaired: { side: Side; hex: HexId; railway: boolean } }
+  | { "sgsu-moved": { side: Side; sgsu: string; to: HexId } }
+  | { "sgsu-lost": { side: Side; sgsu: string; planes: number } }
+  | { carried: { side: Side; unit: PieceId; to: HexId } }
+  | { raided: { side: Side; raider: PieceId; facility: string; die: number; levels: number; planes: number; raider_lost: boolean } }
+  | { dogfight: { side: Side; hex: HexId } }
+  | { "shot-down": { side: Side; aircraft: string; cause: string } }
+  | { intercepted: { side: Side; hex: HexId } }
+  | { scrambled: { side: Side; squadron: string; hex: HexId; success: boolean } }
+  | { aborted: { side: Side; squadron: string; hex: HexId; allowed: boolean } }
+  | { cancelled: { hex: HexId } }
+  | { flak: { side: Side; hex: HexId; destroyed: number; aborted: number } };

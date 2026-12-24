@@ -41,6 +41,16 @@
     ["strafe-dump", "Strafe supply"],
     ["strafe-aircraft", "Strafe parked aircraft"],
     ["recon", "Reconnoitre"],
+    ["bomb-port", "Bomb port"],
+    ["bomb-mine", "Mine harbour"],
+    ["bomb-road", "Bomb road"],
+    ["bomb-railway", "Bomb railway"],
+    ["bomb-flak", "Bomb AA guns"],
+    ["strafe-port", "Strafe port (with a raid)"],
+    ["cap-offensive", "Offensive patrol"],
+    ["cap-defensive", "Defensive patrol"],
+    ["flak-suppression", "Suppress flak"],
+    ["transport", "Fly troops to"],
   ] as const;
 
   let row = $state("");
@@ -48,6 +58,8 @@
   let kind: (typeof KINDS)[number][0] = $state("transfer");
   let facility = $state("");
   let target = $state("");
+  let unit = $state("");
+  let night = $state(false);
   let sorties: Sortie[] = $state([]);
 
   // A new side or step starts a fresh list: missions are secret.
@@ -61,14 +73,59 @@
     if (hex) target = hex;
   });
 
-  const toFacility = $derived(kind === "transfer" || kind === "bomb-facility" || kind === "strafe-aircraft");
-  const choices = $derived(kind === "transfer" ? own : enemy);
+  const toFacility = $derived(kind === "transfer" || kind === "transport" || kind === "bomb-facility" || kind === "strafe-aircraft");
+  const choices = $derived(kind === "transfer" || kind === "transport" ? own : enemy);
+  const troops = $derived(Object.values(view.pieces).filter((p) => p.side === side && p.kind === "combat"));
+
+  // Answers to the missions in the air.
+  let intercepting: number[] = $state([]);
+  let scrambleRow = $state("");
+  let scrambleTo = $state("");
+  let fights: HexId[] = $state([]);
+  let aborting: string[] = $state([]);
+  const contested = $derived([...new Set(air.contacts.map((c) => c.hex))]);
+  $effect(() => {
+    void side;
+    void step;
+    intercepting = [];
+    scrambleRow = "";
+    scrambleTo = "";
+    fights = [];
+    aborting = [];
+  });
+
+  function respond() {
+    const r = rows.find((r) => r.key === scrambleRow);
+    const scrambles = r && scrambleTo ? [{ squadron: r.s.id, from: r.p.facility, count, hex: scrambleTo }] : [];
+    send({ respond: { intercepts: intercepting.map((i) => air.intercepts[i]), scrambles } });
+  }
+
+  function engage() {
+    const abort = aborting.map((k) => {
+      const [squadron, hex] = k.split("|");
+      return { squadron, hex };
+    });
+    send({ engage: { fight: fights, abort } });
+  }
+
+  // Pilots moved between fighter squadrons (40.13).
+  let pilotsFrom = $state("");
+  let pilotsTo = $state("");
+  const fighters = $derived(squadrons.filter((s) => s.planes.some((p) => p.class === "fighter")));
+  function movePilot() {
+    const from = fighters.find((s) => s.id === pilotsFrom);
+    const rating = Number(Object.keys(from?.pilots ?? {}).pop());
+    if (from && pilotsTo && Number.isFinite(rating)) send({ pilots: { from: pilotsFrom, to: pilotsTo, rating, count: 1 } });
+  }
 
   function mission(): Mission | null {
     const at = toFacility ? facility : target.trim().toUpperCase();
     if (!at) return null;
     if (kind === "transfer") return { transfer: { to: at } };
     if (kind === "recon") return { recon: { hex: at } };
+    if (kind === "transport") return unit ? { transport: { to: at, unit } } : null;
+    if (kind === "cap-offensive" || kind === "cap-defensive") return { cap: { hex: at, offensive: kind === "cap-offensive" } };
+    if (kind === "flak-suppression") return { "flak-suppression": { hex: at } };
     if (kind === "bomb-facility") return { bomb: { target: { facility: { facility: at } } } };
     if (kind === "strafe-aircraft") return { strafe: { target: { aircraft: { facility: at } } } };
     const [verb, what] = kind.split("-") as ["bomb" | "strafe", string];
@@ -79,7 +136,7 @@
   function add() {
     const r = rows.find((r) => r.key === row);
     const m = mission();
-    if (r && m) sorties = [...sorties, { squadron: r.s.id, from: r.p.facility, count, mission: m }];
+    if (r && m) sorties = [...sorties, { squadron: r.s.id, from: r.p.facility, count, mission: m, ...(night ? { night } : {}) }];
   }
 
   const send = (o: AirOrder) => onorder({ air: o });
@@ -94,7 +151,11 @@
     {#if setUp}
       <p>Aircraft, squadrons and ground crews start as laid out below (60.32, 60.42). Rebase any squadron, then confirm.</p>
     {:else if step === "missions"}
-      <p>Land Support Air Phase: commit this side's missions in secret (33.0). No air combat or flak is simulated yet.</p>
+      <p>Land Support Air Phase: commit this side's missions in secret (33.0).</p>
+    {:else if step === "respond"}
+      <p>The missions are up. Intercept, scramble, or neither (40.27, 40.3).</p>
+    {:else if step === "engage"}
+      <p>Choose where to fight and which missions turn back. Where neither side will fight, the missions there go home (45.14, 39.3).</p>
     {:else}
       <p>Tactical maintenance (38.0): refuel, arm and refit.</p>
     {/if}
@@ -143,6 +204,13 @@
         <select aria-label="Mission" data-testid="air-kind" bind:value={kind}>
           {#each KINDS as [value, words] (value)}<option {value}>{words}</option>{/each}
         </select>
+        {#if kind === "transport"}
+          <select aria-label="Unit carried" data-testid="air-unit" bind:value={unit}>
+            <option value="">Unit…</option>
+            {#each troops as p (p.id)}<option value={p.id}>{p.id}</option>{/each}
+          </select>
+        {/if}
+        <label><input type="checkbox" data-testid="air-night" bind:checked={night} /> Night</label>
         {#if toFacility}
           <select aria-label="Facility" data-testid="air-facility" bind:value={facility}>
             <option value="">Facility…</option>
@@ -160,6 +228,53 @@
       </ul>
       <button type="button" class="primary" data-testid="air-commit" disabled={sorties.length === 0} onclick={() => send({ fly: { sorties } })}>Commit missions</button>
       <button type="button" data-testid="air-pass" onclick={() => onorder("pass")}>Fly nothing</button>
+      {#if fighters.length > 1}
+        <details data-testid="air-pilots">
+          <summary>Move a pilot (40.13: he sits out)</summary>
+          <p class="form">
+            <select aria-label="Pilot from" bind:value={pilotsFrom}>
+              <option value="">From…</option>
+              {#each fighters as s (s.id)}<option value={s.id}>{squadronName(s.id)}</option>{/each}
+            </select>
+            <select aria-label="Pilot to" bind:value={pilotsTo}>
+              <option value="">To…</option>
+              {#each fighters as s (s.id)}<option value={s.id}>{squadronName(s.id)}</option>{/each}
+            </select>
+            <button type="button" disabled={!pilotsFrom || !pilotsTo} onclick={movePilot}>Move the best pilot</button>
+          </p>
+        </details>
+      {/if}
+    {:else if step === "respond"}
+      <p data-testid="air-contacts">Enemy missions over: {air.contacts.map((c) => `${c.hex}${c.night ? " (night)" : ""}`).join(", ") || "none seen"}</p>
+      <ul>
+        {#each air.intercepts as i, n (n)}
+          <li><label><input type="checkbox" value={n} bind:group={intercepting} /> {squadronName(i.squadron)} meets the mission for {i.target} at {i.at}</label></li>
+        {/each}
+      </ul>
+      <p class="form">
+        <select aria-label="Scramble" data-testid="air-scramble" bind:value={scrambleRow}>
+          <option value="">Scramble nothing</option>
+          {#each rows.filter((r) => r.p.class === "fighter") as r (r.key)}
+            <option value={r.key}>{squadronName(r.s.id)} · {r.p.name} at {r.p.facility}</option>
+          {/each}
+        </select>
+        <input type="number" min="1" max="18" aria-label="Number scrambled" bind:value={count} />
+        <select aria-label="Scramble to" bind:value={scrambleTo}>
+          <option value="">To…</option>
+          {#each contested as h (h)}<option value={h}>{h}</option>{/each}
+        </select>
+      </p>
+      <button type="button" class="primary" data-testid="air-respond" onclick={respond}>Answer</button>
+    {:else if step === "engage"}
+      <ul>
+        {#each [...new Set([...contested, ...air.flights.flatMap((f) => (f.side === side && f.hex ? [f.hex] : []))])] as h (h)}
+          <li><label><input type="checkbox" value={h} bind:group={fights} /> Fight over {h}</label></li>
+        {/each}
+        {#each air.flights.filter((f) => f.side === side && f.hex) as f, n (n)}
+          <li><label><input type="checkbox" value={`${f.squadron}|${f.hex}`} bind:group={aborting} /> Turn back {squadronName(f.squadron)}: {missionWords(f.mission)}</label></li>
+        {/each}
+      </ul>
+      <button type="button" class="primary" data-testid="air-engage" onclick={engage}>Answer</button>
     {:else}
       <button type="button" class="primary" data-testid="air-maintain-all" onclick={() => send("maintain-all")}>Maintain all</button>
       <button type="button" data-testid="air-done" onclick={() => onorder("pass")}>Done</button>
