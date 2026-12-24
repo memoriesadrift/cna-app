@@ -290,7 +290,11 @@ impl Ai {
                     continue;
                 }
                 let room = if carried {
-                    let keeps = if supply == Supply::Water { keep.water } else { keep.fuel };
+                    let keeps = if supply == Supply::Water {
+                        keep.water
+                    } else {
+                        keep.fuel
+                    };
                     room.min(keeps.saturating_sub(cargo.get(supply)))
                 } else {
                     room
@@ -404,10 +408,7 @@ impl Ai {
                 .map(|(h, w)| {
                     let worth: u32 = SUPPLIES
                         .iter()
-                        .map(|s| {
-                            w.get(*s)
-                                .min(cargo.get(*s).saturating_sub(kept.get(*s)))
-                        })
+                        .map(|s| w.get(*s).min(cargo.get(*s).saturating_sub(kept.get(*s))))
                         .sum();
                     (worth, self.roads.get(data, &at, h), h.clone())
                 })

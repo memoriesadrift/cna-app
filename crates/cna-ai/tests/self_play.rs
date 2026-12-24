@@ -253,9 +253,6 @@ fn every_air_scenario_takes_the_ai_with_both_games() {
             if let Order::Air(AirOrder::Fly { ref sorties }) = m.order {
                 flown[who] += sorties.len();
             }
-            if std::env::var("CNA_TRACE").is_ok() && n % 100 == 0 {
-                eprintln!("{n} {side} {:?} {} {:.300}", started.elapsed(), state.clock, format!("{:?}", m.order));
-            }
         }
         state.check_logistics(&data).unwrap();
         state.check_invariants(&data).unwrap();
