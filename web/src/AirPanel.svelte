@@ -379,7 +379,7 @@
         </details>
       {/if}
     {:else if step === "respond"}
-      <p data-testid="air-contacts">Enemy missions over: {air.contacts.map((c) => `${c.hex}${c.night ? " (night)" : ""}`).join(", ") || "none seen"}</p>
+      <p data-testid="air-contacts">Enemy missions over: {air.contacts.map((c) => `${c.hex} (${c.classes.join(", ")}${c.night ? "; night" : ""})`).join(", ") || "none seen"}</p>
       <ul>
         {#each air.intercepts as i, n (n)}
           <li><label><input type="checkbox" value={n} bind:group={intercepting} /> {squadronName(i.squadron)} meets the mission for {i.target} at {i.at}</label></li>

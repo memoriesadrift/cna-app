@@ -12,6 +12,8 @@
 
   const fields = $derived((air?.facilities ?? []).filter((f) => f.hex));
   const crews = $derived((air?.sgsus ?? []).filter((g) => g.hex && !g.facility));
+  /** 35.11: the enemy's crews away from any facility. */
+  const theirs = $derived((air?.enemy_sgsus ?? []).filter((g) => !fields.some((f) => f.hex === g.hex)));
   const own = $derived((air?.flights ?? []).flatMap((f) => (f.hex ? [{ side: f.side, hex: f.hex }] : [])));
   const bound = $derived([...new Map([...own, ...(air?.contacts ?? [])].map((c) => [`${c.side}|${c.hex}`, c])).values()]);
   const cuts = $derived([...new Set([...(air?.roads_cut ?? []), ...(air?.rail_cut ?? [])])]);
@@ -33,6 +35,12 @@
     {#each crews as g (g.id)}
       <g class="crew side-{g.side}" transform={at(g.hex!, -8, 0)}>
         <title>Ground crew {g.id}</title>
+        <circle r="3" />
+      </g>
+    {/each}
+    {#each theirs as g (`${g.side}|${g.hex}`)}
+      <g class="crew side-{g.side}" data-enemy-crew={g.hex} transform={at(g.hex, -8, 0)}>
+        <title>Enemy ground crew</title>
         <circle r="3" />
       </g>
     {/each}

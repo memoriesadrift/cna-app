@@ -823,7 +823,10 @@ export interface AirView {
   /** The side's own missions in the air. */
   flights: { side: Side; squadron: string; from: string; hex: HexId | null; mission: Mission; night: boolean; planes: number; fought: boolean }[];
   /** The hexes the enemy's missions are bound for (34.71). */
-  contacts: { side: Side; hex: HexId; night: boolean }[];
+  /** 34.73: a counter a class of plane; never numbers or types. */
+  contacts: { side: Side; hex: HexId; night: boolean; classes: ("fighter" | "bomber" | "transport")[] }[];
+  /** 35.11: the enemy's ground crew counters, and nothing about them. */
+  enemy_sgsus: { side: Side; hex: HexId }[];
   /** The interceptions open to the side looking (40.27). */
   intercepts: Intercept[];
   ports: Record<HexId, { lost: number; mines: number }>;
