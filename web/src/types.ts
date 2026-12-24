@@ -786,12 +786,25 @@ export type AirOrder =
   | { refuel: { squadron: string } }
   | { arm: { squadron: string } }
   | { refit: { squadron: string } }
+  | { tactics: AirTactics }
+  | { fallback: { sgsu: string; to: Fallback | null } }
   | "maintain-all";
+
+/** A side's standing choices as attacker in air combat (45.23, 45.33). */
+export interface AirTactics {
+  surplus: "weakest" | "strongest" | "spread";
+  screened: "spread" | "concentrate" | "leave";
+}
+
+/** A ground crew's standing order for when the enemy comes (35.12). */
+export type Fallback = "hold" | { to: HexId };
 
 export interface AirView {
   facilities: AirFacility[];
   squadrons: AirSquadron[];
-  sgsus: { id: string; side: Side; facility: string; squadron: string | null; hex: HexId | null; moved: boolean }[];
+  sgsus: { id: string; side: Side; facility: string; squadron: string | null; hex: HexId | null; moved: boolean; fallback: Fallback | null }[];
+  /** The side's own combat tactics, if it has set any. */
+  tactics?: Partial<Record<Side, AirTactics>>;
   /** The side's own missions in the air. */
   flights: { side: Side; squadron: string; from: string; hex: HexId | null; mission: Mission; night: boolean; planes: number }[];
   /** The hexes the enemy's missions are bound for (34.71). */

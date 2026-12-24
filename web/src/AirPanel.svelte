@@ -4,7 +4,7 @@
   // the engine's to judge; a refusal shows in a toast.
   import { missionWords, squadronName } from "./air";
   import { sideName } from "./clock";
-  import type { AirOrder, AirSquadron, HexId, Mission, Order, Side, Sortie, View } from "./types";
+  import type { AirOrder, AirSquadron, AirTactics, HexId, Mission, Order, Side, Sortie, View } from "./types";
 
   let {
     view,
@@ -100,6 +100,18 @@
     send({ respond: { intercepts: intercepting.map((i) => air.intercepts[i]), scrambles } });
   }
 
+  // Standing choices: sent as they are made, and the step goes on.
+  const tactics = $derived((side && air.tactics?.[side]) || { surplus: "weakest" as const, screened: "spread" as const });
+  const setTactics = (t: Partial<AirTactics>) => send({ tactics: { ...tactics, ...t } });
+  const crews = $derived(air.sgsus.filter((g) => g.side === side && g.hex));
+  /** Hexes where this side attacks without being asked (45.14). */
+  const attacking = $derived(new Set(air.flights.flatMap((f) => (f.side === side && f.hex && "cap" in f.mission && f.mission.cap.offensive ? [f.hex] : []))));
+
+  function setFallback(sgsu: string, choice: string) {
+    const to = choice === "hold" ? "hold" : choice === "nearest" || !hex ? null : { to: hex };
+    send({ fallback: { sgsu, to } });
+  }
+
   function engage() {
     const abort = aborting.map((k) => {
       const [squadron, hex] = k.split("|");
@@ -155,7 +167,10 @@
     {:else if step === "respond"}
       <p>The missions are up. Intercept, scramble, or neither (40.27, 40.3).</p>
     {:else if step === "engage"}
-      <p>Choose where to fight and which missions turn back. Where neither side will fight, the missions there go home (45.14, 39.3).</p>
+      <p>Choose where to fight and which missions turn back (39.3).</p>
+      <p class="warning" role="note" data-testid="air-cancel-warning">
+        <strong>Passing can cancel your raid.</strong> Where both sides have planes over a hex and either has a patrol there, and neither side asks to fight, every mission in that hex is cancelled and goes home, yours included (45.14). Tick the hex to fight for it. An offensive patrol or a scramble attacks without being asked.
+      </p>
     {:else}
       <p>Tactical maintenance (38.0): refuel, arm and refit.</p>
     {/if}
@@ -268,7 +283,14 @@
     {:else if step === "engage"}
       <ul>
         {#each [...new Set([...contested, ...air.flights.flatMap((f) => (f.side === side && f.hex ? [f.hex] : []))])] as h (h)}
-          <li><label><input type="checkbox" value={h} bind:group={fights} /> Fight over {h}</label></li>
+          <li>
+            <label><input type="checkbox" value={h} bind:group={fights} /> Fight over {h}</label>
+            {#if attacking.has(h)}
+              <span class="state">Your offensive patrol here attacks anyway.</span>
+            {:else if contested.includes(h) && !fights.includes(h)}
+              <span class="state">Unticked: if the enemy does not ask either, the missions at {h} may all be cancelled.</span>
+            {/if}
+          </li>
         {/each}
         {#each air.flights.filter((f) => f.side === side && f.hex) as f, n (n)}
           <li><label><input type="checkbox" value={`${f.squadron}|${f.hex}`} bind:group={aborting} /> Turn back {squadronName(f.squadron)}: {missionWords(f.mission)}</label></li>
@@ -278,6 +300,46 @@
     {:else}
       <button type="button" class="primary" data-testid="air-maintain-all" onclick={() => send("maintain-all")}>Maintain all</button>
       <button type="button" data-testid="air-done" onclick={() => onorder("pass")}>Done</button>
+    {/if}
+
+    {#if !setUp && step !== "maintenance"}
+      <details data-testid="air-tactics">
+        <summary>Fighter tactics when you attack (45.2, 45.3)</summary>
+        <p class="form">
+          <label>Spare fighters
+            <select data-testid="air-surplus" value={tactics.surplus} onchange={(e) => setTactics({ surplus: e.currentTarget.value as never })}>
+              <option value="weakest">all on the weakest enemy fighter</option>
+              <option value="strongest">all on the strongest</option>
+              <option value="spread">spread evenly</option>
+            </select>
+          </label>
+          <label>Against bombers and transports
+            <select data-testid="air-screened" value={tactics.screened} onchange={(e) => setTactics({ screened: e.currentTarget.value as never })}>
+              <option value="spread">spread over them</option>
+              <option value="concentrate">all on the weakest</option>
+              <option value="leave">leave them, after fighting fighters</option>
+            </select>
+          </label>
+        </p>
+      </details>
+    {/if}
+    {#if !setUp && crews.length}
+      <details data-testid="air-crews">
+        <summary>Ground crews: when the enemy comes next to them (35.12)</summary>
+        <ul>
+          {#each crews as g (g.id)}
+            <li data-sgsu={g.id}>
+              {g.squadron ? squadronName(g.squadron) : g.id} at {g.hex}:
+              <span class="state">{g.fallback === null ? "falls back to the nearest safety" : g.fallback === "hold" ? "holds where it is" : `falls back to ${g.fallback.to}`}</span>
+              <span class="buttons">
+                <button type="button" onclick={() => setFallback(g.id, "nearest")}>Nearest</button>
+                <button type="button" onclick={() => setFallback(g.id, "hold")}>Hold</button>
+                <button type="button" disabled={!hex} onclick={() => setFallback(g.id, "to")}>To {hex ?? "selected hex"}</button>
+              </span>
+            </li>
+          {/each}
+        </ul>
+      </details>
     {/if}
   </section>
 {/if}
@@ -319,5 +381,11 @@
   }
   input[type="number"] {
     width: 4rem;
+  }
+  .warning {
+    padding: 0.35rem 0.5rem;
+    background: #fff3cd;
+    border: 1px solid #b58900;
+    border-radius: 3px;
   }
 </style>
