@@ -367,11 +367,15 @@ export interface AssaultRoll {
   captured: boolean;
 }
 
-/** The 99 event variants of `cna_game::event::Event`, externally tagged. */
+/** The 104 event variants of `cna_game::event::Event`, externally tagged. */
 export type Event =
   | { "convoy-allowance": { side: Side; turn: number; die: number; tons: number } }
   | { "convoys-planned": { side: Side; turn: number; shipments: Shipment[] } }
   | { "convoy-cargo-bombed": { lane: number; bomb_points: number; reading: number; percent: number; lost?: Stock; trucks_lost?: TruckPoints } }
+  | { "fortification-bombarded": { side: Side; firers?: PieceId[]; hex: HexId; points: number; reading: number; level: number; reduced: boolean } }
+  | { "dump-bombarded": { side: Side; firers?: PieceId[]; dump: PieceId; points: number; reading: number; percent: number } }
+  | { "dump-burnt": { side: Side; dump: PieceId; lost: Stock; trucks: TruckPoints } }
+  | { "ship-shelled": { side: Side; firers?: PieceId[]; ship: PieceId; points: number; reading: number; damage: number; sunk: boolean } }
   | { "trucks-scheduled": { side: Side; turn: number; trucks: TruckPoints } }
   | { "trucks-landed": { side: Side; port: string; convoy?: PieceId; trucks: TruckPoints; lost: TruckPoints } }
   | { "cargo-landed": { side: Side; port: string; dump: PieceId; stock: Stock; fuel_lost: number } }

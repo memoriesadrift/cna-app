@@ -76,6 +76,22 @@ export function formatEvent(e: Event, name: Namer = plain): string {
     const d = e["convoy-cargo-bombed"];
     return `Lane ${d.lane} convoy attacked: ${d.bomb_points} bomb points, reading ${d.reading}, ${d.percent}% sunk${d.lost ? ` (${stockText(d.lost)})` : ""}${d.trucks_lost ? `, with ${truckText(d.trucks_lost)}` : ""}.`;
   }
+  if ("fortification-bombarded" in e) {
+    const d = e["fortification-bombarded"];
+    return `${sideName(d.side)} fire on the works at ${d.hex} (${d.points} points, reading ${d.reading}): ${d.reduced ? `down to level ${d.level}` : "no effect"} (41.37).`;
+  }
+  if ("dump-bombarded" in e) {
+    const d = e["dump-bombarded"];
+    return `${sideName(d.side)} fire on a supply dump (${d.points} points, reading ${d.reading}): ${d.percent}% destroyed (41.35).`;
+  }
+  if ("dump-burnt" in e) {
+    const d = e["dump-burnt"];
+    return `The ${sideName(d.side)} dump loses ${stockText(d.lost)}; ${truckText(d.trucks)} destroyed.`;
+  }
+  if ("ship-shelled" in e) {
+    const d = e["ship-shelled"];
+    return `Coastal guns fire on a ship (${d.points} points, reading ${d.reading}): ${d.sunk ? "sunk" : `${d.damage} gun points lost`} (30.35).`;
+  }
   if ("trucks-scheduled" in e) return `${sideName(e["trucks-scheduled"].side)} orders ${truckText(e["trucks-scheduled"].trucks)} to sail in Game-Turn ${e["trucks-scheduled"].turn} (20.63).`;
   if ("trucks-landed" in e) {
     const d = e["trucks-landed"];

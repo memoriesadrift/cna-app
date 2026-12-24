@@ -17,7 +17,7 @@
     onorder,
   }: { view: View; options: { ok: SealedOptions } | { ok: null; illegal: Illegal }; onorder: (o: Order) => void } = $props();
 
-  const name = (id: PieceId) => (view.pieces[id] ? label(view.pieces[id]).long : unknownName(id));
+  const name = (id: PieceId) => (id.startsWith("fort:") ? `Fortifications of ${id.slice(5)}` : view.pieces[id] ? label(view.pieces[id]).long : unknownName(id));
   const side = $derived(view.to_act);
 
   // Gun positions: the guns ticked to stand forward.
