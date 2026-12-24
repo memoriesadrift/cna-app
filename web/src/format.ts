@@ -74,7 +74,12 @@ export function formatEvent(e: Event, name: Namer = plain): string {
   if ("convoys-planned" in e) return `${sideName(e["convoys-planned"].side)} has planned its Game-Turn ${e["convoys-planned"].turn} convoys.`;
   if ("convoy-cargo-bombed" in e) {
     const d = e["convoy-cargo-bombed"];
-    return `Lane ${d.lane} convoy attacked: ${d.bomb_points} bomb points, reading ${d.reading}, ${d.percent}% sunk${d.lost ? ` (${stockText(d.lost)})` : ""}.`;
+    return `Lane ${d.lane} convoy attacked: ${d.bomb_points} bomb points, reading ${d.reading}, ${d.percent}% sunk${d.lost ? ` (${stockText(d.lost)})` : ""}${d.trucks_lost ? `, with ${truckText(d.trucks_lost)}` : ""}.`;
+  }
+  if ("trucks-scheduled" in e) return `${sideName(e["trucks-scheduled"].side)} orders ${truckText(e["trucks-scheduled"].trucks)} to sail in Game-Turn ${e["trucks-scheduled"].turn} (20.63).`;
+  if ("trucks-landed" in e) {
+    const d = e["trucks-landed"];
+    return `${truckText(d.trucks)} land at ${d.port}; ${truckText(d.lost)} go to the air facilities (58.43).`;
   }
   if ("cargo-landed" in e) {
     const d = e["cargo-landed"];

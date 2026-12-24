@@ -184,12 +184,15 @@ export interface Shipment {
   stage: number;
   lane: number;
   cargo: Stock;
+  /** Truck Points from the Replacement Pool (56.24). */
+  trucks?: TruckPoints;
 }
 
 type Kind = "fuel" | "ammo" | "stores" | "water";
 
 export type Order =
   | { "plan-convoys": { turn: number; shipments: Shipment[] } }
+  | { "schedule-trucks": { trucks: TruckPoints } }
   | { "load-ship": { ship: string; supply: Kind; points: number } }
   | { "sail-ship": { ship: string; port: string } }
   | { "unload-ship": { ship: string } }
@@ -364,11 +367,13 @@ export interface AssaultRoll {
   captured: boolean;
 }
 
-/** The 97 event variants of `cna_game::event::Event`, externally tagged. */
+/** The 99 event variants of `cna_game::event::Event`, externally tagged. */
 export type Event =
   | { "convoy-allowance": { side: Side; turn: number; die: number; tons: number } }
   | { "convoys-planned": { side: Side; turn: number; shipments: Shipment[] } }
-  | { "convoy-cargo-bombed": { lane: number; bomb_points: number; reading: number; percent: number; lost?: Stock } }
+  | { "convoy-cargo-bombed": { lane: number; bomb_points: number; reading: number; percent: number; lost?: Stock; trucks_lost?: TruckPoints } }
+  | { "trucks-scheduled": { side: Side; turn: number; trucks: TruckPoints } }
+  | { "trucks-landed": { side: Side; port: string; convoy?: PieceId; trucks: TruckPoints; lost: TruckPoints } }
   | { "cargo-landed": { side: Side; port: string; dump: PieceId; stock: Stock; fuel_lost: number } }
   | { "truck-points-lost": { side: Side; percent: number; of: number; trucks: TruckPoints } }
   | { "ship-loaded": { side: Side; ship: string; port: string; supply: Kind; points: number } }
