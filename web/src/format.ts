@@ -234,12 +234,27 @@ export function formatEvent(e: Event, name: Namer = plain): string {
     const d = e["loss-order-set"];
     return d.weapons.length === 0 ? `${name(d.piece)} leaves its losses to the engine.` : `${name(d.piece)} will lose ${d.weapons.join(", then ")} first.`;
   }
+  if ("replacements-planned" in e) return `${e["replacements-planned"].points} ${e["replacements-planned"].name} replacement points planned for ${portName(e["replacements-planned"].port)}, Game-Turn ${e["replacements-planned"].turn}.`;
+  if ("replacements-arrived" in e) return `${e["replacements-arrived"].points} ${e["replacements-arrived"].name} replacement points land at ${e["replacements-arrived"].hex}${e["replacements-arrived"].training ? `, to train ${e["replacements-arrived"].training} more OpStages` : ""}.`;
+  if ("replacements-trained" in e) return `${e["replacements-trained"].points} ${e["replacements-trained"].name} points in ${e["replacements-trained"].hex} are trained.`;
+  if ("replacements-moved" in e) return `${e["replacements-moved"].points} ${e["replacements-moved"].name} points move to ${e["replacements-moved"].path[e["replacements-moved"].path.length - 1]}.`;
+  if ("production-rolled" in e) return `Production for Game-Turn ${e["production-rolled"].turn}: ${e["production-rolled"].infantry} infantry points; trucks ${e["production-rolled"].trucks.light} light, ${e["production-rolled"].trucks.medium} medium, ${e["production-rolled"].trucks.heavy} heavy.`;
+  if ("production-trucks" in e) return `New trucks reach Cairo: ${e["production-trucks"].trucks.light} light, ${e["production-trucks"].trucks.medium} medium, ${e["production-trucks"].trucks.heavy} heavy.`;
+  if ("squadron-moved" in e) return `Repair squadron ${e["squadron-moved"].squadron} moves to ${e["squadron-moved"].path[e["squadron-moved"].path.length - 1]}${e["squadron-moved"].towed ? `, towing ${e["squadron-moved"].towed} tank points` : ""}.`;
+  if ("squadron-reserve" in e) return `Repair squadron ${e["squadron-reserve"].squadron} ${e["squadron-reserve"].load ? "takes" : "hands over"} ${e["squadron-reserve"].points} ${e["squadron-reserve"].name}.`;
+  if ("squadron-repaired" in e) return `Repair squadron ${e["squadron-repaired"].squadron} repairs ${e["squadron-repaired"].repaired} of ${e["squadron-repaired"].dice.length} destroyed ${e["squadron-repaired"].weapon} at ${e["squadron-repaired"].hex}.`;
+  if ("squadron-eliminated" in e) return `Repair squadron ${e["squadron-eliminated"].squadron} is caught at ${e["squadron-eliminated"].hex} and lost until Game-Turn ${e["squadron-eliminated"].returns}.`;
   if ("absorbed" in e) return `${name(e.absorbed.piece)} absorbs ${e.absorbed.points} ${replacementName(e.absorbed.weapon)} points for ${e.absorbed.cp} CP.`;
   if ("equipment-captured" in e) {
     const d = e["equipment-captured"];
     const what = d.weapon.replace(/^captured /, "");
     return `${sideName(d.side)} captures ${count(d.points, `${what} replacement points`, `${what} equipment`)} in ${d.hex}.`;
   }
+  if ("target-raided" in e) return `${sideName(e["target-raided"].side)}'s raiders strike at the ${e["target-raided"].target} in ${e["target-raided"].hex}: roll ${e["target-raided"].roll}, ${e["target-raided"].hit ? "damage done" : "no effect"}.`;
+  if ("work-begun" in e) return `${sideName(e["work-begun"].side)} begins work (${e["work-begun"].work.replace(/-/g, " ")}) in ${e["work-begun"].hex}.`;
+  if ("work-ended" in e) return `${sideName(e["work-ended"].side)}'s ${e["work-ended"].work.replace(/-/g, " ")} work in ${e["work-ended"].hex} is ${e["work-ended"].built ? "finished" : "lost: a builder left"}.`;
+  if ("works-supplied" in e) return `${sideName(e["works-supplied"].side)} spends ${stockText(e["works-supplied"].stock)} on works in ${e["works-supplied"].hex}.`;
+  if ("line-shelled" in e) return `Barrage on the ${e["line-shelled"].rail ? "railway" : "road"} in ${e["line-shelled"].hex}: ${e["line-shelled"].points} points, roll ${e["line-shelled"].reading}, ${e["line-shelled"].cut ? "cut" : "no effect"}.`;
   if ("construction-begun" in e) return `${sideName(e["construction-begun"].side)} begins ${e["construction-begun"].item ? `a ${itemName(e["construction-begun"].item)}` : "a project"} in ${e["construction-begun"].hex}.`;
   if ("construction-lost" in e) return `${sideName(e["construction-lost"].side)} loses its ${e["construction-lost"].item ? `${itemName(e["construction-lost"].item)} ` : ""}project in ${e["construction-lost"].hex}: a builder left.`;
   if ("fortification-built" in e) return `${sideName(e["fortification-built"].side)} fortifies ${e["fortification-built"].hex} to level ${e["fortification-built"].level}.`;
@@ -258,6 +273,17 @@ export function formatEvent(e: Event, name: Namer = plain): string {
     return `${sideName(d.side)} prisoners escape in ${d.hex}: ${parts.join(", ")}.`;
   }
   if ("prisoners-freed" in e) return `${sideName(e["prisoners-freed"].side)} frees ${e["prisoners-freed"].points} of its men held prisoner in ${e["prisoners-freed"].hex}.`;
+  if ("prisoners-shifted" in e) {
+    const d = e["prisoners-shifted"];
+    return `${sideName(d.side)} moves ${count(d.points, "prisoner points", "prisoners")} taken in ${d.from} to ${d.to} (28.12).`;
+  }
+  if ("escapees-walked" in e) {
+    const d = e["escapees-walked"];
+    const lost = d.lost > 0 ? `; ${d.lost} die of thirst` : "";
+    return d.rejoined
+      ? `${d.points} escaped ${sideName(d.side)} prisoners reach their own side at ${d.to} (28.24).`
+      : `Escaped ${sideName(d.side)} prisoners walk from ${d.from} to ${d.to}, ${d.points} left${lost} (28.24).`;
+  }
   if ("convoy-lanes-set" in e) {
     const lanes = e["convoy-lanes-set"].lanes;
     return lanes.length === 0 ? "Axis convoys sail by the Tripoli lane." : `Axis convoys sail by ${lanes.map(laneName).join(", then ")}.`;

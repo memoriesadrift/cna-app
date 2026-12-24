@@ -17,8 +17,11 @@ mod freight;
 mod intel;
 mod map;
 mod movement;
+mod prisoners;
+mod replacements;
 mod setup;
 mod supply;
+mod works;
 
 use cna_data::map::HexId;
 use cna_data::scenario::Side;
@@ -128,6 +131,7 @@ impl Ai {
                 self.forced_retreat(data, state, &pieces)
             }
             Some(Pending::ConvoyPlan { .. }) => self.plan_convoys(data, state),
+            Some(Pending::ShiftPrisoners { hex, .. }) => self.shift_prisoners(data, state, &hex),
             Some(Pending::Air { step, .. }) => self.air(data, state, step),
             None => self.phase(data, state),
         };
@@ -155,9 +159,13 @@ impl Ai {
             Phase::Organisation => self
                 .handle_supplies(data, state)
                 .or_else(|| self.organise_freight(data, state))
-                .or_else(|| self.motorise(data, state)),
+                .or_else(|| self.motorise(data, state))
+                .or_else(|| self.replacements(data, state))
+                .or_else(|| self.build_works(data, state)),
             Phase::MovementCombat => match state.clock.segment {
-                Some(Segment::Movement) => self.movement(data, state),
+                Some(Segment::Movement) => self
+                    .raid(data, state)
+                    .or_else(|| self.movement(data, state)),
                 Some(Segment::CloseAssault) => self.assault(data, state),
                 _ => None,
             },
@@ -165,9 +173,15 @@ impl Ai {
                 .handle_supplies(data, state)
                 .or_else(|| self.march_crews(data, state))
                 .or_else(|| self.move_freight(data, state))
-                .or_else(|| self.drive_convoys(data, state)),
+                .or_else(|| self.drive_convoys(data, state))
+                .or_else(|| self.forward_replacements(data, state))
+                .or_else(|| self.move_squadrons(data, state)),
             Phase::Rail if state.modules.logistics_game => self.rail_freight(data, state),
-            Phase::TruckConvoy => self.convoy(data, state),
+            Phase::Repair => self.squadron_repairs(data, state),
+            Phase::TruckConvoy => self
+                .convoy(data, state)
+                .or_else(|| self.forward_replacements(data, state))
+                .or_else(|| self.move_squadrons(data, state)),
             _ => None,
         }
     }
