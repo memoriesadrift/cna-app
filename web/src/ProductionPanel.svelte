@@ -2,6 +2,7 @@
   // Replacement points (20.4x, 20.6, 20.7): what may be planned from the
   // production charts now, what is on its way, and, in the truck convoy
   // phase, where waiting points may walk or drive. The engine judges all.
+  import { sideName } from "./clock";
   import type { Order, View } from "./types";
 
   let {
@@ -22,6 +23,8 @@
   let to: Record<string, number> = $state({});
   const ports = $derived(view.to_act === "cw" ? ["cairo", "alexandria"] : ["benghazi", "tobruk"]);
   const at = $derived(ports.includes(port) ? port : ports[0]);
+  const title = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+  const words = (item: string) => item.replace("armoured-recce", "armoured recce");
 </script>
 
 {#if options.length > 0 || moves.length > 0 || coming.length > 0 || training.length > 0}
@@ -30,7 +33,7 @@
     {#if options.length > 0}
       <p>Plan for Game-Turn {options[0].turn}. Land at
         <select aria-label="Replacement port" value={at} onchange={(e) => (port = (e.target as HTMLSelectElement).value)}>
-          {#each ports as p (p)}<option value={p}>{p}</option>{/each}
+          {#each ports as p (p)}<option value={p}>{title(p)}</option>{/each}
         </select>
         {#if view.to_act === "axis"}
           in OpStage
@@ -69,7 +72,7 @@
     {#if coming.length > 0}
       <p>Coming:</p>
       <ul>
-        {#each coming as l, i (i)}<li>{l.points} {l.nation} {l.item} at {l.port}, GT{l.turn}/{l.stage}</li>{/each}
+        {#each coming as l, i (i)}<li>{l.points} {sideName(l.nation === "cw" ? "cw" : "axis")} {words(l.item)} at {title(l.port)}, Game-Turn {l.turn}, OpStage {l.stage}</li>{/each}
       </ul>
     {/if}
     {#if training.length > 0}
@@ -80,3 +83,35 @@
     {/if}
   </section>
 {/if}
+
+<style>
+  .panel {
+    font: 14px/1.35 system-ui, sans-serif;
+    color: #1b1b1b;
+    padding: 0.5rem 0.6rem;
+    margin-bottom: 0.6rem;
+    background: #f1ebde;
+    border: 1px solid #c2b28f;
+    border-radius: 4px;
+  }
+  h2 {
+    margin: 0 0 0.3rem;
+    font-size: 15px;
+  }
+  p {
+    margin: 0 0 0.3rem;
+  }
+  ul {
+    list-style: none;
+    margin: 0 0 0.3rem;
+    padding: 0;
+    max-height: 14rem;
+    overflow-y: auto;
+  }
+  li {
+    margin-bottom: 0.2rem;
+  }
+  input {
+    width: 4em;
+  }
+</style>

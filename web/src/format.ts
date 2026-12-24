@@ -234,7 +234,7 @@ export function formatEvent(e: Event, name: Namer = plain): string {
     const d = e["loss-order-set"];
     return d.weapons.length === 0 ? `${name(d.piece)} leaves its losses to the engine.` : `${name(d.piece)} will lose ${d.weapons.join(", then ")} first.`;
   }
-  if ("replacements-planned" in e) return `${e["replacements-planned"].points} ${e["replacements-planned"].name} replacement points planned for ${e["replacements-planned"].port}, Game-Turn ${e["replacements-planned"].turn}.`;
+  if ("replacements-planned" in e) return `${e["replacements-planned"].points} ${e["replacements-planned"].name} replacement points planned for ${portName(e["replacements-planned"].port)}, Game-Turn ${e["replacements-planned"].turn}.`;
   if ("replacements-arrived" in e) return `${e["replacements-arrived"].points} ${e["replacements-arrived"].name} replacement points land at ${e["replacements-arrived"].hex}${e["replacements-arrived"].training ? `, to train ${e["replacements-arrived"].training} more OpStages` : ""}.`;
   if ("replacements-trained" in e) return `${e["replacements-trained"].points} ${e["replacements-trained"].name} points in ${e["replacements-trained"].hex} are trained.`;
   if ("replacements-moved" in e) return `${e["replacements-moved"].points} ${e["replacements-moved"].name} points move to ${e["replacements-moved"].path[e["replacements-moved"].path.length - 1]}.`;
@@ -253,7 +253,7 @@ export function formatEvent(e: Event, name: Namer = plain): string {
   if ("target-raided" in e) return `${sideName(e["target-raided"].side)}'s raiders strike at the ${e["target-raided"].target} in ${e["target-raided"].hex}: roll ${e["target-raided"].roll}, ${e["target-raided"].hit ? "damage done" : "no effect"}.`;
   if ("work-begun" in e) return `${sideName(e["work-begun"].side)} begins work (${e["work-begun"].work.replace(/-/g, " ")}) in ${e["work-begun"].hex}.`;
   if ("work-ended" in e) return `${sideName(e["work-ended"].side)}'s ${e["work-ended"].work.replace(/-/g, " ")} work in ${e["work-ended"].hex} is ${e["work-ended"].built ? "finished" : "lost: a builder left"}.`;
-  if ("works-supplied" in e) return `${sideName(e["works-supplied"].side)} spends ${e["works-supplied"].stock.stores ?? 0} stores and ${e["works-supplied"].stock.fuel ?? 0} fuel on works in ${e["works-supplied"].hex}.`;
+  if ("works-supplied" in e) return `${sideName(e["works-supplied"].side)} spends ${stockText(e["works-supplied"].stock)} on works in ${e["works-supplied"].hex}.`;
   if ("line-shelled" in e) return `Barrage on the ${e["line-shelled"].rail ? "railway" : "road"} in ${e["line-shelled"].hex}: ${e["line-shelled"].points} points, roll ${e["line-shelled"].reading}, ${e["line-shelled"].cut ? "cut" : "no effect"}.`;
   if ("construction-begun" in e) return `${sideName(e["construction-begun"].side)} begins ${e["construction-begun"].item ? `a ${itemName(e["construction-begun"].item)}` : "a project"} in ${e["construction-begun"].hex}.`;
   if ("construction-lost" in e) return `${sideName(e["construction-lost"].side)} loses its ${e["construction-lost"].item ? `${itemName(e["construction-lost"].item)} ` : ""}project in ${e["construction-lost"].hex}: a builder left.`;

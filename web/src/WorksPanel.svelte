@@ -57,3 +57,35 @@
     </ul>
   </section>
 {/if}
+
+<style>
+  .panel {
+    font: 14px/1.35 system-ui, sans-serif;
+    color: #1b1b1b;
+    padding: 0.5rem 0.6rem;
+    margin-bottom: 0.6rem;
+    background: #f1ebde;
+    border: 1px solid #c2b28f;
+    border-radius: 4px;
+  }
+  h2 {
+    margin: 0 0 0.3rem;
+    font-size: 15px;
+  }
+  p {
+    margin: 0 0 0.3rem;
+  }
+  ul {
+    list-style: none;
+    margin: 0 0 0.3rem;
+    padding: 0;
+    max-height: 14rem;
+    overflow-y: auto;
+  }
+  li {
+    margin-bottom: 0.2rem;
+  }
+  input {
+    width: 4em;
+  }
+</style>

@@ -762,6 +762,7 @@ export interface View {
   withdrawn?: Record<PieceId, Piece>;
   squadrons?: { id: number; side: Side; at: Location; reserve?: Record<string, number>; returns?: number }[];
   squadron_moves?: [number, HexId[][]][];
+  squadron_tow_moves?: [number, HexId[][]][];
   squadron_repairs?: [number, string, number][];
   raid_options?: { piece: PieceId; hex: HexId; target: RaidKind }[];
   building_options?: { work: WorkKind; hex: HexId; builders: PieceId[]; stores: number; fuel: number }[];
