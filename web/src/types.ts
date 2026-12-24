@@ -177,6 +177,7 @@ export interface Assignment {
 
 export type Order =
   | { place: { piece: PieceId; hex: HexId } }
+  | { surrender: { hex: HexId; into: HexId; destroy?: boolean } }
   | { unplace: { piece: PieceId } }
   | { "place-work": { item: WorkItem; hex: HexId } }
   | { "place-motorisation": { hex: HexId; points: number } }
@@ -328,11 +329,12 @@ export interface AssaultRoll {
   captured: boolean;
 }
 
-/** The 96 event variants of `cna_game::event::Event`, externally tagged. */
+/** The 97 event variants of `cna_game::event::Event`, externally tagged. */
 export type Event =
   | { "phase-started": { clock: Clock } }
   | { "phase-skipped": { clock: Clock } }
   | { "die-rolled": { purpose: string; value: number } }
+  | { trained: { piece: PieceId; morale: number } }
   | { "initiative-determined": { holder: Side; rolled: boolean } }
   | { "initiative-declared": { player_a: Side } }
   | { "weather-set": { weather: Weather } }
@@ -637,6 +639,8 @@ export interface View {
   /** Pieces out of the game by withdrawal, as they left: the Commonwealth's own view (20.8x, 64.75). */
   withdrawn?: Record<PieceId, Piece>;
   voluntary_options?: { withdrawable: PieceId[]; returnable: PieceId[]; halves: number };
+  /** The hexes the viewer may surrender now, and the enemy hexes to surrender them into (17.5). */
+  surrender_options?: { hex: HexId; into: HexId[] }[];
   /** Phase L: the viewer's units that may patrol now, the points each may send and the hexes it may send them against (16.x). */
   patrol_options?: PatrolSource[];
   /** Phase E: the Commonwealth's ships that may be placed at sea and the hexes open to them (30.1x, `cna_game::fleet::StationOptions`). */

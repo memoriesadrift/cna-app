@@ -15,9 +15,15 @@ export async function openStart(page: Page) {
   await expect(page.getByTestId("start")).toBeVisible();
 }
 
+/** On the start screen: two players at one screen, not the computer as opponent (the default). */
+export async function bothSides(page: Page) {
+  await page.getByTestId("opponent").selectOption("both");
+}
+
 /** Opens the app and starts a new game with `seed` from the start screen (7 is the golden game's). */
 export async function newGame(page: Page, seed = 7) {
   await openStart(page);
+  await bothSides(page);
   await page.getByTestId("seed").fill(String(seed));
   await page.getByTestId("new-game").click();
   await page.locator("[data-stack]").first().waitFor();

@@ -351,6 +351,7 @@ export function formatEvent(e: Event, name: Namer = plain): string {
     return `Chariot raid on Alexandria: die ${d.roll}, ${d.dice} ${d.dice === 1 ? "die" : "dice"}, ${d.damage} gun ${d.damage === 1 ? "point" : "points"} of damage${hits.length > 0 ? ` (${hits.join(", ")})` : ""}.${sunk}`;
   }
   if ("ship-repaired" in e) return `${name(e["ship-repaired"].ship)} repairs a gun point, guns ${e["ship-repaired"].guns} now (30.37).`;
+  if ("trained" in e) return `${name(e.trained.piece)} has trained to morale ${e.trained.morale} (17.3).`;
   if ("captured" in e) return `${name(e.captured.piece)} captured at ${e.captured.hex}.`;
   if ("game-over" in e) {
     const r = e["game-over"].report;

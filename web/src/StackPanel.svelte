@@ -85,6 +85,16 @@
         <button type="button" data-order="lay-dummy" title="One stage, nothing spent (24.31)" onclick={() => hex && onorder({ build: { item: "dummy-minefield", hex, builders } })}>Lay a dummy</button>
       </p>
     {/if}
+    {@const surrender = onorder ? view.surrender_options?.find((o) => o.hex === hex) : undefined}
+    {#if onorder && surrender}
+      <details class="guarding" data-testid="surrender">
+        <summary>Surrender this hex</summary>
+        {#each surrender.into as into (into)}
+          <button type="button" data-order="surrender" data-into={into} title="Every unit, headquarters and supply unit here goes over to the enemy in {into}; it cannot be undone (17.5)" onclick={() => onorder({ surrender: { hex: surrender.hex, into } })}>Surrender into {into}</button>
+          <button type="button" data-order="surrender-destroying" data-into={into} title="Destroy guns and tanks first: one die for how many (17.56)" onclick={() => onorder({ surrender: { hex: surrender.hex, into, destroy: true } })}>Destroy material, then surrender into {into}</button>
+        {/each}
+      </details>
+    {/if}
     {#each guards as g (g.side)}
       <p class="prisoners side-{g.side}" data-testid="guards">{g.points} guard point{g.points === 1 ? "" : "s"} of the {sideName(g.side)}</p>
     {/each}

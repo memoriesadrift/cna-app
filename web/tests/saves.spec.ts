@@ -1,7 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { clickHex, throughCurtain, expectDomMatchesView, here, newGame, openStart, shoot as shootInto, shotsDir } from "./helpers.ts";
+import { bothSides, clickHex, throughCurtain, expectDomMatchesView, here, newGame, openStart, shoot as shootInto, shotsDir } from "./helpers.ts";
 
 // Slice 6's proving screenshots.
 const shots = shotsDir("slice-6");
@@ -26,6 +26,7 @@ test("a new game shows its seed; Save downloads the state as graziani-gt<N>-os<M
   await expect(page.getByTestId("new-game")).toBeDisabled();
   await expect(page.getByTestId("start")).toContainText("a whole number, please");
   await page.getByTestId("seed").fill("7");
+  await bothSides(page);
   await page.getByTestId("new-game").click();
   await page.locator("[data-stack]").first().waitFor();
   await expect(page.getByTestId("start")).toHaveCount(0);
@@ -131,6 +132,7 @@ test("the start screen and the game panel read whole at a phone width", async ({
   await expect(page.getByTestId("new-game")).toBeInViewport();
   await shoot(page, "start-390.png");
   await page.getByTestId("seed").fill("7");
+  await bothSides(page);
   await page.getByTestId("new-game").click();
   await page.locator("[data-stack]").first().waitFor();
   overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);

@@ -4,7 +4,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import type { HexId, PieceId, Side } from "../src/types.ts";
 import { type Logged, perform } from "./drive.ts";
-import { expectDomMatchesView, here, openStart, shoot as shootInto, shotsDir } from "./helpers.ts";
+import { bothSides, expectDomMatchesView, here, openStart, shoot as shootInto, shotsDir } from "./helpers.ts";
 
 // Slice 6's proving screenshot: the end dialog after the golden game
 // played by clicks (spec, *What "done" means* 8).
@@ -42,6 +42,7 @@ test("the golden game, all 505 orders by clicks, with a save, reload and load in
   expect(golden.orders).toHaveLength(505);
   await openStart(page);
   await page.getByTestId("seed").fill(String(golden.seed));
+  await bothSides(page);
   await page.getByTestId("new-game").click();
   await page.locator("[data-stack]").first().waitFor();
 

@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { expectDomMatchesView, newGame, openStart, shoot as shootInto, shotsDir } from "./helpers.ts";
+import { bothSides, expectDomMatchesView, newGame, openStart, shoot as shootInto, shotsDir } from "./helpers.ts";
 
 // Slice 2's proving screenshots.
 const shots = shotsDir("slice-2");
@@ -31,6 +31,7 @@ test("stays within the performance budget: first counters under 3 s, a wheel zoo
   await page.getByTestId("seed").fill("7");
   // Time from the New game click, measured in the page once the counters are in the DOM.
   const t0 = await page.evaluate(() => performance.now());
+  await bothSides(page);
   await page.getByTestId("new-game").click();
   await page.locator("[data-stack]").first().waitFor();
   const firstCounters = (await page.evaluate(() => performance.now())) - t0;
