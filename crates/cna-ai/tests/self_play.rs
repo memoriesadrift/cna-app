@@ -106,6 +106,7 @@ fn grazianis_offensive_plays_out_with_the_air_game() {
     let data = Data::load("grazianis-offensive").unwrap();
     let mut modules = Modules::ALL;
     modules.air_game = true;
+    let (mut scouting, mut strikes) = (0, 0);
     for seed in [7, 8] {
         let mut state = GameState::with_modules(&data, seed, modules).unwrap();
         let mut ais = [Ai::new(Side::Axis), Ai::new(Side::Cw)];
@@ -123,12 +124,14 @@ fn grazianis_offensive_plays_out_with_the_air_game() {
                 Order::Air(AirOrder::Fly { ref sorties }) => {
                     for s in sorties {
                         match s.mission {
+                            Mission::ConvoyBomb { .. } => strikes += 1,
                             Mission::Cap { .. } => patrols += 1,
                             _ => raids += 1,
                         }
                     }
                 }
                 Order::Air(AirOrder::Respond { .. } | AirOrder::Engage { .. }) => answers += 1,
+                Order::Air(AirOrder::Plan { ref recon, .. }) => scouting += recon.len(),
                 Order::Air(AirOrder::MaintainAll) => maintained += 1,
                 _ => {}
             }
@@ -141,6 +144,8 @@ fn grazianis_offensive_plays_out_with_the_air_game() {
         state.air_check().unwrap();
         assert!(raids > 0 && patrols > 0 && answers > 0 && maintained > 0);
     }
+    eprintln!("{scouting} convoy reconnaissance flights, {strikes} convoy strikes");
+    assert!(scouting > 0 && strikes > 0);
 }
 
 /// Prints what an AI game costs per OpStage, with and without the Air

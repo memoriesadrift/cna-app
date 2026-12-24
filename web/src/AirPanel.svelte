@@ -2,7 +2,7 @@
   // The Air Game (§33–47), unfinished: the air set-up, the Land Support
   // Air Phase's sealed missions, and tactical maintenance. Every order is
   // the engine's to judge; a refusal shows in a toast.
-  import { missionWords, squadronName } from "./air";
+  import { laneName, LANE_NUMBERS, missionWords, squadronName } from "./air";
   import { sideName } from "./clock";
   import type { AirOrder, AirSquadron, AirTactics, HexId, Mission, Order, Side, Sortie, View } from "./types";
 
@@ -28,6 +28,8 @@
 
   /** One row to fly from: a squadron's planes of a type at a facility. */
   const rows = $derived(squadrons.flatMap((s) => s.planes.map((p) => ({ s, p, key: `${s.id}|${p.type}|${p.facility}` }))));
+  /** In the air phase the squadrons held for the strategic war are not offered; over the convoys only they are. */
+  const offered = $derived(rows.filter((r) => (step === "missions" ? !air.strategic.includes(r.s.id) : step === "convoy" ? air.strategic.includes(r.s.id) : true)));
 
   const KINDS = [
     ["transfer", "Transfer to"],
@@ -76,6 +78,28 @@
   const toFacility = $derived(kind === "transfer" || kind === "transport" || kind === "bomb-facility" || kind === "strafe-aircraft");
   const choices = $derived(kind === "transfer" || kind === "transport" ? own : enemy);
   const troops = $derived(Object.values(view.pieces).filter((p) => p.side === side && p.kind === "combat"));
+
+  // The strategic air war (41.65): who is held for it, and the convoys.
+  let held: string[] = $state([]);
+  let lane = $state(2);
+  let convoyKind: "convoy-recon" | "convoy-cap" | "convoy-bomb" = $state("convoy-cap");
+  let torpedoes = $state(false);
+  $effect(() => {
+    void side;
+    void step;
+    held = [];
+    convoyKind = step === "strategic" ? "convoy-recon" : "convoy-cap";
+  });
+
+  function addConvoy() {
+    const r = rows.find((r) => r.key === row);
+    if (!r) return;
+    const kind = step === "strategic" ? "convoy-recon" : convoyKind === "convoy-recon" ? "convoy-cap" : convoyKind;
+    const mission: Mission = kind === "convoy-bomb" ? { "convoy-bomb": { lane, ...(torpedoes ? { torpedoes } : {}) } } : kind === "convoy-cap" ? { "convoy-cap": { lane } } : { "convoy-recon": { lane } };
+    sorties = [...sorties, { squadron: r.s.id, from: r.p.facility, count, mission }];
+  }
+
+  const plan = () => send({ plan: { squadrons: [...new Set([...held, ...sorties.map((s) => s.squadron)])], recon: sorties } });
 
   // Answers to the missions in the air.
   let intercepting: number[] = $state([]);
@@ -162,6 +186,17 @@
     <h2>Air Game (unfinished) · {sideName(side)}</h2>
     {#if setUp}
       <p>Aircraft, squadrons and ground crews start as laid out below (60.32, 60.42). Rebase any squadron, then confirm.</p>
+    {:else if step === "strategic"}
+      <p>Strategic air planning, once a Game-Turn: hold squadrons for the strategic war (they fly no land support until next Game-Turn){side === "cw" ? " and send reconnaissance over the convoy lanes" : ""} (41.65).</p>
+    {:else if step === "convoy"}
+      <p>Convoy stage: {side === "cw" ? "bomb the convoys your reconnaissance found, or cover your bombers" : "fly cover over your convoys"}. No aircraft based in Africa flies cover (41.63).</p>
+      <p data-testid="air-convoys">
+        {#if side === "axis"}
+          At sea: {air.convoys.map((c) => `${laneName(c.lane)} with ${c.supply} supply units, ${c.depots} depots, ${c.motorisation} motorisation`).join("; ") || "nothing"}.
+        {:else}
+          Found: {air.found.map(laneName).join(", ") || "no convoy"}.
+        {/if}
+      </p>
     {:else if step === "missions"}
       <p>Land Support Air Phase: commit this side's missions in secret (33.0).</p>
     {:else if step === "respond"}
@@ -207,11 +242,54 @@
         <button type="button" disabled={!row || !based} onclick={() => send({ base: { squadron: row, facility: based } })}>Rebase</button>
       </p>
       <button type="button" class="primary" data-testid="air-confirm" onclick={() => onorder("pass")}>Confirm air set-up</button>
+    {:else if step === "strategic" || step === "convoy"}
+      {#if step === "strategic"}
+        <ul data-testid="air-held">
+          {#each squadrons as s (s.id)}
+            <li><label><input type="checkbox" value={s.id} bind:group={held} /> Hold {squadronName(s.id)}: {s.planes.map((p) => `${p.total} ${p.name}`).join(", ")} at {where(s)}</label></li>
+          {/each}
+        </ul>
+      {/if}
+      {#if step === "convoy" || side === "cw"}
+        <p class="form">
+          <select aria-label="Planes" data-testid="air-planes" bind:value={row}>
+            <option value="">Planes…</option>
+            {#each offered as r (r.key)}
+              <option value={r.key}>{squadronName(r.s.id)} · {r.p.total} {r.p.name} at {r.p.facility} (range {r.p.range}, {r.p.fuelled} fuelled)</option>
+            {/each}
+          </select>
+          <input type="number" min="1" max="18" aria-label="Number of planes" data-testid="air-count" bind:value={count} />
+          {#if step === "convoy"}
+            <select aria-label="Mission" data-testid="air-kind" bind:value={convoyKind}>
+              <option value="convoy-cap">Cover</option>
+              {#if side === "cw"}<option value="convoy-bomb">Bomb</option>{/if}
+            </select>
+            {#if convoyKind === "convoy-bomb"}
+              <label><input type="checkbox" data-testid="air-torpedoes" bind:checked={torpedoes} /> Torpedoes</label>
+            {/if}
+          {/if}
+          <select aria-label="Convoy lane" data-testid="air-lane" bind:value={lane}>
+            {#each LANE_NUMBERS as n (n)}<option value={n}>{laneName(n)}</option>{/each}
+          </select>
+          <button type="button" data-testid="air-add" disabled={!row} onclick={addConvoy}>{step === "strategic" ? "Add reconnaissance" : "Add"}</button>
+        </p>
+        <ul data-testid="air-sorties">
+          {#each sorties as s, i (i)}
+            <li>{s.count} from {squadronName(s.squadron)} at {s.from}: {missionWords(s.mission)} <button type="button" onclick={() => (sorties = sorties.filter((_, j) => j !== i))}>Remove</button></li>
+          {/each}
+        </ul>
+      {/if}
+      {#if step === "strategic"}
+        <button type="button" class="primary" data-testid="air-plan" disabled={held.length === 0 && sorties.length === 0} onclick={plan}>Commit the plan</button>
+      {:else}
+        <button type="button" class="primary" data-testid="air-commit" disabled={sorties.length === 0} onclick={() => send({ fly: { sorties } })}>Commit missions</button>
+      {/if}
+      <button type="button" data-testid="air-pass" onclick={() => onorder("pass")}>{step === "strategic" ? "Nothing strategic" : "Fly nothing"}</button>
     {:else if step === "missions"}
       <p class="form">
         <select aria-label="Planes" data-testid="air-planes" bind:value={row}>
           <option value="">Planes…</option>
-          {#each rows as r (r.key)}
+          {#each offered as r (r.key)}
             <option value={r.key}>{squadronName(r.s.id)} · {r.p.total} {r.p.name} at {r.p.facility} (range {r.p.range}, {r.p.fuelled} fuelled)</option>
           {/each}
         </select>
@@ -302,7 +380,7 @@
       <button type="button" data-testid="air-done" onclick={() => onorder("pass")}>Done</button>
     {/if}
 
-    {#if !setUp && step !== "maintenance"}
+    {#if !setUp && step !== "maintenance" && step !== "strategic" && step !== "convoy"}
       <details data-testid="air-tactics">
         <summary>Fighter tactics when you attack (45.2, 45.3)</summary>
         <p class="form">

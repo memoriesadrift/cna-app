@@ -3,12 +3,18 @@
 //! reach, each with fighters as escort, and one offensive patrol; its
 //! patrols' first open interception and one scramble; and a fight wherever
 //! it is flying. It flies legally, not well: no transfers forward, no
-//! reconnaissance, strafing, night or transport missions, no aborts and no
-//! choice of target beyond the first the engine accepts.
+//! land reconnaissance, strafing, night or transport missions, no aborts
+//! and no choice of target beyond the first the engine accepts.
+//!
+//! In the strategic air war the Commonwealth holds its Malta bombers and
+//! whatever can reconnoitre a convoy lane, looks over the lanes, and
+//! sends every bomber that reaches at each convoy it finds. The Axis holds
+//! and flies its Mediterranean fighters over its richest convoy.
 
 use crate::{Ai, Move, attempt};
+use cna_data::scenario::Side;
 use cna_game::air::{
-    AirOrder, AirStep, BombTarget, Condition, Intercept, Mission, Scramble, Sortie,
+    AirOrder, AirStep, BombTarget, Condition, Intercept, Mission, Scramble, Site, Sortie,
 };
 use cna_game::data::Data;
 use cna_game::order::Order;
@@ -18,6 +24,9 @@ use std::collections::{BTreeMap, BTreeSet};
 
 /// Raids committed in one mission step at most.
 const RAIDS: usize = 3;
+
+/// The bases off Africa (41.63).
+const MEDITERRANEAN: [&str; 4] = ["malta", "sicily", "italy", "crete"];
 
 /// Orders tried on a copy at most, so a turn stays quick.
 const TRIES: usize = 40;
@@ -30,6 +39,22 @@ impl Ai {
         step: AirStep,
     ) -> Option<Move> {
         match step {
+            AirStep::Strategic => {
+                let order = self.strategic_plan(data, state);
+                attempt(data, state, self.side, Order::Air(order))
+            }
+            AirStep::Convoy => {
+                let sorties = self.convoy_flights(data, state);
+                if sorties.is_empty() {
+                    return None;
+                }
+                attempt(
+                    data,
+                    state,
+                    self.side,
+                    Order::Air(AirOrder::Fly { sorties }),
+                )
+            }
             AirStep::Maintenance => {
                 attempt(data, state, self.side, Order::Air(AirOrder::MaintainAll))
             }
@@ -67,6 +92,161 @@ impl Ai {
         }
     }
 
+    /// The side's planes standing ready or not, by squadron and facility,
+    /// with their type's id.
+    fn squadrons_at(&self, state: &GameState) -> BTreeMap<(String, String), (String, u32)> {
+        let mut out: BTreeMap<(String, String), (String, u32)> = BTreeMap::new();
+        let Some(air) = &state.air else {
+            return out;
+        };
+        for a in air.aircraft.values() {
+            if air.squadrons[&a.squadron].side == self.side && a.condition == Condition::Active {
+                out.entry((a.squadron.clone(), a.facility.clone()))
+                    .or_insert((a.type_id.clone(), 0))
+                    .1 += 1;
+            }
+        }
+        out
+    }
+
+    /// Adds to `out` the most planes of one squadron the engine will take
+    /// on `mission`; `order` makes the whole order to try.
+    #[allow(clippy::too_many_arguments)]
+    fn add_most(
+        &self,
+        data: &Data,
+        state: &GameState,
+        out: &mut Vec<Sortie>,
+        (squadron, from): (&str, &str),
+        count: u32,
+        mission: Mission,
+        order: &dyn Fn(&[Sortie]) -> AirOrder,
+    ) -> bool {
+        // The ready complement, then fewer where the engine will not.
+        for count in [count.min(12), count.min(9), count.min(3), 1] {
+            out.push(Sortie {
+                squadron: squadron.to_owned(),
+                from: from.to_owned(),
+                count,
+                mission: mission.clone(),
+                night: false,
+            });
+            if state
+                .clone()
+                .apply(data, self.side, Order::Air(order(out)))
+                .is_ok()
+            {
+                return true;
+            }
+            out.pop();
+        }
+        false
+    }
+
+    fn strategic_plan(&self, data: &Data, state: &GameState) -> AirOrder {
+        let mut squadrons = BTreeSet::new();
+        let mut recon = Vec::new();
+        let lanes: Vec<u8> = data.convoy_lanes.lanes.iter().map(|l| l.lane).collect();
+        let off_africa = |facility: &str| {
+            state.air.as_ref().is_some_and(|air| {
+                matches!(&air.facilities[facility].at, Site::Away(a) if MEDITERRANEAN.contains(&a.as_str()))
+            })
+        };
+        let mut scouts = 0;
+        for ((squadron, from), (type_id, count)) in self.squadrons_at(state) {
+            let t = &data.air.types[&type_id];
+            if self.side == Side::Axis {
+                if off_africa(&from) && t.can.cap {
+                    squadrons.insert(squadron);
+                }
+                continue;
+            }
+            // Malta's bombers have nothing else to do.
+            if off_africa(&from) && (t.can.bomb || t.torpedo > 0) {
+                squadrons.insert(squadron.clone());
+            }
+            if !t.can.recon || t.can.cap {
+                continue;
+            }
+            // Each scout squadron starts on the next lane.
+            for i in 0..lanes.len() {
+                let lane = lanes[(scouts + i) % lanes.len()];
+                let mut held = squadrons.clone();
+                held.insert(squadron.clone());
+                let order = |r: &[Sortie]| AirOrder::Plan {
+                    squadrons: held.clone(),
+                    recon: r.to_vec(),
+                };
+                if self.add_most(
+                    data,
+                    state,
+                    &mut recon,
+                    (&squadron, &from),
+                    count,
+                    Mission::ConvoyRecon { lane },
+                    &order,
+                ) {
+                    squadrons = held;
+                    scouts += 1;
+                    break;
+                }
+            }
+        }
+        AirOrder::Plan { squadrons, recon }
+    }
+
+    fn convoy_flights(&self, data: &Data, state: &GameState) -> Vec<Sortie> {
+        let mut out = Vec::new();
+        let Some(air) = &state.air else {
+            return out;
+        };
+        let order = |s: &[Sortie]| AirOrder::Fly {
+            sorties: s.to_vec(),
+        };
+        // Its own cargo (the Axis), or what reconnaissance found.
+        let mut lanes: Vec<u8> = if self.side == Side::Axis {
+            let mut own: Vec<_> = air
+                .convoys
+                .iter()
+                .map(|c| (c.supply + c.depots, c.motorisation, c.lane))
+                .collect();
+            own.sort_by(|a, b| b.cmp(a));
+            own.into_iter().map(|c| c.2).collect()
+        } else {
+            air.found.iter().copied().collect()
+        };
+        lanes.dedup();
+        for ((squadron, from), (type_id, count)) in self.squadrons_at(state) {
+            if !air.strategic.contains(&squadron) {
+                continue;
+            }
+            let t = &data.air.types[&type_id];
+            for &lane in &lanes {
+                let missions = if self.side == Side::Axis {
+                    vec![Mission::ConvoyCap { lane }]
+                } else {
+                    [true, false]
+                        .into_iter()
+                        .filter(|torpedoes| {
+                            if *torpedoes {
+                                t.torpedo > 0
+                            } else {
+                                t.can.bomb
+                            }
+                        })
+                        .map(|torpedoes| Mission::ConvoyBomb { lane, torpedoes })
+                        .collect()
+                };
+                if missions.into_iter().any(|m| {
+                    self.add_most(data, state, &mut out, (&squadron, &from), count, m, &order)
+                }) {
+                    break;
+                }
+            }
+        }
+        out
+    }
+
     fn raids(&self, data: &Data, state: &GameState) -> Vec<Sortie> {
         let Some(air) = &state.air else {
             return Vec::new();
@@ -81,7 +261,9 @@ impl Ai {
         // Bombers ready to fly, by squadron and facility.
         let mut ready: BTreeMap<(&str, &str), u32> = BTreeMap::new();
         for a in air.aircraft.values() {
-            let own = air.squadrons[&a.squadron].side == self.side;
+            // Those held for strategic missions fly no land support.
+            let own = air.squadrons[&a.squadron].side == self.side
+                && !air.strategic.contains(&a.squadron);
             let bombs = data.air.types[&a.type_id].can.bomb;
             if own
                 && bombs
@@ -133,6 +315,7 @@ impl Ai {
         let mut ready: BTreeMap<(&str, &str), u32> = BTreeMap::new();
         for a in air.aircraft.values() {
             if air.squadrons[&a.squadron].side == self.side
+                && !air.strategic.contains(&a.squadron)
                 && data.air.types[&a.type_id].can.cap
                 && a.condition == Condition::Active
                 && a.fuelled

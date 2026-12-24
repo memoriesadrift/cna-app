@@ -78,7 +78,7 @@
     </p>
     <p class="scenario">
       <label><input type="checkbox" data-testid="air-game" bind:checked={air} disabled={!airBuilt} /> Air Game (unfinished)</label>
-      <span class="where">{airBuilt ? "Land support missions and maintenance only: no air combat, flak or strategic air war." : "Built only for Graziani's Offensive."}</span>
+      <span class="where">{airBuilt ? "Land support, maintenance, air combat, flak and convoy bombing. No Malta raids or air reinforcements yet." : "Built only for Graziani's Offensive."}</span>
     </p>
     <p class="new">
       <button type="button" class:primary={!autosave} data-testid="new-game" disabled={seed === null} onclick={() => seed !== null && onnew(scenario, seed, opponent === "both" ? null : opponent, air && airBuilt)}>New game</button>

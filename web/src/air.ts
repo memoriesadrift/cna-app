@@ -10,7 +10,26 @@ export function squadronName(id: string): string {
 
 const planes = (n: number) => `${n} ${n === 1 ? "plane" : "planes"}`;
 
+const LANES: Record<number, string> = {
+  1: "Sicily to Bizerta",
+  2: "Sicily to Tripoli",
+  3: "Italy to Benghazi",
+  4: "Greece to Benghazi",
+  5: "Greece to Tobruk",
+  6: "Italy to Tobruk",
+};
+
+/** "lane 2 (Sicily to Tripoli)". */
+export const laneName = (lane: number) => `lane ${lane} (${LANES[lane] ?? "?"})`;
+
+export const LANE_NUMBERS = Object.keys(LANES).map(Number);
+
+const cargo = (c: { supply: number; depots: number; motorisation: number }) => `${c.supply} supply units, ${c.depots} depots, ${c.motorisation} motorisation points`;
+
 export function missionWords(m: Mission): string {
+  if ("convoy-recon" in m) return `reconnoitre convoy ${laneName(m["convoy-recon"].lane)}`;
+  if ("convoy-cap" in m) return `cover convoy ${laneName(m["convoy-cap"].lane)}`;
+  if ("convoy-bomb" in m) return `${m["convoy-bomb"].torpedoes ? "torpedo" : "bomb"} convoy ${laneName(m["convoy-bomb"].lane)}`;
   if ("transfer" in m) return `transfer to ${m.transfer.to}`;
   if ("recon" in m) return `reconnoitre ${m.recon.hex}`;
   if ("transport" in m) return `fly ${m.transport.unit} to ${m.transport.to}`;
@@ -83,6 +102,14 @@ export function formatAirEvent(e: AirEvent): string {
     const d = e.aborted;
     return `${squadronName(d.squadron)} ${d.allowed ? "aborts" : "cannot abort"} at ${d.hex} (39.3).`;
   }
+  if ("scouted" in e) return `Convoy reconnaissance over ${laneName(e.scouted.lane)}: ${e.scouted.found ? "a convoy" : "no convoy"} (42.5).`;
+  if ("convoy-sighted" in e) return `The convoy in ${laneName(e["convoy-sighted"].lane)} carries ${cargo(e["convoy-sighted"])} (47.63).`;
+  if ("convoy-struck" in e) {
+    const d = e["convoy-struck"];
+    return `${sideName(d.side)} bombs the convoy in ${laneName(d.lane)}: ${d.bomb_points} bomb points, dice ${d.reading}, ${d.percent}% (41.66).`;
+  }
+  if ("convoy-lost" in e) return `The convoy in ${laneName(e["convoy-lost"].lane)} loses ${cargo(e["convoy-lost"])} (47.65).`;
+  if ("motorised" in e) return `${e.motorised.points} motorisation points land at ${e.motorised.at} (47.53).`;
   if ("cancelled" in e) return `Neither side will fight over ${e.cancelled.hex}: the missions there go home (45.14).`;
   if ("flak" in e) {
     const d = e.flak;

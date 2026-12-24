@@ -329,3 +329,41 @@ test("the new bomb targets can be committed", async ({ page }) => {
   await expect(page.getByTestId("air-sorties").locator("li")).toHaveCount(kinds.length);
   await expect(page.getByTestId("air-sorties")).toContainText("bomb railway at D3714");
 });
+
+test("the strategic stage: a squadron held, a lane reconnoitred, the convoy stage answered", async ({ page }) => {
+  await openFixture(page, "air-missions");
+  const save = await page.evaluate(() => JSON.parse(window.__cna.save()) as Save & { air: { convoys?: unknown[] } });
+  save.pending = { air: { step: "strategic", waiting: ["cw", "axis"] } } as never;
+  save.air.convoys = [{ lane: 2, supply: 3, depots: 3, motorisation: 0 }];
+  await openSave(page, save);
+  const panel = page.getByTestId("air-panel");
+  await expect(panel).toContainText("Strategic air planning");
+
+  const planes = page.getByTestId("air-planes");
+  const sunderlands = await planes.locator("option").filter({ hasText: "Sunderland" }).evaluateAll((os) => os.map((o) => (o as HTMLOptionElement).value));
+  let sent = false;
+  for (const value of sunderlands) {
+    await planes.selectOption(value);
+    await page.getByTestId("air-lane").selectOption("2");
+    await page.getByTestId("air-add").click();
+    await expect(page.getByTestId("air-sorties")).toContainText("reconnoitre convoy lane 2");
+    await page.getByTestId("air-plan").click();
+    if ((await page.evaluate(() => window.__cna.view().to_act)) === "axis") {
+      sent = true;
+      break;
+    }
+    await page.getByTestId("air-sorties").getByRole("button", { name: "Remove" }).click();
+  }
+  expect(sent, "a reconnaissance was accepted").toBe(true);
+
+  await throughCurtain(page, "axis");
+  await expect(panel.locator('[data-testid="air-held"] li').first()).toContainText("Axis squadron");
+  await page.getByTestId("air-pass").click();
+  // The convoy stage asks the Axis first: no curtain between.
+  await expect(page.getByTestId("air-convoys")).toContainText("Sicily to Tripoli");
+  await page.getByTestId("air-pass").click();
+  await throughCurtain(page, "cw");
+  await expect(page.getByTestId("air-convoys")).toContainText("Found:");
+  await page.getByTestId("air-pass").click();
+  await expect(panel).toBeHidden();
+});

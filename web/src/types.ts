@@ -140,7 +140,7 @@ export type RetreatReason = "assault-result" | "withheld" | "must-attack" | "rom
 
 export type Pending =
   /** A step of the Land Support Air Phase (`air_game`). */
-  | { air: { step: "missions" | "respond" | "engage" | "maintenance"; waiting: Side[] } }
+  | { air: { step: "strategic" | "convoy" | "missions" | "respond" | "engage" | "maintenance"; waiting: Side[] } }
   | { "set-up": { side: Side } }
   /** A side places its arriving units in their area before play goes on. */
   | { "place-arrivals": { side: Side } }
@@ -752,7 +752,10 @@ export type StrafeTarget = { infantry: { hex: HexId } } | { trucks: { hex: HexId
 export type Mission = { transfer: { to: string } } | { bomb: { target: BombTarget } } | { strafe: { target: StrafeTarget } } | { recon: { hex: HexId } }
   | { transport: { to: string; unit: PieceId } }
   | { cap: { hex: HexId; offensive?: boolean } }
-  | { "flak-suppression": { hex: HexId } };
+  | { "flak-suppression": { hex: HexId } }
+  | { "convoy-recon": { lane: number } }
+  | { "convoy-cap": { lane: number } }
+  | { "convoy-bomb": { lane: number; torpedoes?: boolean } };
 
 export interface Intercept {
   squadron: string;
@@ -783,6 +786,7 @@ export type AirOrder =
   | { base: { squadron: string; facility: string } }
   | { pilots: { from: string; to: string; rating: number; count: number } }
   | { fly: { sorties: Sortie[] } }
+  | { plan: { squadrons: string[]; recon: Sortie[] } }
   | { refuel: { squadron: string } }
   | { arm: { squadron: string } }
   | { refit: { squadron: string } }
@@ -817,6 +821,14 @@ export interface AirView {
   committed: Partial<Record<Side, Sortie[]>>;
   pinned: PieceId[];
   unconfirmed: Side[];
+  /** The side's own squadrons held for strategic missions (41.65). */
+  strategic: string[];
+  /** The Axis's convoys at sea, its own secret (47.6). */
+  convoys: { lane: number; supply: number; depots: number; motorisation: number }[];
+  /** Lanes where the Commonwealth has found a convoy (41.64). */
+  found: number[];
+  /** The side's own depot supply units (47.14). */
+  depots: PieceId[];
 }
 
 export type AirEvent =
@@ -842,4 +854,9 @@ export type AirEvent =
   | { scrambled: { side: Side; squadron: string; hex: HexId; success: boolean } }
   | { aborted: { side: Side; squadron: string; hex: HexId; allowed: boolean } }
   | { cancelled: { hex: HexId } }
-  | { flak: { side: Side; hex: HexId; destroyed: number; aborted: number } };
+  | { flak: { side: Side; hex: HexId; destroyed: number; aborted: number } }
+  | { scouted: { side: Side; lane: number; found: boolean } }
+  | { "convoy-sighted": { side: Side; lane: number; supply: number; depots: number; motorisation: number } }
+  | { "convoy-struck": { side: Side; lane: number; bomb_points: number; reading: number; percent: number } }
+  | { "convoy-lost": { side: Side; lane: number; supply: number; depots: number; motorisation: number } }
+  | { motorised: { side: Side; points: number; at: string } };
