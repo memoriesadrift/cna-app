@@ -1,6 +1,7 @@
 // One English line per engine Event for the log panel (spec, *Log*).
 // Exhaustive: a new variant in `types.ts` fails `tsc` at the `never`.
 // Our own words, never the rulebook's.
+import { fromText, stockText } from "./logistics";
 import { itemName } from "./construction";
 import { PHASE_NAMES, SEGMENT_NAMES, sideName } from "./clock";
 import { laneName } from "./supply";
@@ -232,6 +233,14 @@ export function formatEvent(e: Event, name: Namer = plain): string {
   if ("losses" in e) return `${name(e.losses.piece)} loses ${e.losses.points} points${e.losses.motorisation ? ` and ${e.losses.motorisation} motorisation` : ""}, TOE now ${e.losses.toe}.`;
   if ("fuel-spent" in e) return `${name(e["fuel-spent"].piece)} burns ${e["fuel-spent"].fuel} fuel from ${name(e["fuel-spent"].from)}.`;
   if ("ammunition-spent" in e) return `${name(e["ammunition-spent"].piece)} fires ${e["ammunition-spent"].ammo} ammunition from ${name(e["ammunition-spent"].from)}.`;
+  if ("supply-drawn" in e) {
+    const d = e["supply-drawn"];
+    const what = d.supply === "ammo" ? "ammunition" : d.supply;
+    return `${name(d.piece)} draws ${d.points} ${what} from ${fromText(d.from, name)}.`;
+  }
+  if ("supply-lost" in e) return `${name(e["supply-lost"].piece)} loses supplies: ${stockText(e["supply-lost"].stock)}.`;
+  if ("trucks-loaded" in e) return `${name(e["trucks-loaded"].piece)}'s trucks are loaded: ${stockText(e["trucks-loaded"].cargo)}.`;
+  if ("dump-captured" in e) return `The dump in ${e["dump-captured"].hex} is taken.`;
   if ("ammunition-short" in e) return `${name(e["ammunition-short"].piece)} has no ammunition in range and does not defend.`;
   if ("supply-unit-spent" in e) return `${name(e["supply-unit-spent"].piece)} is empty and removed.`;
   if ("supply-destroyed" in e) return `${name(e["supply-destroyed"].piece)} destroyed by its own side.`;

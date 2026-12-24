@@ -12,8 +12,17 @@ use std::collections::BTreeMap;
 const LIMIT: usize = 20_000;
 
 fn play(slug: &str, seed: u64, stages: usize) -> (GameState, BTreeMap<&'static str, usize>) {
+    play_with(slug, seed, stages, Modules::ALL)
+}
+
+fn play_with(
+    slug: &str,
+    seed: u64,
+    stages: usize,
+    modules: Modules,
+) -> (GameState, BTreeMap<&'static str, usize>) {
     let data = Data::load(slug).unwrap();
-    let mut state = GameState::with_modules(&data, seed, Modules::ALL).unwrap();
+    let mut state = GameState::with_modules(&data, seed, modules).unwrap();
     let mut ais = [Ai::new(Side::Axis), Ai::new(Side::Cw)];
     let mut tally = BTreeMap::new();
     let mut seen = 0;
@@ -96,4 +105,20 @@ fn operation_brevity_plays_out_thirty_times() {
     );
     assert_eq!(spread.values().sum::<usize>(), 30);
     assert!(assaults > 0, "nobody ever attacked");
+}
+
+/// The Logistics Game, both sides the AI: it does not manage supply, but
+/// it always has a legal order and the game reaches its end with every
+/// point of supply accounted for.
+#[test]
+fn the_logistics_game_plays_out() {
+    let data = Data::load("grazianis-offensive").unwrap();
+    let (state, tally) = play_with("grazianis-offensive", 7, usize::MAX, Modules::LOGISTICS);
+    eprintln!("{tally:?} at {}", state.clock);
+    for side in [Side::Axis, Side::Cw] {
+        eprintln!("{side}: {:?}", state.logistics.ledger.get(&side));
+    }
+    assert!(state.is_over());
+    assert!(tally.get("move").is_some_and(|&n| n > 0), "{tally:?}");
+    state.check_invariants(&data).unwrap();
 }

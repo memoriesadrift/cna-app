@@ -27,7 +27,7 @@ const BY_WORD: [RegExp, Glyph][] = [
 ];
 
 export function glyphFor(kind: PieceKind, unitType: string | null): Glyph {
-  if (kind === "supply-unit" || kind === "dummy-supply-unit") return "supply";
+  if (kind === "supply-unit" || kind === "dummy-supply-unit" || kind === "dump" || kind === "dummy-dump") return "supply";
   if (kind === "commander") return "commander";
   // A raider (§27) is a desert patrol of recce vehicles; it has no chart row.
   if (kind === "raider") return "recce";
@@ -80,12 +80,13 @@ export function unknownName(id: string): string {
 export function label(p: Piece): { short: string; long: string } {
   if (p.kind === "ship") return { short: shipName(p.id), long: `HMS ${shipName(p.id)}` };
   if (p.kind === "supply-unit" || p.kind === "dummy-supply-unit") return { short: "Supply", long: "Supply unit" };
+  if (p.kind === "dump" || p.kind === "dummy-dump") return { short: "Dump", long: p.kind === "dump" ? "Supply dump" : "Dummy supply dump" };
   if (p.kind === "raider" && !p.abbreviation) return { short: "Raider", long: p.name ?? "Raider" };
   return { short: p.abbreviation ?? p.id_code ?? p.id, long: p.name ?? p.id };
 }
 
 /** Rommel on top, then HQs, combat units and supply, the San Giorgio's wreck at the bottom; ties by id so a stack is stable. */
-const KIND_ORDER: Record<PieceKind, number> = { commander: 0, hq: 1, combat: 2, raider: 2, "supply-unit": 3, "dummy-supply-unit": 3, ship: 4, blockship: 4 };
+const KIND_ORDER: Record<PieceKind, number> = { commander: 0, hq: 1, combat: 2, raider: 2, "supply-unit": 3, "dummy-supply-unit": 3, dump: 3, "dummy-dump": 3, ship: 4, blockship: 4 };
 
 /**
  * Supply units tie-break on a hash of the id, not the id itself: a dummy's
@@ -93,7 +94,7 @@ const KIND_ORDER: Record<PieceKind, number> = { commander: 0, hq: 1, combat: 2, 
  * and their position in a tray or a stack must not be a tell.
  */
 function tieKey(p: Piece): string {
-  if (p.kind !== "supply-unit" && p.kind !== "dummy-supply-unit") return p.id;
+  if (p.kind !== "supply-unit" && p.kind !== "dummy-supply-unit" && p.kind !== "dump" && p.kind !== "dummy-dump") return p.id;
   // FNV-1a, then a finalizer mix: ids that differ in one run of characters would otherwise cluster.
   let h = 2166136261;
   for (const c of p.id) h = Math.imul(h ^ c.charCodeAt(0), 16777619);

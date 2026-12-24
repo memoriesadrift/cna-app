@@ -612,8 +612,8 @@
     if (human) void computerTurn();
   }
 
-  function newGame(scenario: string, seed: number, side: Side | null) {
-    const e = LocalEngine.newGame(scenario, seed);
+  function newGame(scenario: string, seed: number, side: Side | null, logistics = false) {
+    const e = LocalEngine.newGame(scenario, seed, logistics);
     if (side) e.playAgainstComputer(side);
     void start(e);
   }

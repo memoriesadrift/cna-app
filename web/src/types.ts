@@ -3,6 +3,8 @@
 // as serde writes them. If these drift from the Rust, generating them
 // (tsify / ts-rs) is the later option (slice plan, task 3).
 
+import type { LogisticsView, Stock, SupplySource } from "./logistics.ts";
+
 export type Side = "axis" | "cw";
 export type HexId = string;
 export type PieceId = string;
@@ -83,7 +85,7 @@ export type Location =
   | { port: string }
   | "eliminated";
 
-export type PieceKind = "combat" | "hq" | "commander" | "supply-unit" | "dummy-supply-unit" | "raider" | "ship" | "blockship";
+export type PieceKind = "combat" | "hq" | "commander" | "supply-unit" | "dummy-supply-unit" | "dump" | "dummy-dump" | "raider" | "ship" | "blockship";
 export type Equivalent = "brigade" | "battalion" | "company" | "hq" | "by-unit";
 export type Reserve = "I" | "II";
 
@@ -425,6 +427,10 @@ export type Event =
   | { "fuel-spent": { piece: PieceId; from: PieceId; fuel: number } }
   | { "ammunition-spent": { piece: PieceId; from: PieceId; ammo: number } }
   | { "ammunition-short": { piece: PieceId } }
+  | { "supply-drawn": { piece: PieceId; from: SupplySource; supply: "fuel" | "ammo" | "stores" | "water"; points: number } }
+  | { "supply-lost": { piece: PieceId; stock: Stock } }
+  | { "trucks-loaded": { piece: PieceId; cargo: Stock } }
+  | { "dump-captured": { piece: PieceId; hex: HexId; lost?: Stock } }
   | { "supply-unit-spent": { piece: PieceId } }
   | { "supply-destroyed": { piece: PieceId } }
   | { attached: { piece: PieceId; to: PieceId } }
@@ -584,6 +590,8 @@ export interface View {
   over: VictoryReport | null;
   /** Abstract supply: motorisation points by hex id (or box), the side to act's own only. */
   motorisation?: Partial<Record<Side, Record<string, number>>>;
+  /** The Logistics Game's supplies and trucks, the viewer's own (48.0); absent with the module off. */
+  logistics?: LogisticsView;
   /** Set-up: unattached motorisation points the viewer still places, each quota with the hexes it may go to (61.72, R-160). */
   motorisation_to_place?: Partial<Record<Side, { hexes: HexId[]; points: number }[]>>;
   /** Breakdown: broken-down vehicles by hex (21.4x), both sides', in the open. */

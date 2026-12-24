@@ -31,8 +31,10 @@ export function sourceLabel(view: View, id: PieceId, name: (id: PieceId) => stri
 }
 
 /** What a firer's or committer's fire or assault owes in ammunition (32.21), and whether nothing in range can pay; null when nothing is owed. */
-export function ammoNote(q: { ammo?: number; ammo_short?: boolean }, act: "fire" | "assault"): string | null {
+export function ammoNote(q: { ammo?: number; ammo_short?: boolean }, act: "fire" | "assault", perPoint = false): string | null {
   if (!q.ammo) return null;
+  // Logistics Game: the rate for each TOE point, not the unit's total (50.14).
+  if (perPoint) return `${act === "fire" ? "firing" : "assaulting"} costs ${q.ammo} ammunition a point${q.ammo_short ? ": none in the hex" : ""}`;
   return `${act === "fire" ? "firing" : "assaulting"} costs ${q.ammo} ammunition${q.ammo_short ? ": none in range" : ""}`;
 }
 

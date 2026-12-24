@@ -9,6 +9,7 @@
   import { escapeesAt, guardPhase, guardsAt, prisonersAt } from "./prisoners";
   import { repairedAt } from "./replacements";
   import { replacementName } from "./format";
+  import { supplyLines } from "./logistics";
   import { loadLabel, motorisationAt } from "./supply";
   import type { Order, PieceId, View } from "./types";
 
@@ -158,7 +159,7 @@
             <span class="name">{name.text}{#if name.sup}<sup title="Engineering capability">{name.sup}</sup>{/if}</span>
             <span class="facts">
               {sideName(p.side)} · {p.unit_type ?? glyphFor(p.kind, p.unit_type)}
-              {#if p.kind !== "supply-unit" && p.kind !== "dummy-supply-unit"}
+              {#if p.kind !== "supply-unit" && p.kind !== "dummy-supply-unit" && p.kind !== "dump" && p.kind !== "dummy-dump"}
                 · TOE {shown(p.toe)} · CPA {p.cpa ?? "–"}{#if p.rommel_cpa}{" "}<span data-testid="rommel-cpa" title="With Rommel since the OpStage began: CPA +{p.rommel_cpa} while it stays with him (31.0, R-137)">+{p.rommel_cpa}</span>{/if} · morale {shown(p.morale)} · cohesion {shown(p.cohesion?.level)}
                 {#if p.breakdown_halves}
                   · <span data-testid="breakdown-points" title="Breakdown points this OpStage (21.2x)">BP {p.breakdown_halves / 2}</span>
@@ -166,6 +167,9 @@
               {:else if loadLabel(p)}
                 · <span data-testid="load">{loadLabel(p)}</span>
               {/if}
+              {#each supplyLines(view, p.id) as line (line)}
+                · <span data-testid="supplies">{line}</span>
+              {/each}
               {#each markers(p, view) as m (m)}
                 <span class="marker {m}">{m.replace("-", " ")}</span>
               {/each}

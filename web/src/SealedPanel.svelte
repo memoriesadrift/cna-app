@@ -94,7 +94,7 @@
       <div class="unit" data-unit={f.piece}>
         <div class="head">
           <span class="name">{name(f.piece)}</span>
-          <span class="facts">{#if f.ship_points}guns {f.points} · {view.pieces[f.piece]?.kind === "blockship" ? "fixed wreck" : "ship"}{:else}TOE {f.points} · {f.forward ? "forward" : "back"}{/if}{#if ammoNote(f, "fire")} · <span class="ammo" class:short={f.ammo_short} data-ammo>{ammoNote(f, "fire")}</span>{/if}</span>
+          <span class="facts">{#if f.ship_points}guns {f.points} · {view.pieces[f.piece]?.kind === "blockship" ? "fixed wreck" : "ship"}{:else}TOE {f.points} · {f.forward ? "forward" : "back"}{/if}{#if ammoNote(f, "fire", !!view.logistics)} · <span class="ammo" class:short={f.ammo_short} data-ammo>{ammoNote(f, "fire", !!view.logistics)}</span>{/if}</span>
           <button type="button" class="add" data-add-fire={f.piece} onclick={() => addFire(f)}>+ fire</button>
         </div>
         {#each fires as row, i (i)}
@@ -141,7 +141,7 @@
       <div class="unit" data-unit={u.piece} class:over={used > u.points}>
         <div class="head">
           <span class="name">{name(u.piece)}</span>
-          <span class="facts" data-committed>{used} of {u.points} committed{u.one_assault ? " · one assault at most" : ""}{#if phasing && ammoNote(u, "assault")} · <span class="ammo" class:short={u.ammo_short} data-ammo>{ammoNote(u, "assault")}</span>{/if}</span>
+          <span class="facts" data-committed>{used} of {u.points} committed{u.one_assault ? " · one assault at most" : ""}{#if phasing && ammoNote(u, "assault", !!view.logistics)} · <span class="ammo" class:short={u.ammo_short} data-ammo>{ammoNote(u, "assault", !!view.logistics)}</span>{/if}</span>
           <span class="adds">
             {#if u.anti_armour && (!phasing || u.anti_armour_targets.length > 0)}
               <button type="button" class="add" data-add-role="{u.piece}:anti-armour" onclick={() => addRole(u, "anti-armour", phasing)}>+ anti-armour</button>

@@ -5,6 +5,7 @@
   // refusal is shown as it is when the stack cannot move at all.
   import { label } from "./counters";
   import { attachmentOrder, cpLabel, OFF_MAP_PLACES } from "./moves";
+  import { logisticsSourceLabel } from "./logistics";
   import { fuelSummary, sourceLabel } from "./supply";
   import { aboardAt, toggleAtStop, waitingAt, type RailStop } from "./rail";
   import type { HexId, Illegal, OffMapPlace, Order, PieceId, Purpose, Reach, View } from "./types";
@@ -141,16 +142,16 @@
       <p class="refusal" data-testid="fuel-none">No supply unit in range has fuel: a move that owes some is refused.</p>
     {:else if fuel}
       <div class="fuel" data-testid="fuel">
-        <p>Fuel owed (32.22): <span data-testid="fuel-owed">{fuel}</span>{#if under}, <span data-testid="fuel-hovered">{under.fuel} to {under.hex}</span>{/if}.</p>
+        <p>Fuel owed ({view.logistics ? "49.13" : "32.22"}): <span data-testid="fuel-owed">{fuel}</span>{#if under}, <span data-testid="fuel-hovered">{under.fuel} to {under.hex}</span>{/if}.</p>
         {#if fuelSources.length === 0}
-          <p class="refusal" data-testid="fuel-none">No supply unit in range has fuel: a move that owes some is refused.</p>
+          <p class="refusal" data-testid="fuel-none">{view.logistics ? "No fuel in the tanks or the hex (49.15): a move that owes some is refused." : "No supply unit in range has fuel: a move that owes some is refused."}</p>
         {:else}
           <label>
             Paid by
             <select bind:value={fuelPick} data-testid="fuel-from">
-              <option value={null}>the nearest in range</option>
+              <option value={null}>{view.logistics ? "the hex first, tanks last" : "the nearest in range"}</option>
               {#each fuelSources as id (id)}
-                <option value={id}>{sourceLabel(view, id, nameOf)}</option>
+                <option value={id}>{view.logistics ? logisticsSourceLabel(view, id, nameOf) : sourceLabel(view, id, nameOf)}</option>
               {/each}
             </select>
           </label>

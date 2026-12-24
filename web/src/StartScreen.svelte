@@ -28,7 +28,7 @@
     /** The scenarios a new game can start. */
     scenarios: Scenario[];
     oncontinue: () => void;
-    onnew: (scenario: string, seed: number, human: Side | null) => void;
+    onnew: (scenario: string, seed: number, human: Side | null, logistics: boolean) => void;
     onload: (file: File) => void;
   } = $props();
 
@@ -37,6 +37,10 @@
   let scenario = $state(DEFAULT_SCENARIO);
   /** The player's side against the computer, or "both" for two at one screen. */
   let opponent: Side | "both" = $state("cw");
+  /** The one scenario the Logistics Game is built for. */
+  const LOGISTICS_SCENARIO = "grazianis-offensive";
+  let logisticsTicked = $state(false);
+  const logistics = $derived(logisticsTicked && scenario === LOGISTICS_SCENARIO);
 
   function onfile(e: Event) {
     const input = e.currentTarget as HTMLInputElement;
@@ -72,8 +76,18 @@
         </select>
       </label>
     </p>
+    {#if scenario === LOGISTICS_SCENARIO}
+      <p class="scenario">
+        <label><input type="checkbox" data-testid="logistics" bind:checked={logisticsTicked} /> Logistics Game (unfinished)</label>
+      </p>
+      {#if logistics}
+        <p class="where" data-testid="logistics-note">
+          Supply points in place of supply units: every vehicle burns fuel and every shot costs ammunition, from dumps and trucks in the unit's own hex. Stores, water, convoys, ports, evaporation and breaking down of trucks are not played yet, and the computer does not manage supply.
+        </p>
+      {/if}
+    {/if}
     <p class="new">
-      <button type="button" class:primary={!autosave} data-testid="new-game" disabled={seed === null} onclick={() => seed !== null && onnew(scenario, seed, opponent === "both" ? null : opponent)}>New game</button>
+      <button type="button" class:primary={!autosave} data-testid="new-game" disabled={seed === null} onclick={() => seed !== null && onnew(scenario, seed, opponent === "both" ? null : opponent, logistics)}>New game</button>
       <label>with seed <input type="text" inputmode="numeric" size="12" data-testid="seed" aria-label="Seed" bind:value={seedText} /></label>
       {#if seed === null}<span class="bad">a whole number, please</span>{/if}
     </p>
