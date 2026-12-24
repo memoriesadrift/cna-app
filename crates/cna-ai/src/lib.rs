@@ -79,6 +79,14 @@ impl Ai {
         if state.to_act() != Some(self.side) {
             return Ok(None);
         }
+        // The orders are tried on copies, and the log, which no rule
+        // reads and which grows with the game, need not be in them.
+        let past = std::mem::take(&mut state.log);
+        let aside = Aside { past, state };
+        self.decide(data, aside.state).map(Some)
+    }
+
+    fn decide(&mut self, data: &Data, state: &mut GameState) -> Result<Move, Illegal> {
         let chosen = match state.pending.clone() {
             Some(Pending::SetUp { .. } | Pending::PlaceArrivals { .. }) => self.set_up(data, state),
             Some(Pending::DeclareZoc { hexes, .. }) => attempt(
@@ -98,11 +106,11 @@ impl Ai {
             None => self.phase(data, state),
         };
         match chosen {
-            Some(m) => Ok(Some(m)),
+            Some(m) => Ok(m),
             None => {
                 let order = self.idle(state);
                 let events = state.apply(data, self.side, order.clone())?;
-                Ok(Some(Move { order, events }))
+                Ok(Move { order, events })
             }
         }
     }
@@ -178,6 +186,21 @@ impl Ai {
             }
             None => Order::Pass,
         }
+    }
+}
+
+/// A game's log, set aside while an order is found, and put back with
+/// whatever was added to it: by a panic too, so that the state can still
+/// be saved whole.
+struct Aside<'a> {
+    past: Vec<cna_game::order::LoggedOrder>,
+    state: &'a mut GameState,
+}
+
+impl Drop for Aside<'_> {
+    fn drop(&mut self) {
+        self.past.append(&mut self.state.log);
+        self.state.log = std::mem::take(&mut self.past);
     }
 }
 

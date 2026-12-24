@@ -100,16 +100,18 @@ impl Ai {
         }
         // The whole stack; failing that, each counter on its own, as when
         // one of them may not move at all.
+        let mut whole = Some(state.reachable(data, self.side, &movers, Purpose::Move));
         let mut groups = vec![movers.clone()];
-        if state
-            .reachable(data, self.side, &movers, Purpose::Move)
-            .is_err()
-            && movers.len() > 1
-        {
+        if whole.as_ref().is_some_and(Result::is_err) && movers.len() > 1 {
             groups = movers.iter().map(|p| vec![p.clone()]).collect();
+            whole = None;
         }
         for pieces in groups {
-            let Ok(reaches) = state.reachable(data, self.side, &pieces, Purpose::Move) else {
+            // The stack's own answer is good until an order is taken.
+            let found = whole
+                .take()
+                .unwrap_or_else(|| state.reachable(data, self.side, &pieces, Purpose::Move));
+            let Ok(reaches) = found else {
                 continue;
             };
             let here = self.value(data, state, intel, body, &body.hex);
@@ -144,13 +146,13 @@ impl Ai {
                 if end.is_some_and(|h| trial.over_ceiling_at(data, &h).is_some()) {
                     continue;
                 }
-                if let Some(m) = attempt(data, state, self.side, order) {
-                    // It has had its turn, wherever it ended up.
-                    if let Some(hex) = state.pieces.get(&pieces[0]).and_then(|p| p.hex()) {
-                        self.handled.insert(hex.clone());
-                    }
-                    return Some(m);
+                // The trial is what applying it would give: keep it.
+                *state = trial;
+                // It has had its turn, wherever it ended up.
+                if let Some(hex) = state.pieces.get(&pieces[0]).and_then(|p| p.hex()) {
+                    self.handled.insert(hex.clone());
                 }
+                return Some(Move { order, events });
             }
         }
         None

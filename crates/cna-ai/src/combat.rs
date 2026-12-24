@@ -33,7 +33,7 @@ impl Ai {
     }
 
     fn accepted(&self, data: &Data, state: &GameState, order: &Order) -> bool {
-        state.clone().apply(data, self.side, order.clone()).is_ok()
+        state.would_seal(data, self.side, order).is_ok()
     }
 
     /// Every gun on as few targets as it can.

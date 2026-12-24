@@ -127,11 +127,15 @@ impl Ai {
             .filter(|p| p.side == self.side && state.may_draw_here(data, &p.id))
             .map(|p| p.id.clone())
             .collect();
+        // Asked once a hex: a refused order changes nothing.
+        let mut wants: BTreeMap<HexId, bool> = BTreeMap::new();
         for piece in pieces {
             let p = &state.pieces[&piece];
             let Some(hex) = p.hex() else { continue };
             // A convoy with room fills it; others draw only when short.
-            let short = state.supply_wants(data, self.side, hex).water > 0;
+            let short = *wants
+                .entry(hex.clone())
+                .or_insert_with(|| state.supply_wants(data, self.side, hex).water > 0);
             let room = p.kind == PieceKind::Convoy
                 && state.cargo_room(data, &piece, Supply::Water, 100) >= 50;
             if (short || room)
@@ -145,10 +149,12 @@ impl Ai {
 
     /// A convoy gives the hex it stands in what the hex is short of.
     fn unload(&mut self, data: &Data, state: &mut GameState) -> Option<Move> {
+        // Good until an order is taken, and then this is left.
+        let fields = state.air_wants(data, self.side);
         for (convoy, hex) in standing(state, self.side, PieceKind::Convoy) {
             let mut want = state.supply_wants(data, self.side, &hex);
             // An air facility's needs are met through its dump (38.2).
-            if let Some(air) = state.air_wants(data, self.side).get(&hex) {
+            if let Some(air) = fields.get(&hex) {
                 want.add(*air);
             }
             let mut cargo = state.logistics.lots.get(&convoy).map(|l| l.cargo)?;
