@@ -647,6 +647,8 @@ export interface View {
   /** The Air Game, when it is on (`air_game`). */
   air?: AirView;
   rules_commit: string;
+  /** The map sheets play is limited to; absent when the whole map is in play. */
+  playable_sheets?: string[];
   ruleset: Record<string, number>;
   clock: Clock;
   initiative: Side | null;

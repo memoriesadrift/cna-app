@@ -6,8 +6,8 @@
   // the side to act or the step changes, so a submitted answer's inputs
   // never outlive it; a refused answer keeps them.
   import { sideName } from "./clock";
-  import { label, unknownName } from "./counters";
-  import { assignOrder, barrageOrder, committed, fireRowFor, roleRowFor, shipPoints, type FireRow, type RoleRow } from "./sealed";
+  import { label, unknownName, withNames } from "./counters";
+  import { assignOrder, barrageOrder, canCommit, committed, fireRowFor, roleRowFor, shipPoints, type FireRow, type RoleRow } from "./sealed";
   import { ammoNote } from "./supply";
   import type { Committer, Firer, Illegal, Order, PieceId, SealedOptions, View } from "./types";
 
@@ -47,7 +47,7 @@
 
 <div class="sealed" data-testid="sealed-panel">
   {#if options.ok === null}
-    <p class="refusal">The engine offers nothing ({options.illegal.case}): {options.illegal.reason}</p>
+    <p class="refusal">The engine offers nothing ({options.illegal.case}): {withNames(options.illegal.reason, view.pieces)}</p>
   {:else if "gun-positions" in options.ok}
     {@const guns = options.ok["gun-positions"].guns}
     {@const near = guns.filter((g) => g.next_to_enemy)}
@@ -125,6 +125,8 @@
     </p>
   {:else}
     {@const { phasing, units } = options.ok["assign-forces"]}
+    {@const fighting = units.filter((u) => canCommit(u, phasing))}
+    {@const out = units.filter((u) => !canCommit(u, phasing))}
     <p>
       Split each unit's TOE points between <strong>anti-armour fire</strong> and <strong>close assault</strong> (14.1x, 15.2x); a unit with no row is withheld.
       {#if phasing}
@@ -133,10 +135,10 @@
         As the non-phasing player your points defend the hex they stand in (14.12).
       {/if}
     </p>
-    {#if units.length === 0}
+    {#if fighting.length === 0}
       <p class="hint">None of your units can commit anything.</p>
     {/if}
-    {#each units as u (u.piece)}
+    {#each fighting as u (u.piece)}
       {@const used = committed(roles, u.piece)}
       <div class="unit" data-unit={u.piece} class:over={used > u.points}>
         <div class="head">
@@ -170,6 +172,16 @@
         {/each}
       </div>
     {/each}
+    {#if out.length > 0}
+      <details class="far">
+        <summary>{out.length} more unit{out.length === 1 ? "" : "s"} with nothing to fight</summary>
+        <ul class="pieces">
+          {#each out as u (u.piece)}
+            <li>{name(u.piece)}</li>
+          {/each}
+        </ul>
+      </details>
+    {/if}
     <p class="buttons">
       <button type="button" data-order="assign-forces" onclick={() => onorder(assignOrder(roles, phasing))}>
         Seal assignment ({new Set(roles.map((r) => r.piece)).size} unit{new Set(roles.map((r) => r.piece)).size === 1 ? "" : "s"})

@@ -228,3 +228,11 @@ export function shipsInPort(view: View): Piece[] {
     .filter((p) => p.kind === "ship" && typeof p.location === "object" && "port" in p.location)
     .sort((a, b) => a.id.localeCompare(b.id));
 }
+
+/** A piece id inside a sentence: `unit:cw:1-dur-lt`, `blind:C3922:gun:1`. */
+export const QUOTED_ID = /[a-z]+(?:-[a-z]+)*(?::[A-Za-z0-9_-]+)+/g;
+
+/** The engine's own words with each piece id they quote given its name. */
+export function withNames(text: string, pieces: Record<string, Piece>): string {
+  return text.replace(QUOTED_ID, (id) => (pieces[id] ? label(pieces[id]).long : id));
+}

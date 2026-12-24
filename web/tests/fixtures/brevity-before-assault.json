@@ -1,0 +1,895 @@
+{
+  "scenario": "operation-brevity",
+  "rules_commit": "58c3e56041c8107f9747046c85dca48dd99e6338",
+  "ruleset": {
+    "R-001": 1,
+    "R-009": 1,
+    "R-011": 1,
+    "R-012": 2,
+    "R-015": 2,
+    "R-018": 2
+  },
+  "modules": {
+    "abstract_supply": false,
+    "breakdown": false,
+    "construction": true,
+    "captured_equipment": true,
+    "destroyed_tanks": true,
+    "towing": true,
+    "rail_ends": true,
+    "set_up_works": true,
+    "pre_play_convoys": true,
+    "withdrawals": true,
+    "broken_down_starts": true,
+    "release_schedule": true,
+    "tanks_with_units": true,
+    "placed_works": true,
+    "campaign_victory": true,
+    "roads_built": true,
+    "zero_toe": true,
+    "capture_on_move": true,
+    "reassignment": true,
+    "armour_limits": true,
+    "no_armour_release": true,
+    "parent_shifts": true,
+    "chariot_raid": true,
+    "bombardment": true,
+    "infantry_types": true,
+    "substitute_arrival": true,
+    "scenario_arrivals": true,
+    "returning_transport": true,
+    "voluntary_withdrawals": true,
+    "absorb_by_loss_order": true,
+    "captured_wrecks": true,
+    "blind_barrage": true,
+    "setup_stacking": true,
+    "land_combat": true,
+    "zoc_terrain_cost": true,
+    "land_gaps": true,
+    "training": true,
+    "voluntary_surrender": true
+  },
+  "clock": {
+    "game_turn": 32,
+    "stage": 1,
+    "phase": "movement-combat",
+    "half": "A",
+    "segment": "movement"
+  },
+  "initiative": "cw",
+  "player_a": "cw",
+  "attachment_tracked": true,
+  "weather": "normal",
+  "pieces": {
+    "unit:cw:1-dur-lt": {
+      "id": "unit:cw:1-dur-lt",
+      "side": "cw",
+      "kind": "combat",
+      "nation": "cw",
+      "id_code": "m",
+      "parent": "unit:cw:23rd-infantry-bde-hq",
+      "toe": 6,
+      "cpa": "10",
+      "morale": 1,
+      "status": null,
+      "equivalent": "battalion",
+      "location": {
+        "hex": "C3821"
+      },
+      "cp_spent": 2.0,
+      "cp_enemy_half": 0.0,
+      "cohesion": {
+        "level": 0,
+        "dp_tally": 0
+      },
+      "contact": false,
+      "engaged": false
+    },
+    "unit:cw:11-hus": {
+      "id": "unit:cw:11-hus",
+      "side": "cw",
+      "kind": "combat",
+      "nation": "cw",
+      "id_code": "ll",
+      "parent": "unit:cw:7-spt-hq",
+      "toe": 6,
+      "cpa": "45",
+      "morale": 2,
+      "status": null,
+      "equivalent": "battalion",
+      "location": {
+        "hex": "C3521"
+      },
+      "cp_spent": 0.0,
+      "cp_enemy_half": 0.0,
+      "cohesion": {
+        "level": 0,
+        "dp_tally": 0
+      },
+      "contact": false,
+      "engaged": false
+    },
+    "unit:cw:2-3-aus-at": {
+      "id": "unit:cw:2-3-aus-at",
+      "side": "cw",
+      "kind": "combat",
+      "nation": "cw",
+      "id_code": "aa",
+      "parent": "unit:cw:9-aus",
+      "toe": 8,
+      "weapons": [
+        {
+          "weapon": "2-pounder",
+          "points": 8
+        }
+      ],
+      "cpa": "15",
+      "morale": 1,
+      "status": null,
+      "equivalent": "battalion",
+      "location": {
+        "hex": "C3821"
+      },
+      "cp_spent": 2.0,
+      "cp_enemy_half": 0.0,
+      "cohesion": {
+        "level": 0,
+        "dp_tally": 0
+      },
+      "contact": false,
+      "engaged": false
+    },
+    "unit:cw:2-rflbde": {
+      "id": "unit:cw:2-rflbde",
+      "side": "cw",
+      "kind": "combat",
+      "nation": "cw",
+      "id_code": "n",
+      "parent": "unit:cw:7-spt-hq",
+      "toe": 6,
+      "cpa": "10+",
+      "morale": 2,
+      "status": null,
+      "equivalent": "battalion",
+      "location": {
+        "hex": "C3923"
+      },
+      "cp_spent": 3.0,
+      "cp_enemy_half": 0.0,
+      "cohesion": {
+        "level": 0,
+        "dp_tally": 0
+      },
+      "contact": false,
+      "engaged": false
+    },
+    "unit:cw:2-rtr": {
+      "id": "unit:cw:2-rtr",
+      "side": "cw",
+      "kind": "combat",
+      "nation": "cw",
+      "id_code": "g",
+      "parent": null,
+      "toe": 10,
+      "weapons": [
+        {
+          "weapon": "A13 Cruiser",
+          "points": 10
+        }
+      ],
+      "cpa": "25",
+      "morale": 1,
+      "status": null,
+      "equivalent": "battalion",
+      "location": {
+        "hex": "C3821"
+      },
+      "cp_spent": 5.0,
+      "cp_enemy_half": 0.0,
+      "cohesion": {
+        "level": 0,
+        "dp_tally": 0
+      },
+      "contact": false,
+      "engaged": false
+    },
+    "unit:cw:2-sctgds": {
+      "id": "unit:cw:2-sctgds",
+      "side": "cw",
+      "kind": "combat",
+      "nation": "cw",
+      "id_code": "p",
+      "parent": null,
+      "toe": 6,
+      "cpa": "10",
+      "morale": 1,
+      "status": null,
+      "equivalent": "battalion",
+      "location": {
+        "hex": "C3821"
+      },
+      "cp_spent": 2.0,
+      "cp_enemy_half": 0.0,
+      "cohesion": {
+        "level": 0,
+        "dp_tally": 0
+      },
+      "contact": false,
+      "engaged": false
+    },
+    "unit:cw:22-gds": {
+      "id": "unit:cw:22-gds",
+      "side": "cw",
+      "kind": "hq",
+      "nation": "cw",
+      "id_code": "a",
+      "parent": null,
+      "toe": 0,
+      "cpa": "30",
+      "morale": null,
+      "status": null,
+      "equivalent": "hq",
+      "location": {
+        "hex": "C3821"
+      },
+      "cp_spent": 2.0,
+      "cp_enemy_half": 0.0,
+      "cohesion": {
+        "level": 0,
+        "dp_tally": 0
+      },
+      "contact": false,
+      "engaged": false
+    },
+    "unit:cw:3-cldgds": {
+      "id": "unit:cw:3-cldgds",
+      "side": "cw",
+      "kind": "combat",
+      "nation": "cw",
+      "id_code": "p",
+      "parent": null,
+      "toe": 6,
+      "cpa": "10",
+      "morale": 1,
+      "status": null,
+      "equivalent": "battalion",
+      "location": {
+        "hex": "C3821"
+      },
+      "cp_spent": 2.0,
+      "cp_enemy_half": 0.0,
+      "cohesion": {
+        "level": 0,
+        "dp_tally": 0
+      },
+      "contact": false,
+      "engaged": false
+    },
+    "unit:cw:3-rha": {
+      "id": "unit:cw:3-rha",
+      "side": "cw",
+      "kind": "combat",
+      "nation": "cw",
+      "id_code": "aa",
+      "parent": "unit:cw:7-spt-hq",
+      "toe": 6,
+      "weapons": [
+        {
+          "weapon": "2-pounders",
+          "points": 6
+        }
+      ],
+      "cpa": "15",
+      "morale": 2,
+      "status": null,
+      "equivalent": "battalion",
+      "location": {
+        "hex": "C3521"
+      },
+      "cp_spent": 0.0,
+      "cp_enemy_half": 0.0,
+      "cohesion": {
+        "level": 0,
+        "dp_tally": 0
+      },
+      "contact": false,
+      "engaged": false
+    },
+    "unit:cw:4-rha": {
+      "id": "unit:cw:4-rha",
+      "side": "cw",
+      "kind": "combat",
+      "nation": "cw",
+      "id_code": "x",
+      "parent": "unit:cw:7-spt-hq",
+      "toe": 6,
+      "weapons": [
+        {
+          "weapon": "18/25-pounders",
+          "points": 6
+        }
+      ],
+      "cpa": "20",
+      "morale": 2,
+      "status": null,
+      "equivalent": "battalion",
+      "location": {
+        "hex": "C3521"
+      },
+      "cp_spent": 0.0,
+      "cp_enemy_half": 0.0,
+      "cohesion": {
+        "level": 0,
+        "dp_tally": 0
+      },
+      "contact": false,
+      "engaged": false
+    },
+    "unit:cw:4-rtr": {
+      "id": "unit:cw:4-rtr",
+      "side": "cw",
+      "kind": "combat",
+      "nation": "cw",
+      "id_code": "g",
+      "parent": null,
+      "toe": 10,
+      "weapons": [
+        {
+          "weapon": "Matilda",
+          "points": 10
+        }
+      ],
+      "cpa": "25",
+      "morale": 1,
+      "status": null,
+      "equivalent": "battalion",
+      "location": {
+        "hex": "C3821"
+      },
+      "cp_spent": 2.0,
+      "cp_enemy_half": 0.0,
+      "cohesion": {
+        "level": 0,
+        "dp_tally": 0
+      },
+      "contact": false,
+      "engaged": false
+    },
+    "unit:cw:6-auscav": {
+      "id": "unit:cw:6-auscav",
+      "side": "cw",
+      "kind": "combat",
+      "nation": "cw",
+      "id_code": "ll",
+      "parent": "unit:cw:6-aus-hq",
+      "toe": 8,
+      "cpa": "45",
+      "morale": 1,
+      "status": null,
+      "equivalent": "battalion",
+      "location": {
+        "hex": "C3521"
+      },
+      "cp_spent": 0.0,
+      "cp_enemy_half": 0.0,
+      "cohesion": {
+        "level": 0,
+        "dp_tally": 0
+      },
+      "contact": false,
+      "engaged": false
+    },
+    "unit:cw:7th-armored-bde-hq": {
+      "id": "unit:cw:7th-armored-bde-hq",
+      "side": "cw",
+      "kind": "hq",
+      "nation": "cw",
+      "id_code": "d",
+      "parent": "unit:cw:7th-armored-div-hq",
+      "toe": 1,
+      "weapons": [
+        {
+          "weapon": "A9",
+          "points": 1
+        }
+      ],
+      "cpa": "20*",
+      "morale": 2,
+      "status": null,
+      "equivalent": "hq",
+      "location": {
+        "hex": "C3521"
+      },
+      "cp_spent": 0.0,
+      "cp_enemy_half": 0.0,
+      "cohesion": {
+        "level": 0,
+        "dp_tally": 0
+      },
+      "contact": false,
+      "engaged": false
+    },
+    "unit:cw:8-fld": {
+      "id": "unit:cw:8-fld",
+      "side": "cw",
+      "kind": "combat",
+      "nation": "cw",
+      "id_code": "x",
+      "parent": null,
+      "toe": 6,
+      "weapons": [
+        {
+          "weapon": "25-pounder",
+          "points": 6
+        }
+      ],
+      "cpa": "20",
+      "morale": 1,
+      "status": null,
+      "equivalent": "battalion",
+      "location": {
+        "hex": "C3923"
+      },
+      "cp_spent": 3.0,
+      "cp_enemy_half": 0.0,
+      "cohesion": {
+        "level": 0,
+        "dp_tally": 0
+      },
+      "contact": false,
+      "engaged": false
+    },
+    "unit:de:15-krad-bn": {
+      "id": "unit:de:15-krad-bn",
+      "side": "axis",
+      "kind": "combat",
+      "nation": "de",
+      "id_code": "g",
+      "parent": "unit:de:200-schutzen-regt-hq",
+      "toe": 7,
+      "cpa": "25",
+      "morale": 2,
+      "status": null,
+      "equivalent": "battalion",
+      "location": {
+        "hex": "C3922"
+      },
+      "cp_spent": 0.0,
+      "cp_enemy_half": 0.0,
+      "cohesion": {
+        "level": 0,
+        "dp_tally": 0
+      },
+      "contact": false,
+      "engaged": false
+    },
+    "unit:de:3-aufkl-bn": {
+      "id": "unit:de:3-aufkl-bn",
+      "side": "axis",
+      "kind": "combat",
+      "nation": "de",
+      "id_code": "ff",
+      "parent": "unit:de:5le-div-hq",
+      "toe": 8,
+      "cpa": "45",
+      "morale": 2,
+      "status": null,
+      "equivalent": "battalion",
+      "location": {
+        "hex": "C4020"
+      },
+      "cp_spent": 0.0,
+      "cp_enemy_half": 0.0,
+      "cohesion": {
+        "level": 0,
+        "dp_tally": 0
+      },
+      "contact": false,
+      "engaged": false
+    },
+    "unit:de:33-aufkl-bn": {
+      "id": "unit:de:33-aufkl-bn",
+      "side": "axis",
+      "kind": "combat",
+      "nation": "de",
+      "id_code": "ee",
+      "parent": "unit:de:15-pz-div-hq",
+      "toe": 8,
+      "cpa": "45",
+      "morale": 2,
+      "status": null,
+      "equivalent": "battalion",
+      "location": {
+        "hex": "C4021"
+      },
+      "cp_spent": 0.0,
+      "cp_enemy_half": 0.0,
+      "cohesion": {
+        "level": 0,
+        "dp_tally": 0
+      },
+      "contact": false,
+      "engaged": false
+    },
+    "unit:de:i-75-arty-bn": {
+      "id": "unit:de:i-75-arty-bn",
+      "side": "axis",
+      "kind": "combat",
+      "nation": "de",
+      "id_code": "v",
+      "parent": "unit:de:5le-div-hq",
+      "toe": 3,
+      "weapons": [
+        {
+          "weapon": "10.5cm Med Gun",
+          "points": 3
+        }
+      ],
+      "cpa": "20",
+      "morale": 2,
+      "status": null,
+      "equivalent": "battalion",
+      "location": {
+        "hex": "C3922"
+      },
+      "cp_spent": 0.0,
+      "cp_enemy_half": 0.0,
+      "cohesion": {
+        "level": 0,
+        "dp_tally": 0
+      },
+      "contact": false,
+      "engaged": false
+    },
+    "unit:de:ii-5-pz-bn": {
+      "id": "unit:de:ii-5-pz-bn",
+      "side": "axis",
+      "kind": "combat",
+      "nation": "de",
+      "id_code": "f",
+      "parent": "unit:de:5-pz-regt-hq",
+      "toe": 14,
+      "weapons": [
+        {
+          "weapon": "PzII",
+          "points": 5
+        },
+        {
+          "weapon": "PzIIIH",
+          "points": 6
+        },
+        {
+          "weapon": "PzIVD",
+          "points": 2
+        },
+        {
+          "weapon": "PzIVE",
+          "points": 1
+        }
+      ],
+      "cpa": "25",
+      "morale": 2,
+      "status": null,
+      "equivalent": "battalion",
+      "location": {
+        "hex": "C4020"
+      },
+      "cp_spent": 0.0,
+      "cp_enemy_half": 0.0,
+      "cohesion": {
+        "level": 0,
+        "dp_tally": 0
+      },
+      "contact": false,
+      "engaged": false
+    },
+    "unit:it:57th-artillery-regt": {
+      "id": "unit:it:57th-artillery-regt",
+      "side": "axis",
+      "kind": "combat",
+      "nation": "it",
+      "id_code": "kk",
+      "parent": "unit:it:27-brescia-div-hq",
+      "toe": 11,
+      "weapons": [
+        {
+          "weapon": "75/18 Gun-Howitzer",
+          "points": 6
+        },
+        {
+          "weapon": "100/17 Howitzer",
+          "points": 3
+        },
+        {
+          "weapon": "Heavy AA",
+          "points": 2
+        }
+      ],
+      "cpa": "15",
+      "morale": -1,
+      "status": null,
+      "equivalent": "battalion",
+      "location": {
+        "hex": "C4021"
+      },
+      "cp_spent": 0.0,
+      "cp_enemy_half": 0.0,
+      "cohesion": {
+        "level": 0,
+        "dp_tally": 0
+      },
+      "contact": false,
+      "engaged": false
+    },
+    "unit:it:i-62-bn": {
+      "id": "unit:it:i-62-bn",
+      "side": "axis",
+      "kind": "combat",
+      "nation": "it",
+      "id_code": "u",
+      "parent": "unit:it:62nd-regt-mtr-hq",
+      "toe": 7,
+      "cpa": "10",
+      "morale": 0,
+      "status": null,
+      "equivalent": "battalion",
+      "location": {
+        "hex": "C4321"
+      },
+      "cp_spent": 0.0,
+      "cp_enemy_half": 0.0,
+      "cohesion": {
+        "level": 0,
+        "dp_tally": 0
+      },
+      "contact": false,
+      "engaged": false
+    },
+    "unit:it:ii-20-infantry-bn": {
+      "id": "unit:it:ii-20-infantry-bn",
+      "side": "axis",
+      "kind": "combat",
+      "nation": "it",
+      "id_code": "u",
+      "parent": "unit:it:20th-infantry-regt-hq",
+      "toe": 7,
+      "cpa": "10",
+      "morale": -1,
+      "status": null,
+      "equivalent": "battalion",
+      "location": {
+        "hex": "C3922"
+      },
+      "cp_spent": 0.0,
+      "cp_enemy_half": 0.0,
+      "cohesion": {
+        "level": 0,
+        "dp_tally": 0
+      },
+      "contact": false,
+      "engaged": false
+    },
+    "unit:it:ii-62-bn": {
+      "id": "unit:it:ii-62-bn",
+      "side": "axis",
+      "kind": "combat",
+      "nation": "it",
+      "id_code": "u",
+      "parent": "unit:it:62nd-regt-mtr-hq",
+      "toe": 7,
+      "cpa": "10",
+      "morale": 0,
+      "status": null,
+      "equivalent": "battalion",
+      "location": {
+        "hex": "C4321"
+      },
+      "cp_spent": 0.0,
+      "cp_enemy_half": 0.0,
+      "cohesion": {
+        "level": 0,
+        "dp_tally": 0
+      },
+      "contact": false,
+      "engaged": false
+    }
+  },
+  "pending": null,
+  "cycle": 0,
+  "moved": [
+    "unit:cw:1-dur-lt",
+    "unit:cw:2-3-aus-at",
+    "unit:cw:2-rflbde",
+    "unit:cw:2-rtr",
+    "unit:cw:2-sctgds",
+    "unit:cw:22-gds",
+    "unit:cw:3-cldgds",
+    "unit:cw:4-rtr",
+    "unit:cw:8-fld"
+  ],
+  "zoc": {
+    "C3922": true
+  },
+  "continuing": [],
+  "shifted": [],
+  "combat": {},
+  "over": null,
+  "control": {
+    "C3922": "axis",
+    "C4020": "axis",
+    "C4021": "axis",
+    "C4321": "axis"
+  },
+  "rng": {
+    "seed": 7,
+    "draws": 0
+  },
+  "log": [
+    {
+      "player": "axis",
+      "order": {
+        "place": {
+          "piece": "unit:de:15-krad-bn",
+          "hex": "C3922"
+        }
+      }
+    },
+    {
+      "player": "axis",
+      "order": {
+        "place": {
+          "piece": "unit:de:3-aufkl-bn",
+          "hex": "C4020"
+        }
+      }
+    },
+    {
+      "player": "axis",
+      "order": {
+        "place": {
+          "piece": "unit:de:33-aufkl-bn",
+          "hex": "C4021"
+        }
+      }
+    },
+    {
+      "player": "axis",
+      "order": {
+        "place": {
+          "piece": "unit:de:i-75-arty-bn",
+          "hex": "C3922"
+        }
+      }
+    },
+    {
+      "player": "axis",
+      "order": {
+        "place": {
+          "piece": "unit:de:ii-5-pz-bn",
+          "hex": "C4020"
+        }
+      }
+    },
+    {
+      "player": "axis",
+      "order": {
+        "place": {
+          "piece": "unit:it:57th-artillery-regt",
+          "hex": "C4021"
+        }
+      }
+    },
+    {
+      "player": "axis",
+      "order": {
+        "place": {
+          "piece": "unit:it:i-62-bn",
+          "hex": "C4321"
+        }
+      }
+    },
+    {
+      "player": "axis",
+      "order": {
+        "place": {
+          "piece": "unit:it:ii-20-infantry-bn",
+          "hex": "C3922"
+        }
+      }
+    },
+    {
+      "player": "cw",
+      "order": {
+        "place": {
+          "piece": "unit:cw:2-3-aus-at",
+          "hex": "C3723"
+        }
+      }
+    },
+    {
+      "player": "cw",
+      "order": {
+        "move": {
+          "pieces": [
+            "unit:cw:1-dur-lt",
+            "unit:cw:2-3-aus-at",
+            "unit:cw:2-sctgds",
+            "unit:cw:22-gds",
+            "unit:cw:3-cldgds",
+            "unit:cw:4-rtr"
+          ],
+          "path": [
+            "C3722",
+            "C3821"
+          ],
+          "assault": true
+        }
+      }
+    },
+    {
+      "player": "axis",
+      "order": {
+        "declare-zoc": {
+          "exerting": [
+            "C3922"
+          ]
+        }
+      }
+    },
+    {
+      "player": "cw",
+      "order": {
+        "move": {
+          "pieces": [
+            "unit:cw:1-dur-lt",
+            "unit:cw:2-3-aus-at",
+            "unit:cw:2-sctgds",
+            "unit:cw:22-gds",
+            "unit:cw:3-cldgds",
+            "unit:cw:4-rtr"
+          ],
+          "path": [
+            "C3821"
+          ],
+          "assault": true
+        }
+      }
+    },
+    {
+      "player": "axis",
+      "order": "pass"
+    },
+    {
+      "player": "cw",
+      "order": {
+        "move": {
+          "pieces": [
+            "unit:cw:2-rtr"
+          ],
+          "path": [
+            "C3621",
+            "C3721",
+            "C3821"
+          ],
+          "assault": false
+        }
+      }
+    },
+    {
+      "player": "cw",
+      "order": {
+        "move": {
+          "pieces": [
+            "unit:cw:2-rflbde",
+            "unit:cw:8-fld"
+          ],
+          "path": [
+            "C3823",
+            "C3923"
+          ],
+          "assault": false
+        }
+      }
+    }
+  ]
+}

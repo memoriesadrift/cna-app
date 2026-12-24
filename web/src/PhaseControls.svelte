@@ -6,6 +6,7 @@
   // included, so the controls stand down.
   import { sideName } from "./clock";
   import { label } from "./counters";
+  import { canReleaseReserve } from "./moves";
   import { wreckOwners } from "./replacements";
   import { LANE_PORTS, laneName, toggleLane } from "./supply";
   import type { HexId, Location, PieceId, Side, View } from "./types";
@@ -98,7 +99,7 @@
     {#if designate}
       <button type="button" data-order="designate-reserve" onclick={() => onorder({ "designate-reserve": { pieces: ticked } })}>Designate reserve ({n} ticked)</button>
     {/if}
-    {#if release}
+    {#if release && canReleaseReserve(view)}
       <button type="button" data-order="release-reserve" onclick={() => onorder({ "release-reserve": { pieces: ticked } })}>Release reserve ({n} ticked)</button>
     {/if}
     {#if organise}

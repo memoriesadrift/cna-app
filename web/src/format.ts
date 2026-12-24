@@ -6,6 +6,7 @@ import { formatAirEvent } from "./air";
 import { itemName } from "./construction";
 import { PHASE_NAMES, SEGMENT_NAMES, sideName } from "./clock";
 import { laneName } from "./supply";
+import { QUOTED_ID } from "./counters";
 import type { BarrageResult, Event, Location, PieceId, RaidResult, RetreatReason, Weather } from "./types";
 
 /** How a piece is named in a line; the app passes the view's labels. */
@@ -165,7 +166,7 @@ export function formatEvent(e: Event, name: Namer = plain): string {
     const c = e["phase-skipped"].clock;
     return `${c.segment ?? c.phase}: nothing to do, skipped.`;
   }
-  if ("die-rolled" in e) return `Die for ${e["die-rolled"].purpose}: ${e["die-rolled"].value}.`;
+  if ("die-rolled" in e) return `Die for ${e["die-rolled"].purpose.replace(QUOTED_ID, name)}: ${e["die-rolled"].value}.`;
   if ("initiative-determined" in e) {
     const d = e["initiative-determined"];
     return `${sideName(d.holder)} holds the initiative${d.rolled ? " (by die roll)" : ""}.`;

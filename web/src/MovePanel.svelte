@@ -3,7 +3,7 @@
   // now, from the engine's `reachable`; the assault toggle; the custom
   // path shift-clicks build; and the key to the overlay. The engine's
   // refusal is shown as it is when the stack cannot move at all.
-  import { label } from "./counters";
+  import { label, withNames } from "./counters";
   import { attachmentOrder, cpLabel, OFF_MAP_PLACES } from "./moves";
   import { logisticsSourceLabel } from "./logistics";
   import { fuelSummary, sourceLabel } from "./supply";
@@ -103,7 +103,7 @@
   {#if ticked.length === 0}
     <p class="hint">{purpose === "react" ? "Tick the pieces to react with." : purpose === "retreat-before-assault" ? "Click one of your stacks and tick the pieces to pull back." : "Click one of your stacks and tick the pieces to move."}</p>
   {:else if refusal}
-    <p class="refusal" data-testid="move-refusal">Cannot move ({refusal.case}): {refusal.reason}</p>
+    <p class="refusal" data-testid="move-refusal">Cannot move ({refusal.case}): {withNames(refusal.reason, view.pieces)}</p>
   {:else if !onMap && !offMap}
     <p class="refusal" data-testid="move-refusal">The ticked pieces are not all in one place.</p>
   {:else if onMap}

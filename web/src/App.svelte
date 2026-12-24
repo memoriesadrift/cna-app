@@ -1,7 +1,7 @@
 <script lang="ts">
   import { clockLine, sideName } from "./clock";
   import Counters from "./Counters.svelte";
-  import { label, stacks, unknownName } from "./counters";
+  import { label, stacks, unknownName, withNames } from "./counters";
   import Curtain from "./Curtain.svelte";
   import { curtainAfter } from "./curtain";
   import EndDialog from "./EndDialog.svelte";
@@ -13,7 +13,8 @@
   import Map from "./Map.svelte";
   import Marks from "./Marks.svelte";
   import MovePanel from "./MovePanel.svelte";
-  import { allOffMapCapable, allOnMap, defaultTicked, extendPath, toggle, toggleOffMap } from "./moves";
+  import { openingBounds } from "./map";
+  import { allOffMapCapable, allOnMap, defaultTicked, extendPath, forcedRetreatTicks, toggle, toggleOffMap } from "./moves";
   import { addStop, stopsOn, type RailStop } from "./rail";
   import OffMap from "./OffMap.svelte";
   import Pending from "./Pending.svelte";
@@ -22,7 +23,7 @@
   import Placements from "./Placements.svelte";
   import BuiltHexsides from "./BuiltHexsides.svelte";
   import Reachable from "./Reachable.svelte";
-  import { AUTOSAVE_HUMAN_KEY, AUTOSAVE_KEY, describeSave, saveName } from "./saves";
+  import { AUTOSAVE_HUMAN_KEY, AUTOSAVE_KEY, describeSave, saveName, sideIn, withSide } from "./saves";
   import SetupPanel from "./SetupPanel.svelte";
   import StartScreen from "./StartScreen.svelte";
   import Lobby from "./Lobby.svelte";
@@ -244,11 +245,9 @@
   // ticked and the map comes to it.
   $effect(() => {
     if (!view?.pending || !("forced-retreat" in view.pending)) return;
-    const pieces = view.pending["forced-retreat"].pieces.filter((id) => {
-      const l = view!.pieces[id]?.location;
-      return typeof l === "object" && "hex" in l;
-    });
-    if (pieces.join(",") !== ticked.join(",")) {
+    // The computer's stack is not the player's to tick.
+    const pieces = forcedRetreatTicks(view, human);
+    if (pieces && pieces.join(",") !== ticked.join(",")) {
       ticked = pieces;
       const l = pieces.length > 0 ? view.pieces[pieces[0]].location : null;
       if (l && typeof l === "object" && "hex" in l) map?.goTo(l.hex);
@@ -345,7 +344,7 @@
     // Another game was opened while the order was out: it is not this one's.
     if (engine !== e) return false;
     if ("illegal" in r) {
-      illegal = `Illegal (${r.illegal.case}): ${r.illegal.reason}`;
+      illegal = `Illegal (${r.illegal.case}): ${withNames(r.illegal.reason, view.pieces)}`;
       // A refused sealed answer stays out of the log: the engine's reason
       // repeats the answer, and the log is the other side's to read next.
       if (!("sealed" in (view.pending ?? {}))) log = withIllegal(log, illegal);
@@ -652,7 +651,9 @@
   async function loadJson(json: string, curtained = true, side: Side | null = human): Promise<boolean> {
     try {
       const e = LocalEngine.load(json);
-      if (side) e.playAgainstComputer(side);
+      // A save of a game against the computer names the player's side.
+      const seated = sideIn(json) ?? side;
+      if (seated) e.playAgainstComputer(seated);
       await start(e, curtained);
       loadError = null;
       return true;
@@ -675,7 +676,7 @@
   async function saveFile() {
     if (!engine || !view) return;
     const name = saveName(view);
-    const blob = new Blob([await engine.save()], { type: "application/json" });
+    const blob = new Blob([withSide(await engine.save(), human)], { type: "application/json" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
@@ -773,7 +774,7 @@
     <TopBar {view} {hex} title={LocalEngine.scenarioName(view.scenario)} />
     <div class="body">
       <main class="board">
-        <Map bind:this={map} {onhex} onhover={(h) => (hover = h)} ongoto={(h) => (hex = h)}>
+        <Map bind:this={map} start={view ? openingBounds(view) : null} {onhex} onhover={(h) => (hover = h)} ongoto={(h) => (hex = h)}>
           {#snippet overlays(scale)}
             <BuiltHexsides built={view?.built_hexsides} />
             <Placements hexes={picked ? placements : workItem ? workHexes : motorHexes} />

@@ -13,11 +13,14 @@
     onhover,
     ongoto,
     overlays,
+    start = null,
   }: {
     onhex?: (hex: string, shift: boolean) => void;
     onhover?: (hex: string | null) => void;
     ongoto?: (hex: string) => void;
     overlays?: Snippet<[number]>;
+    /** Where to open the map, if not on the usual start view. */
+    start?: ViewBox | null;
   } = $props();
 
   // Rendered once: a plain string, not reactive state.
@@ -32,7 +35,7 @@
   // The first real port size fits the start view; later resizes keep the zoom.
   $effect(() => {
     if (!fitted && port.width > 1 && port.height > 1) {
-      vb = fit(START_BOUNDS, port);
+      vb = fit(start ?? START_BOUNDS, port);
       fitted = true;
     }
   });

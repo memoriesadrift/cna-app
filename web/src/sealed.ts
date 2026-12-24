@@ -108,3 +108,8 @@ export function retreatOrderWords(p: { side: string; hexes: number; from: HexId[
   const from = [...new Set(p.from)].join(", ");
   return `${sideName(p.side as "axis" | "cw")} must retreat ${p.hexes} hex${p.hexes === 1 ? "" : "es"} from ${from} for ${why}.`;
 }
+
+/** Whether a unit can be given any role at all (14.1x, 15.2x): the defender's always can, in their own hex. */
+export function canCommit(u: Committer, phasing: boolean): boolean {
+  return !phasing || u.close_assault_targets.length > 0 || (u.anti_armour && u.anti_armour_targets.length > 0);
+}

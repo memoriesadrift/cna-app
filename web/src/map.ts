@@ -7,6 +7,7 @@ import hexesFile from "../../vendor/engine/vendor/cna/data/map/hexes.json";
 import hexsidesFile from "../../vendor/engine/vendor/cna/data/map/hexsides.json";
 import placesFile from "../../vendor/engine/vendor/cna/data/map/places.json";
 import { SIZE, W, bounds, centre, polygonPoints, type HexId } from "./geom";
+import type { View } from "./types";
 
 type Hex = { id: HexId; sheet: string; terrain: string; settlement: string | null; coastal: boolean };
 type Hexside = { key: string; a: HexId; b: HexId | null; side: string | null; features: string[]; up: HexId | null };
@@ -26,6 +27,23 @@ export const NOFILIA: HexId = PLACES.find((p) => p.id === "nofilia")!.hex;
 export const THEATRE_BOUNDS = bounds(HEX_IDS);
 /** The start view: sheets B–E, where Graziani is fought (spec, *Pan and zoom*). */
 export const START_BOUNDS = bounds(HEXES.filter((h) => "BCDE".includes(h.sheet)).map((h) => h.id));
+
+/** Hexes of room left round the pieces the map opens on. */
+const OPENING_MARGIN = 3 * SIZE;
+
+/**
+ * Where the map opens when the scenario limits play to some sheets: on
+ * the pieces there, or the whole of those sheets if none stands on one;
+ * null when play is not limited, and the usual start view serves.
+ */
+export function openingBounds(view: Pick<View, "playable_sheets" | "pieces">) {
+  const sheets = view.playable_sheets;
+  if (!sheets?.length) return null;
+  const placed = Object.values(view.pieces).flatMap((p) => (typeof p.location === "object" && "hex" in p.location && sheets.includes(p.location.hex[0]) ? [p.location.hex] : []));
+  if (placed.length === 0) return bounds(HEXES.filter((h) => sheets.includes(h.sheet)).map((h) => h.id));
+  const b = bounds(placed);
+  return { x: b.x - OPENING_MARGIN, y: b.y - OPENING_MARGIN, width: b.width + 2 * OPENING_MARGIN, height: b.height + 2 * OPENING_MARGIN };
+}
 
 export function isHex(id: string): id is HexId {
   return BY_ID.has(id);

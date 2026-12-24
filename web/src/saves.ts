@@ -3,7 +3,7 @@
 // `localStorage` slot and the seed field. Pure functions; the app does
 // the downloading and the storage.
 import { clockLine } from "./clock";
-import type { View } from "./types";
+import type { Side, View } from "./types";
 
 /** The `localStorage` key the autosave sits under. */
 export const AUTOSAVE_KEY = "cna:autosave";
@@ -46,3 +46,21 @@ export function describeSave(json: string): string | null {
 
 /** Where the player's side in the autosaved game against the computer is kept; absent at hot-seat. */
 export const AUTOSAVE_HUMAN_KEY = "cna.autosave.human";
+
+/** The key a save of a game against the computer keeps the player's side under; the engine ignores it. */
+const SIDE_KEY = "ui_human";
+
+/** The save with the player's side in it, so loading it seats the computer again; a two-player save is left as written. */
+export function withSide(json: string, side: Side | null): string {
+  return side ? json.replace("{", `{"${SIDE_KEY}":"${side}",`) : json;
+}
+
+/** The side a save was played from against the computer; null for a two-player or older save, or junk. */
+export function sideIn(json: string): Side | null {
+  try {
+    const side = (JSON.parse(json) as Record<string, unknown> | null)?.[SIDE_KEY];
+    return side === "axis" || side === "cw" ? side : null;
+  } catch {
+    return null;
+  }
+}

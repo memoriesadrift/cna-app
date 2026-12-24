@@ -175,3 +175,19 @@ export function attachmentOrder(view: View, p: Piece): Extract<Order, { attach: 
   if (!parent || JSON.stringify(parent.location) !== JSON.stringify(p.location)) return null;
   return { attach: { piece: p.id, to: parent.id } };
 }
+
+/** The stack a forced retreat should stand ticked: null when there is none, or it is the computer's to move. */
+export function forcedRetreatTicks(view: View, human: Side | null): PieceId[] | null {
+  if (!view.pending || !(typeof view.pending === "object" && "forced-retreat" in view.pending)) return null;
+  const { side, pieces } = view.pending["forced-retreat"];
+  if (human && side !== human) return null;
+  return pieces.filter((id) => {
+    const l = view.pieces[id]?.location;
+    return typeof l === "object" && "hex" in l;
+  });
+}
+
+/** Whether the side to act has anything in reserve to release (18.2x). */
+export function canReleaseReserve(view: View): boolean {
+  return Object.values(view.pieces).some((p) => p.side === view.to_act && p.reserve !== undefined && p.reserve !== null);
+}

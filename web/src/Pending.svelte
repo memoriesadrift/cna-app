@@ -7,7 +7,7 @@
   // before assault picks a stack and a shaded hex, or passes; a forced
   // retreat shows the order and its pieces, a shaded hex answers it, or
   // Pass with what the engine's preview says it does.
-  import { label } from "./counters";
+  import { label, withNames } from "./counters";
   import { pendingKind, pendingTitle, zocQuestion } from "./pending";
   import { passConsequence, retreatOrderWords } from "./sealed";
   import ConvoyPanel from "./ConvoyPanel.svelte";
@@ -106,7 +106,7 @@
       <p class="count" data-testid="retreat-count">{reaches.length} hex{reaches.length === 1 ? "" : "es"} shaded; click one to retreat there{reaches.some((r) => r.short > 0) ? " (an amber one stops short and pays)" : ""}.</p>
       {#if pass}
         {@const c = passConsequence(pass, name)}
-        <p class="consequence" data-testid="pass-consequence">{c.text}</p>
+        <p class="consequence" data-testid="pass-consequence">{withNames(c.text, view.pieces)}</p>
         <p class="buttons"><button type="button" data-order="pass" onclick={() => onorder("pass")}>{c.button}</button></p>
       {/if}
     {/if}
