@@ -22,6 +22,13 @@ export interface LogisticsView {
   dumps?: Record<PieceId, Stock>;
   /** Broken-down and abandoned trucks by hex; an enemy's show only that they are there. */
   wrecks?: Record<string, TruckWreck[]>;
+  /** The viewer's own feeding. */
+  rations?: {
+    half?: PieceId[];
+    on_half?: PieceId[];
+    unfed?: Record<PieceId, number>;
+    no_pasta?: PieceId[];
+  };
   /** The viewer's own water: who has drunk, and the wells found out. */
   water?: {
     drunk?: PieceId[];
@@ -65,6 +72,10 @@ export function supplyLines(view: View, id: PieceId): string[] {
   const held = l.held?.[id];
   if (held) out.push(`carried: ammo ${held.ammo ?? 0} · fuel ${held.fuel ?? 0}`);
   if (l.water?.thirst?.[id]) out.push("without water");
+  const turns = l.rations?.unfed?.[id];
+  if (turns) out.push(`no stores for ${turns} Game-Turn${turns === 1 ? "" : "s"}`);
+  if (l.rations?.on_half?.includes(id)) out.push("on half rations");
+  if (l.rations?.no_pasta?.includes(id)) out.push("without its pasta");
   const lot = l.lots?.[id];
   if (lot) out.push(`${truckText(lot.trucks)}: ${stockText(lot.cargo ?? {})}`);
   return out;

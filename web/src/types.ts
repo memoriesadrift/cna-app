@@ -205,6 +205,7 @@ export type Order =
   | { "destroy-supply": { hex: HexId } }
   | { "load-trucks": { piece: PieceId; cargo: Stock } }
   | { "repair-trucks": { hex: HexId } }
+  | { "set-rations": { pieces: PieceId[]; half: boolean } }
   | { "draw-water": { piece: PieceId } }
   | { "poison-well": { piece: PieceId } }
   | { "sweeten-well": { piece: PieceId } }
@@ -446,6 +447,12 @@ export type Event =
   | { "trucks-moved": { from: PieceId; to: PieceId; trucks: TruckPoints; cargo: Stock } }
   | { "dump-built": { piece: PieceId; hex: HexId } }
   | { "dump-blown": { piece: PieceId; percent: number; lost?: Stock } }
+  | { unfed: { piece: PieceId } }
+  | { starved: { piece: PieceId; points: number } }
+  | { "no-pasta": { piece: PieceId } }
+  | { "rations-set": { piece: PieceId; half: boolean } }
+  | { "camp-unfed": { side: Side; hex: HexId; short: number } }
+  | { evaporated: { side: Side; stock: Stock } }
   | { thirst: { piece: PieceId } }
   | { "well-drawn": { piece: PieceId; hex: HexId; points: number } }
   | { "well-poisoned": { piece: PieceId; hex: HexId; success: boolean } }

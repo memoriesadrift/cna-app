@@ -247,6 +247,12 @@ export function formatEvent(e: Event, name: Namer = plain): string {
   if ("trucks-moved" in e) return `${truckText(e["trucks-moved"].trucks)} pass from ${name(e["trucks-moved"].from)} to ${name(e["trucks-moved"].to)}.`;
   if ("dump-built" in e) return `A dump is laid out in ${e["dump-built"].hex}.`;
   if ("dump-blown" in e) return `${e["dump-blown"].percent}% of a dump is blown up.`;
+  if ("unfed" in e) return `${name(e.unfed.piece)} has no stores this Game-Turn.`;
+  if ("starved" in e) return `${name(e.starved.piece)} loses ${e.starved.points} to hunger.`;
+  if ("no-pasta" in e) return `${name(e["no-pasta"].piece)} has no water for its pasta.`;
+  if ("rations-set" in e) return `${name(e["rations-set"].piece)} takes ${e["rations-set"].half ? "half rations when short" : "full rations or none"}.`;
+  if ("camp-unfed" in e) return `Prisoners or guards at ${e["camp-unfed"].hex} are ${e["camp-unfed"].short} stores short.`;
+  if ("evaporated" in e) return `Evaporation: ${stockText(e.evaporated.stock)} lost.`;
   if ("thirst" in e) return `${name(e.thirst.piece)} loses a point to thirst.`;
   if ("well-drawn" in e) {
     const d = e["well-drawn"];

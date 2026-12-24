@@ -48,6 +48,8 @@
   const drawers = $derived(here.filter((p) => isUnit(p) || p.kind === "convoy"));
   let drawer: PieceId = $state("");
   const dry = $derived(here.filter((p) => l.water?.thirst?.[p.id]));
+  const eaters = $derived(here.filter(isUnit));
+  const onHalf = $derived(eaters.filter((p) => l.rations?.half?.includes(p.id)));
   const setUp = $derived(!!view.pending && "set-up" in view.pending);
   const retreating = $derived(!!view.pending && "retreat-before-assault" in view.pending);
   const broken = $derived((l.wrecks?.[hex] ?? []).filter((w) => w.side === view.to_act));
@@ -92,6 +94,11 @@
         <button type="button" data-order="draw-water" title="1 CP and a die (52.13)" onclick={() => onorder({ "draw-water": { piece: pick(drawer, drawers) } })}>Draw water</button>
         <button type="button" data-order="poison-well" title="1 CP; succeeds on a 1 (52.16)" onclick={() => onorder({ "poison-well": { piece: pick(drawer, drawers) } })}>Poison</button>
         {#if found?.poisoned}<button type="button" data-order="sweeten-well" title="5 CP; succeeds on 1 to 3 (52.17)" onclick={() => onorder({ "sweeten-well": { piece: pick(drawer, drawers) } })}>Sweeten</button>{/if}
+      </p>
+    {/if}
+    {#if organisation && eaters.length > 0}
+      <p data-testid="rations">
+        <button type="button" data-order="set-rations" title="2 stores a TOE point instead of 4, only when 4 are not there (51.23)" onclick={() => onorder({ "set-rations": { pieces: eaters.map((p) => p.id), half: onHalf.length < eaters.length } })}>{onHalf.length < eaters.length ? "Allow half rations here" : "Full rations only here"}</button>
       </p>
     {/if}
     {#each broken as w}
