@@ -41,6 +41,42 @@ const FLAK_RESERVE: u32 = 20;
 const TRIES: usize = 40;
 
 impl Ai {
+    /// A ground crew for each squadron standing without one where crews
+    /// arrive (34.82); it comes in the next arrival phase.
+    fn call_crews(&mut self, data: &Data, state: &mut GameState) -> Option<Move> {
+        let air = state.air.as_ref()?;
+        let crewed: BTreeSet<&str> = air
+            .sgsus
+            .values()
+            .filter_map(|g| g.squadron.as_deref())
+            .collect();
+        let mut waiting: BTreeMap<&str, BTreeSet<&str>> = BTreeMap::new();
+        for a in air.aircraft.values() {
+            if a.condition == Condition::Active
+                && air.squadrons[&a.squadron].side == self.side
+                && !crewed.contains(a.squadron.as_str())
+            {
+                waiting.entry(&a.facility).or_default().insert(&a.squadron);
+            }
+        }
+        let wanted: Vec<String> = waiting
+            .into_iter()
+            .filter(|(facility, squadrons)| {
+                let called = air
+                    .called
+                    .iter()
+                    .filter(|(s, f)| *s == self.side && f == facility)
+                    .count();
+                called < squadrons.len()
+            })
+            .map(|(facility, _)| facility.to_owned())
+            .collect();
+        wanted.into_iter().find_map(|facility| {
+            let order = Order::Air(AirOrder::CallSgsu { facility });
+            attempt(data, state, self.side, order)
+        })
+    }
+
     pub(crate) fn air(
         &mut self,
         data: &Data,
@@ -57,6 +93,9 @@ impl Ai {
             if let Some(m) = attempt(data, state, self.side, order) {
                 return Some(m);
             }
+        }
+        if let Some(m) = self.call_crews(data, state) {
+            return Some(m);
         }
         match step {
             AirStep::Strategic => {

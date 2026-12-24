@@ -919,6 +919,10 @@ export interface AirView {
   arrival_base?: Partial<Record<Side, string>>;
   /** The Commonwealth's squadrons named to be withdrawn first (34.85). */
   withdraw_named?: string[];
+  /** Squadron withdrawals still owed for want of planes in reach (34.85). */
+  owed: { role: string; mark?: string; n: number; planes: number }[];
+  /** The side's ground crews called and not yet arrived, by facility (34.82). */
+  called: string[];
   /** Ammunition the side's guns keep back from flak (47.21), if any. */
   flak_reserve?: Partial<Record<Side, number>>;
   /** The side's own combat tactics, if it has set any. */

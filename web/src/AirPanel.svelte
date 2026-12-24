@@ -490,6 +490,12 @@
           </label>
           <button type="button" data-testid="air-call-sgsu" disabled={!crewTo} onclick={() => send({ "call-sgsu": { facility: crewTo } })}>Call</button>
         </p>
+        {#if air.called.length > 0}
+          <p data-testid="air-called">Ground crews due in the next Naval Convoy Arrival Phase: {air.called.map((id) => own.find((f) => f.id === id)?.name ?? id).join(", ")}.</p>
+        {/if}
+        {#if air.owed.length > 0}
+          <p data-testid="air-owed">Still to be withdrawn when planes are in reach (34.85): {air.owed.map((o) => `${o.planes} ${o.role} aircraft`).join(", ")}.</p>
+        {/if}
         {#if side === "cw"}
           <p>Squadrons to be withdrawn first when the chart next asks (34.85):</p>
           <ul>
