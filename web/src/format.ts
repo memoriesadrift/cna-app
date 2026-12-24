@@ -395,6 +395,7 @@ export function formatEvent(e: Event, name: Namer = plain): string {
     const m = e.withdrawn.motorisation;
     return `${list(e.withdrawn.pieces, name)} ${e.withdrawn.pieces.length === 1 ? "is" : "are"} withdrawn${m > 0 ? ` with ${m} motorisation ${m === 1 ? "point" : "points"}` : ""} (20.8x).`;
   }
+  if ("withdrawal-trucks" in e) return `${truckText(e["withdrawal-trucks"].trucks)} leave with the withdrawal (R-157).`;
   if ("withdrawal-failed" in e) {
     const d = e["withdrawal-failed"];
     return `Withdrawal of ${list(d.pieces, name)} fails, ${d.reason}: eliminated (20.83).`;

@@ -555,6 +555,7 @@ export type Event =
   | { eliminated: { piece: PieceId } }
   | { withdrawn: { pieces: PieceId[]; motorisation: number } }
   | { "withdrawal-failed": { pieces: PieceId[]; reason: string } }
+  | { "withdrawal-trucks": { trucks: TruckPoints } }
   | { "withdrawal-picked": { fills: string; pieces: PieceId[] } }
   | { "withdrawn-voluntarily": { piece: PieceId } }
   | { "returned-from-withdrawal": { piece: PieceId } }
