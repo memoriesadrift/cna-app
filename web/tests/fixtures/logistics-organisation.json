@@ -62,71 +62,71 @@
   "logistics": {
     "held": {
       "supply:axis:10": {
-        "fuel": 256,
+        "fuel": 241,
         "ammo": 0
       },
       "supply:axis:11": {
-        "fuel": 250,
+        "fuel": 235,
         "ammo": 0
       },
       "supply:axis:12": {
-        "fuel": 242,
+        "fuel": 228,
         "ammo": 0
       },
       "supply:axis:13": {
-        "fuel": 242,
+        "fuel": 228,
         "ammo": 0
       },
       "supply:axis:9": {
-        "fuel": 1280,
+        "fuel": 1204,
         "ammo": 0
       },
       "supply:cw:10": {
-        "fuel": 98,
-        "ammo": 0
-      },
-      "supply:cw:11": {
-        "fuel": 98,
-        "ammo": 0
-      },
-      "supply:cw:12": {
         "fuel": 90,
         "ammo": 0
       },
+      "supply:cw:11": {
+        "fuel": 90,
+        "ammo": 0
+      },
+      "supply:cw:12": {
+        "fuel": 82,
+        "ammo": 0
+      },
       "supply:cw:4": {
-        "fuel": 300,
+        "fuel": 273,
         "ammo": 0
       },
       "supply:cw:5": {
-        "fuel": 54,
+        "fuel": 50,
         "ammo": 0
       },
       "supply:cw:6": {
-        "fuel": 54,
+        "fuel": 50,
         "ammo": 0
       },
       "supply:cw:7": {
-        "fuel": 46,
+        "fuel": 42,
         "ammo": 0
       },
       "supply:cw:8": {
-        "fuel": 46,
+        "fuel": 42,
         "ammo": 0
       },
       "supply:cw:9": {
-        "fuel": 104,
+        "fuel": 95,
         "ammo": 0
       },
       "unit:cw:1-6-rajrf": {
-        "fuel": 18,
+        "fuel": 17,
         "ammo": 6
       },
       "unit:cw:1-a-s": {
-        "fuel": 30,
+        "fuel": 28,
         "ammo": 6
       },
       "unit:cw:1-buffs": {
-        "fuel": 32,
+        "fuel": 30,
         "ammo": 6
       },
       "unit:cw:1-ches": {
@@ -134,43 +134,43 @@
         "ammo": 6
       },
       "unit:cw:1-cih": {
-        "fuel": 92,
+        "fuel": 84,
         "ammo": 16
       },
       "unit:cw:1-dur-lt": {
-        "fuel": 32,
-        "ammo": 6
-      },
-      "unit:cw:1-essex": {
-        "fuel": 32,
-        "ammo": 6
-      },
-      "unit:cw:1-fr-mtr-marine": {
-        "fuel": 12,
-        "ammo": 1
-      },
-      "unit:cw:1-hamp": {
-        "fuel": 32,
-        "ammo": 6
-      },
-      "unit:cw:1-krrc": {
         "fuel": 30,
         "ammo": 6
       },
+      "unit:cw:1-essex": {
+        "fuel": 30,
+        "ammo": 6
+      },
+      "unit:cw:1-fr-mtr-marine": {
+        "fuel": 11,
+        "ammo": 1
+      },
+      "unit:cw:1-hamp": {
+        "fuel": 30,
+        "ammo": 6
+      },
+      "unit:cw:1-krrc": {
+        "fuel": 28,
+        "ammo": 6
+      },
       "unit:cw:1-rfslr": {
-        "fuel": 26,
+        "fuel": 24,
         "ammo": 6
       },
       "unit:cw:1-rnf": {
-        "fuel": 34,
+        "fuel": 31,
         "ammo": 6
       },
       "unit:cw:1-rtr": {
-        "fuel": 100,
+        "fuel": 91,
         "ammo": 21
       },
       "unit:cw:1-sostff": {
-        "fuel": 32,
+        "fuel": 30,
         "ammo": 6
       },
       "unit:cw:1-wlch": {
@@ -178,7 +178,7 @@
         "ammo": 6
       },
       "unit:cw:11-hus": {
-        "fuel": 72,
+        "fuel": 66,
         "ammo": 12
       },
       "unit:cw:11-in-hq": {
@@ -186,7 +186,7 @@
         "ammo": 0
       },
       "unit:cw:149th-anti-tank-regt": {
-        "fuel": 24,
+        "fuel": 22,
         "ammo": 24
       },
       "unit:cw:16-aus-hq": {
@@ -194,7 +194,7 @@
         "ammo": 3
       },
       "unit:cw:16th-infantry-bde-hq": {
-        "fuel": 48,
+        "fuel": 44,
         "ammo": 12
       },
       "unit:cw:17-aus-hq": {
@@ -202,11 +202,11 @@
         "ammo": 3
       },
       "unit:cw:18-nz": {
-        "fuel": 32,
+        "fuel": 30,
         "ammo": 6
       },
       "unit:cw:19-nz": {
-        "fuel": 32,
+        "fuel": 30,
         "ammo": 6
       },
       "unit:cw:2-1-aus": {
@@ -234,7 +234,7 @@
         "ammo": 6
       },
       "unit:cw:2-cmrn": {
-        "fuel": 18,
+        "fuel": 17,
         "ammo": 6
       },
       "unit:cw:2-kor": {
@@ -242,11 +242,11 @@
         "ammo": 6
       },
       "unit:cw:2-leicst": {
-        "fuel": 30,
+        "fuel": 28,
         "ammo": 6
       },
       "unit:cw:2-nz-cv": {
-        "fuel": 106,
+        "fuel": 97,
         "ammo": 16
       },
       "unit:cw:2-nz-hq": {
@@ -254,51 +254,51 @@
         "ammo": 0
       },
       "unit:cw:2-qns": {
-        "fuel": 30,
+        "fuel": 28,
         "ammo": 6
       },
       "unit:cw:2-rflbde": {
-        "fuel": 60,
+        "fuel": 55,
         "ammo": 6
       },
       "unit:cw:2-sctgds": {
-        "fuel": 30,
+        "fuel": 28,
         "ammo": 6
       },
       "unit:cw:20-nz": {
-        "fuel": 34,
+        "fuel": 31,
         "ammo": 6
       },
       "unit:cw:25-fld": {
-        "fuel": 44,
+        "fuel": 41,
         "ammo": 24
       },
       "unit:cw:27-nz": {
-        "fuel": 34,
+        "fuel": 31,
         "ammo": 4
       },
       "unit:cw:3-1-pjb": {
-        "fuel": 26,
+        "fuel": 24,
         "ammo": 6
       },
       "unit:cw:3-cldgds": {
-        "fuel": 30,
+        "fuel": 28,
         "ammo": 6
       },
       "unit:cw:3-rha": {
-        "fuel": 54,
+        "fuel": 50,
         "ammo": 18
       },
       "unit:cw:31-fld": {
-        "fuel": 54,
+        "fuel": 50,
         "ammo": 24
       },
       "unit:cw:4-6-rajrf": {
-        "fuel": 26,
+        "fuel": 24,
         "ammo": 6
       },
       "unit:cw:4-7-rajpt": {
-        "fuel": 18,
+        "fuel": 17,
         "ammo": 6
       },
       "unit:cw:4-in-hq": {
@@ -306,7 +306,7 @@
         "ammo": 0
       },
       "unit:cw:4-nz-fld": {
-        "fuel": 58,
+        "fuel": 53,
         "ammo": 24
       },
       "unit:cw:4-nz-hq": {
@@ -314,11 +314,11 @@
         "ammo": 0
       },
       "unit:cw:4-rha": {
-        "fuel": 54,
+        "fuel": 50,
         "ammo": 24
       },
       "unit:cw:4th-armored-bde-hq": {
-        "fuel": 26,
+        "fuel": 24,
         "ammo": 2
       },
       "unit:cw:5-in-hq": {
@@ -330,23 +330,23 @@
         "ammo": 0
       },
       "unit:cw:6-auscav": {
-        "fuel": 72,
+        "fuel": 66,
         "ammo": 16
       },
       "unit:cw:6-rtr": {
-        "fuel": 70,
+        "fuel": 64,
         "ammo": 20
       },
       "unit:cw:65th-anti-tank-regt": {
-        "fuel": 18,
+        "fuel": 17,
         "ammo": 18
       },
       "unit:cw:7-hus": {
-        "fuel": 62,
+        "fuel": 57,
         "ammo": 20
       },
       "unit:cw:7-med": {
-        "fuel": 54,
+        "fuel": 50,
         "ammo": 24
       },
       "unit:cw:7-spt-hq": {
@@ -354,23 +354,23 @@
         "ammo": 0
       },
       "unit:cw:7th-armored-bde-hq": {
-        "fuel": 22,
+        "fuel": 21,
         "ammo": 3
       },
       "unit:cw:7th-armored-div-hq": {
-        "fuel": 26,
+        "fuel": 24,
         "ammo": 2
       },
       "unit:cw:8-fld": {
-        "fuel": 24,
+        "fuel": 22,
         "ammo": 24
       },
       "unit:cw:8-hus": {
-        "fuel": 84,
+        "fuel": 77,
         "ammo": 21
       },
       "unit:cw:8-med": {
-        "fuel": 16,
+        "fuel": 15,
         "ammo": 16
       },
       "unit:cw:selby-force-the-matruh-garrison": {
@@ -382,39 +382,39 @@
         "ammo": 5
       },
       "unit:it:1-sahariano-camel-bn": {
-        "fuel": 30,
+        "fuel": 29,
         "ammo": 10
       },
       "unit:it:10th-gaf-s-di-c-arty-regt": {
-        "fuel": 27,
+        "fuel": 26,
         "ammo": 28
       },
       "unit:it:114th-infantry-bn": {
-        "fuel": 18,
+        "fuel": 17,
         "ammo": 5
       },
       "unit:it:115th-infantry-regt-hq": {
-        "fuel": 28,
+        "fuel": 27,
         "ammo": 4
       },
       "unit:it:116th-infantry-bn": {
-        "fuel": 20,
+        "fuel": 19,
         "ammo": 5
       },
       "unit:it:116th-infantry-regt-hq": {
-        "fuel": 22,
+        "fuel": 21,
         "ammo": 4
       },
       "unit:it:118th-infantry-bn": {
-        "fuel": 20,
+        "fuel": 19,
         "ammo": 5
       },
       "unit:it:119th-infantry-bn": {
-        "fuel": 26,
+        "fuel": 25,
         "ammo": 5
       },
       "unit:it:129th-infantry-bn": {
-        "fuel": 26,
+        "fuel": 25,
         "ammo": 5
       },
       "unit:it:131st-artiglieri-bn": {
@@ -430,7 +430,7 @@
         "ammo": 5
       },
       "unit:it:133rd-infantry-bn": {
-        "fuel": 18,
+        "fuel": 17,
         "ammo": 5
       },
       "unit:it:135th-infantry-bn": {
@@ -446,11 +446,11 @@
         "ammo": 5
       },
       "unit:it:141st-infantry-regt-hq": {
-        "fuel": 22,
+        "fuel": 21,
         "ammo": 4
       },
       "unit:it:142nd-infantry-regt-hq": {
-        "fuel": 22,
+        "fuel": 21,
         "ammo": 4
       },
       "unit:it:145th-infantry-bn": {
@@ -458,7 +458,7 @@
         "ammo": 5
       },
       "unit:it:146th-infantry-bn": {
-        "fuel": 18,
+        "fuel": 17,
         "ammo": 5
       },
       "unit:it:147th-artiglieri-bn": {
@@ -470,7 +470,7 @@
         "ammo": 5
       },
       "unit:it:157th-infantry-regt-hq": {
-        "fuel": 28,
+        "fuel": 27,
         "ammo": 4
       },
       "unit:it:158th-infantry-bn": {
@@ -478,7 +478,7 @@
         "ammo": 5
       },
       "unit:it:158th-infantry-regt-hq": {
-        "fuel": 22,
+        "fuel": 21,
         "ammo": 4
       },
       "unit:it:16th-gaf-s-di-c-arty-regt": {
@@ -486,15 +486,15 @@
         "ammo": 8
       },
       "unit:it:170th-infantry-bn": {
-        "fuel": 26,
+        "fuel": 25,
         "ammo": 5
       },
       "unit:it:176th-infantry-bn": {
-        "fuel": 26,
+        "fuel": 25,
         "ammo": 5
       },
       "unit:it:17th-infantry-bn": {
-        "fuel": 26,
+        "fuel": 25,
         "ammo": 5
       },
       "unit:it:1st-bn-1-arty-rgppmnto": {
@@ -506,19 +506,19 @@
         "ammo": 5
       },
       "unit:it:1st-ccnn-div-hq": {
-        "fuel": 26,
+        "fuel": 25,
         "ammo": 0
       },
       "unit:it:1st-libyan-anti-tank-coy": {
-        "fuel": 20,
+        "fuel": 19,
         "ammo": 6
       },
       "unit:it:1st-libyan-artillery-regt": {
-        "fuel": 32,
+        "fuel": 31,
         "ammo": 24
       },
       "unit:it:1st-libyan-infantry-hq": {
-        "fuel": 20,
+        "fuel": 19,
         "ammo": 1
       },
       "unit:it:1st-libyan-parachute-bn": {
@@ -526,11 +526,11 @@
         "ammo": 5
       },
       "unit:it:1st-libyan-regt-hq": {
-        "fuel": 24,
+        "fuel": 23,
         "ammo": 4
       },
       "unit:it:1st-maletti-artillery-bn": {
-        "fuel": 21,
+        "fuel": 20,
         "ammo": 12
       },
       "unit:it:1st-marine-bn": {
@@ -546,27 +546,27 @@
         "ammo": 5
       },
       "unit:it:2-sahariano-camel-bn": {
-        "fuel": 22,
+        "fuel": 21,
         "ammo": 10
       },
       "unit:it:201st-artillery-regt": {
-        "fuel": 47,
+        "fuel": 45,
         "ammo": 36
       },
       "unit:it:201st-bersaglieri-mitrg-coy": {
-        "fuel": 25,
+        "fuel": 24,
         "ammo": 2
       },
       "unit:it:201st-engineer-bn": {
-        "fuel": 20,
+        "fuel": 19,
         "ammo": 1
       },
       "unit:it:201st-machinegun-bn": {
-        "fuel": 20,
+        "fuel": 19,
         "ammo": 4
       },
       "unit:it:202nd-artillery-regt": {
-        "fuel": 27,
+        "fuel": 26,
         "ammo": 36
       },
       "unit:it:202nd-bersaglieri-mitrg-coy": {
@@ -582,7 +582,7 @@
         "ammo": 4
       },
       "unit:it:203rd-artillery-regt": {
-        "fuel": 48,
+        "fuel": 46,
         "ammo": 45
       },
       "unit:it:203rd-engineer-bn": {
@@ -594,23 +594,23 @@
         "ammo": 4
       },
       "unit:it:204th-artillery-regt": {
-        "fuel": 45,
+        "fuel": 43,
         "ammo": 36
       },
       "unit:it:204th-engineer-bn": {
-        "fuel": 20,
+        "fuel": 19,
         "ammo": 1
       },
       "unit:it:204th-machinegun-bn": {
-        "fuel": 18,
+        "fuel": 17,
         "ammo": 4
       },
       "unit:it:214th-artillery-regt": {
-        "fuel": 27,
+        "fuel": 26,
         "ammo": 36
       },
       "unit:it:219th-legion-hq": {
-        "fuel": 30,
+        "fuel": 29,
         "ammo": 4
       },
       "unit:it:22nd-gaf-s-di-c-arty-regt": {
@@ -622,7 +622,7 @@
         "ammo": 4
       },
       "unit:it:233rd-legion-hq": {
-        "fuel": 22,
+        "fuel": 21,
         "ammo": 4
       },
       "unit:it:238th-legion-hq": {
@@ -630,7 +630,7 @@
         "ammo": 4
       },
       "unit:it:240th-legion-hq": {
-        "fuel": 30,
+        "fuel": 29,
         "ammo": 4
       },
       "unit:it:250th-legion-hq": {
@@ -638,7 +638,7 @@
         "ammo": 0
       },
       "unit:it:270th-legion-hq": {
-        "fuel": 30,
+        "fuel": 29,
         "ammo": 4
       },
       "unit:it:2nd-bn-1-arty-rgppmnto": {
@@ -654,19 +654,19 @@
         "ammo": 0
       },
       "unit:it:2nd-libyan-artillery-regt": {
-        "fuel": 50,
+        "fuel": 47,
         "ammo": 48
       },
       "unit:it:2nd-libyan-infantry-hq": {
-        "fuel": 20,
+        "fuel": 19,
         "ammo": 1
       },
       "unit:it:2nd-libyan-regt-hq": {
-        "fuel": 18,
+        "fuel": 17,
         "ammo": 4
       },
       "unit:it:2nd-maletti-artillery-bn": {
-        "fuel": 18,
+        "fuel": 17,
         "ammo": 8
       },
       "unit:it:2nd-marine-bn": {
@@ -678,11 +678,11 @@
         "ammo": 24
       },
       "unit:it:3-sahariano-camel-bn": {
-        "fuel": 22,
+        "fuel": 21,
         "ammo": 10
       },
       "unit:it:30-gaf-antitank-bn": {
-        "fuel": 24,
+        "fuel": 23,
         "ammo": 18
       },
       "unit:it:30th-gaf-s-di-c-hq": {
@@ -706,11 +706,11 @@
         "ammo": 12
       },
       "unit:it:3rd-infantry-bn": {
-        "fuel": 26,
+        "fuel": 25,
         "ammo": 5
       },
       "unit:it:3rd-libyan-regt-hq": {
-        "fuel": 24,
+        "fuel": 23,
         "ammo": 4
       },
       "unit:it:3rd-marine-bn": {
@@ -726,11 +726,11 @@
         "ammo": 16
       },
       "unit:it:44th-artillery-regt": {
-        "fuel": 54,
+        "fuel": 51,
         "ammo": 45
       },
       "unit:it:45th-artillery-regt": {
-        "fuel": 54,
+        "fuel": 51,
         "ammo": 45
       },
       "unit:it:4th-bn-1-arty-rgppmnto": {
@@ -738,7 +738,7 @@
         "ammo": 12
       },
       "unit:it:4th-ccnn-div-hq": {
-        "fuel": 26,
+        "fuel": 25,
         "ammo": 1
       },
       "unit:it:4th-fanterie-mtr-regt": {
@@ -746,7 +746,7 @@
         "ammo": 10
       },
       "unit:it:4th-libyan-regt-hq": {
-        "fuel": 26,
+        "fuel": 25,
         "ammo": 4
       },
       "unit:it:4th-tobruk-cd-arty-group": {
@@ -766,7 +766,7 @@
         "ammo": 16
       },
       "unit:it:5th-libyan-regt-hq": {
-        "fuel": 20,
+        "fuel": 19,
         "ammo": 1
       },
       "unit:it:5th-tobruk-cd-arty-group": {
@@ -774,47 +774,47 @@
         "ammo": 24
       },
       "unit:it:62-anti-tank-coy": {
-        "fuel": 24,
+        "fuel": 23,
         "ammo": 6
       },
       "unit:it:62-engineer-bn": {
-        "fuel": 18,
+        "fuel": 17,
         "ammo": 1
       },
       "unit:it:62-machinegun-bn": {
-        "fuel": 18,
+        "fuel": 17,
         "ammo": 4
       },
       "unit:it:62nd-marmarica-div-hq": {
-        "fuel": 24,
+        "fuel": 23,
         "ammo": 1
       },
       "unit:it:63-anti-tank-coy": {
-        "fuel": 24,
+        "fuel": 23,
         "ammo": 6
       },
       "unit:it:63-bersaglieri-mitrg-coy": {
-        "fuel": 23,
+        "fuel": 22,
         "ammo": 2
       },
       "unit:it:63-engineer-bn": {
-        "fuel": 18,
+        "fuel": 17,
         "ammo": 1
       },
       "unit:it:63-machinegun-bn": {
-        "fuel": 18,
+        "fuel": 17,
         "ammo": 4
       },
       "unit:it:63rd-cirene-div-hq": {
-        "fuel": 24,
+        "fuel": 23,
         "ammo": 1
       },
       "unit:it:64th-anti-tank-coy": {
-        "fuel": 18,
+        "fuel": 17,
         "ammo": 6
       },
       "unit:it:64th-catanzaro-div-hq": {
-        "fuel": 18,
+        "fuel": 17,
         "ammo": 1
       },
       "unit:it:64th-engineer-bn": {
@@ -834,7 +834,7 @@
         "ammo": 12
       },
       "unit:it:70th-infantry-bn": {
-        "fuel": 26,
+        "fuel": 25,
         "ammo": 5
       },
       "unit:it:7th-artiglieri-regt": {
@@ -846,15 +846,15 @@
         "ammo": 5
       },
       "unit:it:8th-gaf-s-di-c-arty-regt": {
-        "fuel": 18,
+        "fuel": 17,
         "ammo": 16
       },
       "unit:it:9th-gaf-s-di-c-arty-regt": {
-        "fuel": 24,
+        "fuel": 23,
         "ammo": 24
       },
       "unit:it:aresca-1st-regt-hq": {
-        "fuel": 36,
+        "fuel": 34,
         "ammo": 2
       },
       "unit:it:egug-garrison-bn": {
@@ -886,27 +886,27 @@
         "ammo": 2
       },
       "unit:it:i-115-infantry-bn": {
-        "fuel": 24,
+        "fuel": 23,
         "ammo": 7
       },
       "unit:it:i-116-infantry-bn": {
-        "fuel": 18,
+        "fuel": 17,
         "ammo": 7
       },
       "unit:it:i-141-infantry-bn": {
-        "fuel": 18,
+        "fuel": 17,
         "ammo": 7
       },
       "unit:it:i-142-infantry-bn": {
-        "fuel": 18,
+        "fuel": 17,
         "ammo": 7
       },
       "unit:it:i-157-infantry-bn": {
-        "fuel": 24,
+        "fuel": 23,
         "ammo": 7
       },
       "unit:it:i-158-infantry-bn": {
-        "fuel": 18,
+        "fuel": 17,
         "ammo": 7
       },
       "unit:it:i-30-gaf-s-di-c-bn": {
@@ -922,35 +922,35 @@
         "ammo": 6
       },
       "unit:it:i-libyan-mtr-bn": {
-        "fuel": 18,
+        "fuel": 17,
         "ammo": 5
       },
       "unit:it:i-libyan-mtr-regt-hq": {
-        "fuel": 18,
+        "fuel": 17,
         "ammo": 1
       },
       "unit:it:ii-115-infantry-bn": {
-        "fuel": 18,
+        "fuel": 17,
         "ammo": 7
       },
       "unit:it:ii-116-infantry-bn": {
-        "fuel": 18,
+        "fuel": 17,
         "ammo": 7
       },
       "unit:it:ii-141-infantry-bn": {
-        "fuel": 18,
+        "fuel": 17,
         "ammo": 7
       },
       "unit:it:ii-142-infantry-bn": {
-        "fuel": 18,
+        "fuel": 17,
         "ammo": 7
       },
       "unit:it:ii-157-infantry-bn": {
-        "fuel": 24,
+        "fuel": 23,
         "ammo": 7
       },
       "unit:it:ii-158-infantry-bn": {
-        "fuel": 18,
+        "fuel": 17,
         "ammo": 7
       },
       "unit:it:ii-30-gaf-s-di-c-bn": {
@@ -966,7 +966,7 @@
         "ammo": 6
       },
       "unit:it:ii-libyan-bn": {
-        "fuel": 20,
+        "fuel": 19,
         "ammo": 5
       },
       "unit:it:ii-libyan-coastal-defense-bn": {
@@ -974,27 +974,27 @@
         "ammo": 5
       },
       "unit:it:iii-115-infantry-bn": {
-        "fuel": 18,
+        "fuel": 17,
         "ammo": 7
       },
       "unit:it:iii-116-infantry-bn": {
-        "fuel": 18,
+        "fuel": 17,
         "ammo": 7
       },
       "unit:it:iii-141-infantry-bn": {
-        "fuel": 18,
+        "fuel": 17,
         "ammo": 7
       },
       "unit:it:iii-142-infantry-bn": {
-        "fuel": 18,
+        "fuel": 17,
         "ammo": 7
       },
       "unit:it:iii-157-infantry-bn": {
-        "fuel": 24,
+        "fuel": 23,
         "ammo": 7
       },
       "unit:it:iii-158-infantry-bn": {
-        "fuel": 18,
+        "fuel": 17,
         "ammo": 7
       },
       "unit:it:iii-30-gaf-s-di-c-bn": {
@@ -1010,15 +1010,15 @@
         "ammo": 6
       },
       "unit:it:iii-libyan-mtr-bn": {
-        "fuel": 18,
+        "fuel": 17,
         "ammo": 5
       },
       "unit:it:iim-tank-bn": {
-        "fuel": 96,
+        "fuel": 91,
         "ammo": 21
       },
       "unit:it:im-tank-bn": {
-        "fuel": 104,
+        "fuel": 98,
         "ammo": 21
       },
       "unit:it:iv-coastal-def-arty-group": {
@@ -1030,7 +1030,7 @@
         "ammo": 5
       },
       "unit:it:ixl-tank-bn": {
-        "fuel": 68,
+        "fuel": 64,
         "ammo": 18
       },
       "unit:it:libyan-parachute-regt-hq": {
@@ -1038,27 +1038,27 @@
         "ammo": 1
       },
       "unit:it:libyan-tank-command-hq": {
-        "fuel": 18,
+        "fuel": 17,
         "ammo": 3
       },
       "unit:it:lxiiil-tank-bn": {
-        "fuel": 72,
+        "fuel": 68,
         "ammo": 18
       },
       "unit:it:lxiil-tank-bn": {
-        "fuel": 72,
+        "fuel": 68,
         "ammo": 18
       },
       "unit:it:lxil-tank-bn": {
-        "fuel": 66,
+        "fuel": 63,
         "ammo": 18
       },
       "unit:it:lxl-tank-bn": {
-        "fuel": 66,
+        "fuel": 63,
         "ammo": 18
       },
       "unit:it:maletti-div-hq": {
-        "fuel": 18,
+        "fuel": 17,
         "ammo": 1
       },
       "unit:it:marine-regimental-hq": {
@@ -1090,7 +1090,7 @@
         "ammo": 1
       },
       "unit:it:sahariano-camel-regt-hq": {
-        "fuel": 20,
+        "fuel": 19,
         "ammo": 1
       },
       "unit:it:sceferzen-oasis-garrison-bn": {
@@ -1098,7 +1098,7 @@
         "ammo": 4
       },
       "unit:it:soluch-garrison-arty-regt": {
-        "fuel": 36,
+        "fuel": 34,
         "ammo": 48
       },
       "unit:it:soluch-garrison-at-coy": {
@@ -1106,7 +1106,7 @@
         "ammo": 6
       },
       "unit:it:trivioli-2nd-regt-hq": {
-        "fuel": 18,
+        "fuel": 17,
         "ammo": 2
       },
       "unit:it:v-coastal-defense-arty-group": {
@@ -1114,7 +1114,7 @@
         "ammo": 12
       },
       "unit:it:v-libyan-mtr-bn": {
-        "fuel": 18,
+        "fuel": 17,
         "ammo": 5
       },
       "unit:it:vec-machinegun-bn": {
@@ -1126,11 +1126,11 @@
         "ammo": 8
       },
       "unit:it:vi-libyan-bn": {
-        "fuel": 20,
+        "fuel": 19,
         "ammo": 5
       },
       "unit:it:vii-libyan-bn": {
-        "fuel": 22,
+        "fuel": 21,
         "ammo": 5
       },
       "unit:it:viii-ii-engineer-bn": {
@@ -1138,7 +1138,7 @@
         "ammo": 2
       },
       "unit:it:viii-libyan-bn": {
-        "fuel": 20,
+        "fuel": 19,
         "ammo": 5
       },
       "unit:it:x-corps-artillery-regt": {
@@ -1162,15 +1162,15 @@
         "ammo": 5
       },
       "unit:it:xiv-libyan-bn": {
-        "fuel": 22,
+        "fuel": 21,
         "ammo": 5
       },
       "unit:it:xix-libyan-bn": {
-        "fuel": 20,
+        "fuel": 19,
         "ammo": 5
       },
       "unit:it:xv-libyan-bn": {
-        "fuel": 22,
+        "fuel": 21,
         "ammo": 5
       },
       "unit:it:xvi-libyan-bn": {
@@ -1178,7 +1178,7 @@
         "ammo": 5
       },
       "unit:it:xvii-libyan-bn": {
-        "fuel": 20,
+        "fuel": 19,
         "ammo": 5
       },
       "unit:it:xviii-libyan-bn": {
@@ -1186,31 +1186,31 @@
         "ammo": 5
       },
       "unit:it:xx-corps-artillery-regt": {
-        "fuel": 18,
+        "fuel": 17,
         "ammo": 24
       },
       "unit:it:xxi-corps-artillery-regt": {
-        "fuel": 36,
+        "fuel": 34,
         "ammo": 45
       },
       "unit:it:xxii-corps-artillery-regt": {
-        "fuel": 36,
+        "fuel": 34,
         "ammo": 45
       },
       "unit:it:xxiii-corps-artillery-regt": {
-        "fuel": 36,
+        "fuel": 34,
         "ammo": 45
       },
       "unit:it:xxil-tank-bn": {
-        "fuel": 84,
+        "fuel": 79,
         "ammo": 18
       },
       "unit:it:xxl-tank-bn": {
-        "fuel": 66,
+        "fuel": 63,
         "ammo": 18
       },
       "unit:it:xxvi-corps-artillery-regt": {
-        "fuel": 36,
+        "fuel": 34,
         "ammo": 45
       },
       "unit:it:xxxi-libyan-coast-def-bn": {
@@ -1230,10 +1230,10 @@
           "heavy": 7
         },
         "cargo": {
-          "fuel": 2575,
-          "ammo": 86,
-          "stores": 0,
-          "water": 0
+          "fuel": 1151,
+          "ammo": 43,
+          "stores": 158,
+          "water": 943
         }
       },
       "supply:axis:11": {
@@ -1243,10 +1243,10 @@
           "heavy": 6
         },
         "cargo": {
-          "fuel": 2450,
-          "ammo": 82,
-          "stores": 0,
-          "water": 0
+          "fuel": 1098,
+          "ammo": 41,
+          "stores": 150,
+          "water": 898
         }
       },
       "supply:axis:12": {
@@ -1256,10 +1256,10 @@
           "heavy": 6
         },
         "cargo": {
-          "fuel": 2425,
-          "ammo": 81,
-          "stores": 0,
-          "water": 0
+          "fuel": 1084,
+          "ammo": 40,
+          "stores": 149,
+          "water": 890
         }
       },
       "supply:axis:13": {
@@ -1269,10 +1269,10 @@
           "heavy": 6
         },
         "cargo": {
-          "fuel": 2425,
-          "ammo": 81,
-          "stores": 0,
-          "water": 0
+          "fuel": 1084,
+          "ammo": 40,
+          "stores": 149,
+          "water": 890
         }
       },
       "supply:axis:9": {
@@ -1282,10 +1282,10 @@
           "heavy": 40
         },
         "cargo": {
-          "fuel": 14025,
-          "ammo": 465,
-          "stores": 0,
-          "water": 0
+          "fuel": 6265,
+          "ammo": 232,
+          "stores": 862,
+          "water": 5135
         }
       },
       "supply:cw:10": {
@@ -1295,10 +1295,10 @@
           "heavy": 1
         },
         "cargo": {
-          "fuel": 825,
-          "ammo": 28,
-          "stores": 0,
-          "water": 0
+          "fuel": 357,
+          "ammo": 14,
+          "stores": 51,
+          "water": 295
         }
       },
       "supply:cw:11": {
@@ -1308,10 +1308,10 @@
           "heavy": 1
         },
         "cargo": {
-          "fuel": 825,
-          "ammo": 28,
-          "stores": 0,
-          "water": 0
+          "fuel": 357,
+          "ammo": 14,
+          "stores": 51,
+          "water": 295
         }
       },
       "supply:cw:12": {
@@ -1321,10 +1321,10 @@
           "heavy": 1
         },
         "cargo": {
-          "fuel": 800,
-          "ammo": 27,
-          "stores": 0,
-          "water": 0
+          "fuel": 348,
+          "ammo": 13,
+          "stores": 49,
+          "water": 286
         }
       },
       "supply:cw:4": {
@@ -1334,10 +1334,10 @@
           "heavy": 10
         },
         "cargo": {
-          "fuel": 3650,
-          "ammo": 120,
-          "stores": 0,
-          "water": 0
+          "fuel": 1578,
+          "ammo": 60,
+          "stores": 225,
+          "water": 1297
         }
       },
       "supply:cw:5": {
@@ -1347,10 +1347,10 @@
           "heavy": 0
         },
         "cargo": {
-          "fuel": 375,
-          "ammo": 13,
-          "stores": 0,
-          "water": 0
+          "fuel": 164,
+          "ammo": 6,
+          "stores": 23,
+          "water": 135
         }
       },
       "supply:cw:6": {
@@ -1360,10 +1360,10 @@
           "heavy": 0
         },
         "cargo": {
-          "fuel": 375,
-          "ammo": 13,
-          "stores": 0,
-          "water": 0
+          "fuel": 164,
+          "ammo": 6,
+          "stores": 23,
+          "water": 135
         }
       },
       "supply:cw:7": {
@@ -1373,10 +1373,10 @@
           "heavy": 0
         },
         "cargo": {
-          "fuel": 350,
-          "ammo": 12,
-          "stores": 0,
-          "water": 0
+          "fuel": 154,
+          "ammo": 6,
+          "stores": 21,
+          "water": 126
         }
       },
       "supply:cw:8": {
@@ -1386,10 +1386,10 @@
           "heavy": 0
         },
         "cargo": {
-          "fuel": 350,
-          "ammo": 12,
-          "stores": 0,
-          "water": 0
+          "fuel": 154,
+          "ammo": 6,
+          "stores": 21,
+          "water": 126
         }
       },
       "supply:cw:9": {
@@ -1399,10 +1399,10 @@
           "heavy": 2
         },
         "cargo": {
-          "fuel": 950,
-          "ammo": 32,
-          "stores": 0,
-          "water": 0
+          "fuel": 414,
+          "ammo": 16,
+          "stores": 58,
+          "water": 338
         }
       },
       "unit:cw:1-6-rajrf": {
@@ -1412,10 +1412,10 @@
           "heavy": 0
         },
         "cargo": {
-          "fuel": 180,
-          "ammo": 6,
+          "fuel": 97,
+          "ammo": 3,
           "stores": 0,
-          "water": 0
+          "water": 11
         }
       },
       "unit:cw:1-a-s": {
@@ -1425,10 +1425,10 @@
           "heavy": 0
         },
         "cargo": {
-          "fuel": 300,
-          "ammo": 10,
-          "stores": 0,
-          "water": 0
+          "fuel": 168,
+          "ammo": 6,
+          "stores": 24,
+          "water": 17
         }
       },
       "unit:cw:1-buffs": {
@@ -1438,10 +1438,10 @@
           "heavy": 1
         },
         "cargo": {
-          "fuel": 330,
-          "ammo": 11,
-          "stores": 0,
-          "water": 0
+          "fuel": 192,
+          "ammo": 7,
+          "stores": 24,
+          "water": 17
         }
       },
       "unit:cw:1-cih": {
@@ -1451,10 +1451,10 @@
           "heavy": 0
         },
         "cargo": {
-          "fuel": 145,
-          "ammo": 5,
+          "fuel": 67,
+          "ammo": 2,
           "stores": 0,
-          "water": 0
+          "water": 30
         }
       },
       "unit:cw:1-dur-lt": {
@@ -1464,10 +1464,10 @@
           "heavy": 1
         },
         "cargo": {
-          "fuel": 330,
-          "ammo": 11,
-          "stores": 0,
-          "water": 0
+          "fuel": 192,
+          "ammo": 7,
+          "stores": 24,
+          "water": 17
         }
       },
       "unit:cw:1-essex": {
@@ -1477,10 +1477,10 @@
           "heavy": 1
         },
         "cargo": {
-          "fuel": 330,
-          "ammo": 11,
-          "stores": 0,
-          "water": 0
+          "fuel": 192,
+          "ammo": 7,
+          "stores": 24,
+          "water": 17
         }
       },
       "unit:cw:1-fr-mtr-marine": {
@@ -1490,10 +1490,10 @@
           "heavy": 0
         },
         "cargo": {
-          "fuel": 120,
-          "ammo": 4,
-          "stores": 0,
-          "water": 0
+          "fuel": 86,
+          "ammo": 3,
+          "stores": 4,
+          "water": 7
         }
       },
       "unit:cw:1-hamp": {
@@ -1503,10 +1503,10 @@
           "heavy": 1
         },
         "cargo": {
-          "fuel": 330,
-          "ammo": 11,
-          "stores": 0,
-          "water": 0
+          "fuel": 192,
+          "ammo": 7,
+          "stores": 24,
+          "water": 17
         }
       },
       "unit:cw:1-krrc": {
@@ -1516,10 +1516,10 @@
           "heavy": 1
         },
         "cargo": {
-          "fuel": 365,
-          "ammo": 12,
+          "fuel": 222,
+          "ammo": 8,
           "stores": 0,
-          "water": 0
+          "water": 15
         }
       },
       "unit:cw:1-rfslr": {
@@ -1529,10 +1529,10 @@
           "heavy": 1
         },
         "cargo": {
-          "fuel": 270,
-          "ammo": 9,
+          "fuel": 148,
+          "ammo": 5,
           "stores": 0,
-          "water": 0
+          "water": 14
         }
       },
       "unit:cw:1-rnf": {
@@ -1542,10 +1542,10 @@
           "heavy": 0
         },
         "cargo": {
-          "fuel": 230,
-          "ammo": 8,
+          "fuel": 148,
+          "ammo": 5,
           "stores": 0,
-          "water": 0
+          "water": 15
         }
       },
       "unit:cw:1-rtr": {
@@ -1555,10 +1555,10 @@
           "heavy": 0
         },
         "cargo": {
-          "fuel": 300,
-          "ammo": 10,
-          "stores": 0,
-          "water": 0
+          "fuel": 154,
+          "ammo": 5,
+          "stores": 25,
+          "water": 32
         }
       },
       "unit:cw:1-sostff": {
@@ -1568,10 +1568,10 @@
           "heavy": 1
         },
         "cargo": {
-          "fuel": 330,
-          "ammo": 11,
-          "stores": 0,
-          "water": 0
+          "fuel": 192,
+          "ammo": 7,
+          "stores": 24,
+          "water": 17
         }
       },
       "unit:cw:11-hus": {
@@ -1581,10 +1581,10 @@
           "heavy": 0
         },
         "cargo": {
-          "fuel": 180,
-          "ammo": 6,
-          "stores": 0,
-          "water": 0
+          "fuel": 90,
+          "ammo": 3,
+          "stores": 15,
+          "water": 24
         }
       },
       "unit:cw:16th-infantry-bde-hq": {
@@ -1594,10 +1594,10 @@
           "heavy": 0
         },
         "cargo": {
-          "fuel": 300,
-          "ammo": 10,
-          "stores": 0,
-          "water": 0
+          "fuel": 206,
+          "ammo": 7,
+          "stores": 12,
+          "water": 21
         }
       },
       "unit:cw:18-nz": {
@@ -1607,10 +1607,10 @@
           "heavy": 1
         },
         "cargo": {
-          "fuel": 330,
-          "ammo": 11,
+          "fuel": 192,
+          "ammo": 7,
           "stores": 0,
-          "water": 0
+          "water": 17
         }
       },
       "unit:cw:19-nz": {
@@ -1620,10 +1620,10 @@
           "heavy": 1
         },
         "cargo": {
-          "fuel": 330,
-          "ammo": 11,
+          "fuel": 192,
+          "ammo": 7,
           "stores": 0,
-          "water": 0
+          "water": 17
         }
       },
       "unit:cw:2-cmrn": {
@@ -1633,10 +1633,10 @@
           "heavy": 0
         },
         "cargo": {
-          "fuel": 180,
-          "ammo": 6,
+          "fuel": 97,
+          "ammo": 3,
           "stores": 0,
-          "water": 0
+          "water": 11
         }
       },
       "unit:cw:2-leicst": {
@@ -1646,10 +1646,10 @@
           "heavy": 0
         },
         "cargo": {
-          "fuel": 300,
-          "ammo": 10,
-          "stores": 0,
-          "water": 0
+          "fuel": 168,
+          "ammo": 6,
+          "stores": 24,
+          "water": 17
         }
       },
       "unit:cw:2-nz-cv": {
@@ -1659,10 +1659,10 @@
           "heavy": 1
         },
         "cargo": {
-          "fuel": 295,
-          "ammo": 10,
+          "fuel": 150,
+          "ammo": 5,
           "stores": 0,
-          "water": 0
+          "water": 35
         }
       },
       "unit:cw:2-qns": {
@@ -1672,10 +1672,10 @@
           "heavy": 0
         },
         "cargo": {
-          "fuel": 300,
-          "ammo": 10,
-          "stores": 0,
-          "water": 0
+          "fuel": 168,
+          "ammo": 6,
+          "stores": 24,
+          "water": 17
         }
       },
       "unit:cw:2-rflbde": {
@@ -1685,10 +1685,10 @@
           "heavy": 0
         },
         "cargo": {
-          "fuel": 600,
-          "ammo": 20,
+          "fuel": 419,
+          "ammo": 16,
           "stores": 0,
-          "water": 0
+          "water": 28
         }
       },
       "unit:cw:2-sctgds": {
@@ -1698,10 +1698,10 @@
           "heavy": 0
         },
         "cargo": {
-          "fuel": 300,
-          "ammo": 10,
-          "stores": 0,
-          "water": 0
+          "fuel": 168,
+          "ammo": 6,
+          "stores": 24,
+          "water": 15
         }
       },
       "unit:cw:20-nz": {
@@ -1711,10 +1711,10 @@
           "heavy": 1
         },
         "cargo": {
-          "fuel": 295,
-          "ammo": 10,
+          "fuel": 161,
+          "ammo": 6,
           "stores": 0,
-          "water": 0
+          "water": 17
         }
       },
       "unit:cw:25-fld": {
@@ -1724,10 +1724,10 @@
           "heavy": 0
         },
         "cargo": {
-          "fuel": 145,
-          "ammo": 5,
+          "fuel": 70,
+          "ammo": 2,
           "stores": 0,
-          "water": 0
+          "water": 24
         }
       },
       "unit:cw:27-nz": {
@@ -1737,10 +1737,10 @@
           "heavy": 1
         },
         "cargo": {
-          "fuel": 295,
-          "ammo": 10,
+          "fuel": 218,
+          "ammo": 8,
           "stores": 0,
-          "water": 0
+          "water": 17
         }
       },
       "unit:cw:3-1-pjb": {
@@ -1750,10 +1750,10 @@
           "heavy": 1
         },
         "cargo": {
-          "fuel": 270,
-          "ammo": 9,
+          "fuel": 148,
+          "ammo": 5,
           "stores": 0,
-          "water": 0
+          "water": 14
         }
       },
       "unit:cw:3-cldgds": {
@@ -1763,10 +1763,10 @@
           "heavy": 2
         },
         "cargo": {
-          "fuel": 430,
-          "ammo": 14,
+          "fuel": 278,
+          "ammo": 10,
           "stores": 0,
-          "water": 0
+          "water": 15
         }
       },
       "unit:cw:3-rha": {
@@ -1776,10 +1776,10 @@
           "heavy": 0
         },
         "cargo": {
-          "fuel": 195,
-          "ammo": 7,
-          "stores": 0,
-          "water": 0
+          "fuel": 95,
+          "ammo": 3,
+          "stores": 16,
+          "water": 30
         }
       },
       "unit:cw:31-fld": {
@@ -1789,10 +1789,10 @@
           "heavy": 0
         },
         "cargo": {
-          "fuel": 300,
-          "ammo": 10,
-          "stores": 0,
-          "water": 0
+          "fuel": 160,
+          "ammo": 6,
+          "stores": 24,
+          "water": 30
         }
       },
       "unit:cw:4-6-rajrf": {
@@ -1802,10 +1802,10 @@
           "heavy": 0
         },
         "cargo": {
-          "fuel": 205,
-          "ammo": 7,
+          "fuel": 111,
+          "ammo": 4,
           "stores": 0,
-          "water": 0
+          "water": 14
         }
       },
       "unit:cw:4-7-rajpt": {
@@ -1815,10 +1815,10 @@
           "heavy": 0
         },
         "cargo": {
-          "fuel": 180,
-          "ammo": 6,
-          "stores": 0,
-          "water": 0
+          "fuel": 97,
+          "ammo": 3,
+          "stores": 2,
+          "water": 11
         }
       },
       "unit:cw:4-nz-fld": {
@@ -1828,10 +1828,10 @@
           "heavy": 0
         },
         "cargo": {
-          "fuel": 230,
-          "ammo": 8,
-          "stores": 0,
-          "water": 0
+          "fuel": 116,
+          "ammo": 4,
+          "stores": 19,
+          "water": 30
         }
       },
       "unit:cw:4-rha": {
@@ -1841,10 +1841,10 @@
           "heavy": 1
         },
         "cargo": {
-          "fuel": 365,
-          "ammo": 12,
+          "fuel": 214,
+          "ammo": 8,
           "stores": 0,
-          "water": 0
+          "water": 30
         }
       },
       "unit:cw:4th-armored-bde-hq": {
@@ -1854,10 +1854,10 @@
           "heavy": 1
         },
         "cargo": {
-          "fuel": 210,
-          "ammo": 7,
+          "fuel": 162,
+          "ammo": 6,
           "stores": 0,
-          "water": 0
+          "water": 11
         }
       },
       "unit:cw:6-rtr": {
@@ -1867,10 +1867,10 @@
           "heavy": 1
         },
         "cargo": {
-          "fuel": 210,
-          "ammo": 7,
+          "fuel": 100,
+          "ammo": 3,
           "stores": 0,
-          "water": 0
+          "water": 35
         }
       },
       "unit:cw:7-hus": {
@@ -1880,10 +1880,10 @@
           "heavy": 1
         },
         "cargo": {
-          "fuel": 185,
-          "ammo": 6,
+          "fuel": 88,
+          "ammo": 3,
           "stores": 0,
-          "water": 0
+          "water": 32
         }
       },
       "unit:cw:7-med": {
@@ -1893,10 +1893,10 @@
           "heavy": 1
         },
         "cargo": {
-          "fuel": 365,
-          "ammo": 12,
+          "fuel": 214,
+          "ammo": 8,
           "stores": 0,
-          "water": 0
+          "water": 30
         }
       },
       "unit:cw:7th-armored-bde-hq": {
@@ -1906,10 +1906,10 @@
           "heavy": 1
         },
         "cargo": {
-          "fuel": 150,
-          "ammo": 5,
+          "fuel": 111,
+          "ammo": 4,
           "stores": 0,
-          "water": 0
+          "water": 9
         }
       },
       "unit:cw:7th-armored-div-hq": {
@@ -1919,10 +1919,10 @@
           "heavy": 1
         },
         "cargo": {
-          "fuel": 210,
-          "ammo": 7,
-          "stores": 0,
-          "water": 0
+          "fuel": 162,
+          "ammo": 6,
+          "stores": 1,
+          "water": 11
         }
       },
       "unit:cw:8-hus": {
@@ -1932,10 +1932,10 @@
           "heavy": 0
         },
         "cargo": {
-          "fuel": 85,
-          "ammo": 3,
-          "stores": 0,
-          "water": 0
+          "fuel": 36,
+          "ammo": 1,
+          "stores": 7,
+          "water": 24
         }
       },
       "unit:it:1-saharan-libyan-bn": {
@@ -1945,10 +1945,10 @@
           "heavy": 0
         },
         "cargo": {
-          "fuel": 25,
-          "ammo": 1,
-          "stores": 0,
-          "water": 0
+          "fuel": 12,
+          "ammo": 0,
+          "stores": 2,
+          "water": 4
         }
       },
       "unit:it:1-sahariano-camel-bn": {
@@ -1958,10 +1958,10 @@
           "heavy": 0
         },
         "cargo": {
-          "fuel": 145,
-          "ammo": 5,
+          "fuel": 75,
+          "ammo": 2,
           "stores": 0,
-          "water": 0
+          "water": 22
         }
       },
       "unit:it:10th-gaf-s-di-c-arty-regt": {
@@ -1971,10 +1971,10 @@
           "heavy": 0
         },
         "cargo": {
-          "fuel": 60,
-          "ammo": 2,
+          "fuel": 23,
+          "ammo": 0,
           "stores": 0,
-          "water": 0
+          "water": 22
         }
       },
       "unit:it:114th-infantry-bn": {
@@ -1984,10 +1984,10 @@
           "heavy": 1
         },
         "cargo": {
-          "fuel": 245,
-          "ammo": 8,
+          "fuel": 139,
+          "ammo": 5,
           "stores": 0,
-          "water": 0
+          "water": 10
         }
       },
       "unit:it:115th-infantry-regt-hq": {
@@ -1997,10 +1997,10 @@
           "heavy": 1
         },
         "cargo": {
-          "fuel": 305,
-          "ammo": 10,
+          "fuel": 250,
+          "ammo": 9,
           "stores": 0,
-          "water": 0
+          "water": 15
         }
       },
       "unit:it:116th-infantry-bn": {
@@ -2010,10 +2010,10 @@
           "heavy": 1
         },
         "cargo": {
-          "fuel": 210,
-          "ammo": 7,
+          "fuel": 119,
+          "ammo": 4,
           "stores": 0,
-          "water": 0
+          "water": 10
         }
       },
       "unit:it:116th-infantry-regt-hq": {
@@ -2023,10 +2023,10 @@
           "heavy": 0
         },
         "cargo": {
-          "fuel": 180,
-          "ammo": 6,
+          "fuel": 140,
+          "ammo": 5,
           "stores": 0,
-          "water": 0
+          "water": 12
         }
       },
       "unit:it:118th-infantry-bn": {
@@ -2036,10 +2036,10 @@
           "heavy": 1
         },
         "cargo": {
-          "fuel": 210,
-          "ammo": 7,
+          "fuel": 119,
+          "ammo": 4,
           "stores": 0,
-          "water": 0
+          "water": 10
         }
       },
       "unit:it:119th-infantry-bn": {
@@ -2049,10 +2049,10 @@
           "heavy": 1
         },
         "cargo": {
-          "fuel": 270,
-          "ammo": 9,
+          "fuel": 160,
+          "ammo": 5,
           "stores": 0,
-          "water": 0
+          "water": 13
         }
       },
       "unit:it:129th-infantry-bn": {
@@ -2062,10 +2062,10 @@
           "heavy": 1
         },
         "cargo": {
-          "fuel": 270,
-          "ammo": 9,
+          "fuel": 160,
+          "ammo": 5,
           "stores": 0,
-          "water": 0
+          "water": 13
         }
       },
       "unit:it:133rd-infantry-bn": {
@@ -2075,10 +2075,10 @@
           "heavy": 1
         },
         "cargo": {
-          "fuel": 245,
-          "ammo": 8,
+          "fuel": 139,
+          "ammo": 5,
           "stores": 0,
-          "water": 0
+          "water": 10
         }
       },
       "unit:it:141st-infantry-regt-hq": {
@@ -2088,10 +2088,10 @@
           "heavy": 1
         },
         "cargo": {
-          "fuel": 245,
-          "ammo": 8,
+          "fuel": 198,
+          "ammo": 7,
           "stores": 0,
-          "water": 0
+          "water": 12
         }
       },
       "unit:it:142nd-infantry-regt-hq": {
@@ -2101,10 +2101,10 @@
           "heavy": 0
         },
         "cargo": {
-          "fuel": 180,
-          "ammo": 6,
+          "fuel": 140,
+          "ammo": 5,
           "stores": 0,
-          "water": 0
+          "water": 12
         }
       },
       "unit:it:146th-infantry-bn": {
@@ -2114,10 +2114,10 @@
           "heavy": 1
         },
         "cargo": {
-          "fuel": 245,
-          "ammo": 8,
+          "fuel": 139,
+          "ammo": 5,
           "stores": 0,
-          "water": 0
+          "water": 10
         }
       },
       "unit:it:157th-infantry-regt-hq": {
@@ -2127,10 +2127,10 @@
           "heavy": 1
         },
         "cargo": {
-          "fuel": 305,
-          "ammo": 10,
+          "fuel": 250,
+          "ammo": 9,
           "stores": 0,
-          "water": 0
+          "water": 15
         }
       },
       "unit:it:158th-infantry-regt-hq": {
@@ -2140,10 +2140,10 @@
           "heavy": 0
         },
         "cargo": {
-          "fuel": 180,
-          "ammo": 6,
+          "fuel": 140,
+          "ammo": 5,
           "stores": 0,
-          "water": 0
+          "water": 12
         }
       },
       "unit:it:170th-infantry-bn": {
@@ -2153,10 +2153,10 @@
           "heavy": 1
         },
         "cargo": {
-          "fuel": 270,
-          "ammo": 9,
+          "fuel": 160,
+          "ammo": 5,
           "stores": 0,
-          "water": 0
+          "water": 13
         }
       },
       "unit:it:176th-infantry-bn": {
@@ -2166,10 +2166,10 @@
           "heavy": 1
         },
         "cargo": {
-          "fuel": 270,
-          "ammo": 9,
+          "fuel": 160,
+          "ammo": 5,
           "stores": 0,
-          "water": 0
+          "water": 13
         }
       },
       "unit:it:17th-infantry-bn": {
@@ -2179,10 +2179,10 @@
           "heavy": 1
         },
         "cargo": {
-          "fuel": 270,
-          "ammo": 9,
+          "fuel": 160,
+          "ammo": 5,
           "stores": 0,
-          "water": 0
+          "water": 13
         }
       },
       "unit:it:1st-carabinieri-ccrr-bn": {
@@ -2192,10 +2192,10 @@
           "heavy": 0
         },
         "cargo": {
-          "fuel": 60,
-          "ammo": 2,
-          "stores": 0,
-          "water": 0
+          "fuel": 33,
+          "ammo": 1,
+          "stores": 5,
+          "water": 4
         }
       },
       "unit:it:1st-ccnn-div-hq": {
@@ -2205,10 +2205,10 @@
           "heavy": 1
         },
         "cargo": {
-          "fuel": 270,
-          "ammo": 9,
+          "fuel": 219,
+          "ammo": 8,
           "stores": 0,
-          "water": 0
+          "water": 13
         }
       },
       "unit:it:1st-libyan-anti-tank-coy": {
@@ -2218,10 +2218,10 @@
           "heavy": 0
         },
         "cargo": {
-          "fuel": 85,
-          "ammo": 3,
+          "fuel": 45,
+          "ammo": 1,
           "stores": 0,
-          "water": 0
+          "water": 12
         }
       },
       "unit:it:1st-libyan-artillery-regt": {
@@ -2231,10 +2231,10 @@
           "heavy": 0
         },
         "cargo": {
-          "fuel": 85,
-          "ammo": 3,
+          "fuel": 38,
+          "ammo": 1,
           "stores": 0,
-          "water": 0
+          "water": 22
         }
       },
       "unit:it:1st-libyan-infantry-hq": {
@@ -2244,10 +2244,10 @@
           "heavy": 0
         },
         "cargo": {
-          "fuel": 145,
-          "ammo": 5,
+          "fuel": 109,
+          "ammo": 4,
           "stores": 0,
-          "water": 0
+          "water": 10
         }
       },
       "unit:it:1st-libyan-parachute-bn": {
@@ -2257,10 +2257,10 @@
           "heavy": 0
         },
         "cargo": {
-          "fuel": 120,
-          "ammo": 4,
-          "stores": 0,
-          "water": 0
+          "fuel": 67,
+          "ammo": 2,
+          "stores": 10,
+          "water": 7
         }
       },
       "unit:it:1st-libyan-regt-hq": {
@@ -2270,10 +2270,10 @@
           "heavy": 0
         },
         "cargo": {
-          "fuel": 145,
-          "ammo": 5,
+          "fuel": 109,
+          "ammo": 4,
           "stores": 0,
-          "water": 0
+          "water": 12
         }
       },
       "unit:it:1st-maletti-artillery-bn": {
@@ -2283,10 +2283,10 @@
           "heavy": 0
         },
         "cargo": {
-          "fuel": 120,
-          "ammo": 4,
+          "fuel": 64,
+          "ammo": 2,
           "stores": 0,
-          "water": 0
+          "water": 15
         }
       },
       "unit:it:2-saharan-libyan-bn": {
@@ -2296,10 +2296,10 @@
           "heavy": 0
         },
         "cargo": {
-          "fuel": 25,
-          "ammo": 1,
-          "stores": 0,
-          "water": 0
+          "fuel": 12,
+          "ammo": 0,
+          "stores": 2,
+          "water": 4
         }
       },
       "unit:it:2-sahariano-camel-bn": {
@@ -2309,10 +2309,10 @@
           "heavy": 0
         },
         "cargo": {
-          "fuel": 120,
-          "ammo": 4,
+          "fuel": 60,
+          "ammo": 2,
           "stores": 0,
-          "water": 0
+          "water": 19
         }
       },
       "unit:it:201st-artillery-regt": {
@@ -2322,10 +2322,10 @@
           "heavy": 0
         },
         "cargo": {
-          "fuel": 145,
-          "ammo": 5,
+          "fuel": 67,
+          "ammo": 2,
           "stores": 0,
-          "water": 0
+          "water": 33
         }
       },
       "unit:it:201st-bersaglieri-mitrg-coy": {
@@ -2335,10 +2335,10 @@
           "heavy": 0
         },
         "cargo": {
-          "fuel": 145,
-          "ammo": 5,
+          "fuel": 109,
+          "ammo": 4,
           "stores": 0,
-          "water": 0
+          "water": 12
         }
       },
       "unit:it:201st-engineer-bn": {
@@ -2348,10 +2348,10 @@
           "heavy": 0
         },
         "cargo": {
-          "fuel": 145,
-          "ammo": 5,
+          "fuel": 109,
+          "ammo": 4,
           "stores": 0,
-          "water": 0
+          "water": 10
         }
       },
       "unit:it:201st-machinegun-bn": {
@@ -2361,10 +2361,10 @@
           "heavy": 1
         },
         "cargo": {
-          "fuel": 210,
-          "ammo": 7,
+          "fuel": 152,
+          "ammo": 5,
           "stores": 0,
-          "water": 0
+          "water": 10
         }
       },
       "unit:it:203rd-artillery-regt": {
@@ -2374,10 +2374,10 @@
           "heavy": 0
         },
         "cargo": {
-          "fuel": 120,
-          "ammo": 4,
+          "fuel": 49,
+          "ammo": 1,
           "stores": 0,
-          "water": 0
+          "water": 38
         }
       },
       "unit:it:204th-artillery-regt": {
@@ -2387,10 +2387,10 @@
           "heavy": 0
         },
         "cargo": {
-          "fuel": 180,
-          "ammo": 6,
+          "fuel": 89,
+          "ammo": 3,
           "stores": 0,
-          "water": 0
+          "water": 33
         }
       },
       "unit:it:204th-engineer-bn": {
@@ -2400,10 +2400,10 @@
           "heavy": 0
         },
         "cargo": {
-          "fuel": 145,
-          "ammo": 5,
+          "fuel": 109,
+          "ammo": 4,
           "stores": 0,
-          "water": 0
+          "water": 10
         }
       },
       "unit:it:204th-machinegun-bn": {
@@ -2413,10 +2413,10 @@
           "heavy": 1
         },
         "cargo": {
-          "fuel": 245,
-          "ammo": 8,
+          "fuel": 183,
+          "ammo": 6,
           "stores": 0,
-          "water": 0
+          "water": 10
         }
       },
       "unit:it:219th-legion-hq": {
@@ -2426,10 +2426,10 @@
           "heavy": 1
         },
         "cargo": {
-          "fuel": 270,
-          "ammo": 9,
+          "fuel": 219,
+          "ammo": 8,
           "stores": 0,
-          "water": 0
+          "water": 15
         }
       },
       "unit:it:233rd-legion-hq": {
@@ -2439,10 +2439,10 @@
           "heavy": 1
         },
         "cargo": {
-          "fuel": 245,
-          "ammo": 8,
+          "fuel": 198,
+          "ammo": 7,
           "stores": 0,
-          "water": 0
+          "water": 12
         }
       },
       "unit:it:240th-legion-hq": {
@@ -2452,10 +2452,10 @@
           "heavy": 1
         },
         "cargo": {
-          "fuel": 270,
-          "ammo": 9,
+          "fuel": 219,
+          "ammo": 8,
           "stores": 0,
-          "water": 0
+          "water": 15
         }
       },
       "unit:it:270th-legion-hq": {
@@ -2465,10 +2465,10 @@
           "heavy": 1
         },
         "cargo": {
-          "fuel": 270,
-          "ammo": 9,
+          "fuel": 219,
+          "ammo": 8,
           "stores": 0,
-          "water": 0
+          "water": 15
         }
       },
       "unit:it:2nd-libyan-artillery-regt": {
@@ -2478,10 +2478,10 @@
           "heavy": 0
         },
         "cargo": {
-          "fuel": 85,
-          "ammo": 3,
+          "fuel": 29,
+          "ammo": 1,
           "stores": 0,
-          "water": 0
+          "water": 38
         }
       },
       "unit:it:2nd-libyan-infantry-hq": {
@@ -2491,10 +2491,10 @@
           "heavy": 0
         },
         "cargo": {
-          "fuel": 145,
-          "ammo": 5,
+          "fuel": 109,
+          "ammo": 4,
           "stores": 0,
-          "water": 0
+          "water": 10
         }
       },
       "unit:it:2nd-libyan-regt-hq": {
@@ -2504,10 +2504,10 @@
           "heavy": 0
         },
         "cargo": {
-          "fuel": 85,
-          "ammo": 3,
+          "fuel": 57,
+          "ammo": 2,
           "stores": 0,
-          "water": 0
+          "water": 9
         }
       },
       "unit:it:2nd-maletti-artillery-bn": {
@@ -2517,10 +2517,10 @@
           "heavy": 0
         },
         "cargo": {
-          "fuel": 120,
-          "ammo": 4,
+          "fuel": 73,
+          "ammo": 2,
           "stores": 0,
-          "water": 0
+          "water": 12
         }
       },
       "unit:it:3-sahariano-camel-bn": {
@@ -2530,10 +2530,10 @@
           "heavy": 0
         },
         "cargo": {
-          "fuel": 120,
-          "ammo": 4,
+          "fuel": 60,
+          "ammo": 2,
           "stores": 0,
-          "water": 0
+          "water": 19
         }
       },
       "unit:it:30-gaf-antitank-bn": {
@@ -2543,10 +2543,10 @@
           "heavy": 0
         },
         "cargo": {
-          "fuel": 60,
-          "ammo": 2,
+          "fuel": 25,
+          "ammo": 0,
           "stores": 0,
-          "water": 0
+          "water": 19
         }
       },
       "unit:it:30th-gaf-s-di-c-hq": {
@@ -2556,10 +2556,10 @@
           "heavy": 0
         },
         "cargo": {
-          "fuel": 120,
-          "ammo": 4,
+          "fuel": 89,
+          "ammo": 3,
           "stores": 0,
-          "water": 0
+          "water": 9
         }
       },
       "unit:it:31st-gaf-s-di-c-hq": {
@@ -2569,10 +2569,10 @@
           "heavy": 0
         },
         "cargo": {
-          "fuel": 60,
-          "ammo": 2,
-          "stores": 0,
-          "water": 0
+          "fuel": 37,
+          "ammo": 1,
+          "stores": 4,
+          "water": 6
         }
       },
       "unit:it:3rd-infantry-bn": {
@@ -2582,10 +2582,10 @@
           "heavy": 1
         },
         "cargo": {
-          "fuel": 270,
-          "ammo": 9,
+          "fuel": 160,
+          "ammo": 5,
           "stores": 0,
-          "water": 0
+          "water": 13
         }
       },
       "unit:it:3rd-libyan-regt-hq": {
@@ -2595,10 +2595,10 @@
           "heavy": 0
         },
         "cargo": {
-          "fuel": 145,
-          "ammo": 5,
+          "fuel": 109,
+          "ammo": 4,
           "stores": 0,
-          "water": 0
+          "water": 12
         }
       },
       "unit:it:44th-artillery-regt": {
@@ -2608,10 +2608,10 @@
           "heavy": 0
         },
         "cargo": {
-          "fuel": 180,
-          "ammo": 6,
+          "fuel": 83,
+          "ammo": 3,
           "stores": 0,
-          "water": 0
+          "water": 41
         }
       },
       "unit:it:45th-artillery-regt": {
@@ -2621,10 +2621,10 @@
           "heavy": 0
         },
         "cargo": {
-          "fuel": 180,
-          "ammo": 6,
+          "fuel": 83,
+          "ammo": 3,
           "stores": 0,
-          "water": 0
+          "water": 41
         }
       },
       "unit:it:4th-ccnn-div-hq": {
@@ -2634,10 +2634,10 @@
           "heavy": 1
         },
         "cargo": {
-          "fuel": 270,
-          "ammo": 9,
+          "fuel": 219,
+          "ammo": 8,
           "stores": 0,
-          "water": 0
+          "water": 13
         }
       },
       "unit:it:4th-libyan-regt-hq": {
@@ -2647,10 +2647,10 @@
           "heavy": 0
         },
         "cargo": {
-          "fuel": 110,
-          "ammo": 4,
+          "fuel": 77,
+          "ammo": 3,
           "stores": 0,
-          "water": 0
+          "water": 12
         }
       },
       "unit:it:5th-libyan-regt-hq": {
@@ -2660,10 +2660,10 @@
           "heavy": 0
         },
         "cargo": {
-          "fuel": 145,
-          "ammo": 5,
+          "fuel": 109,
+          "ammo": 4,
           "stores": 0,
-          "water": 0
+          "water": 10
         }
       },
       "unit:it:62-anti-tank-coy": {
@@ -2673,10 +2673,10 @@
           "heavy": 0
         },
         "cargo": {
-          "fuel": 180,
-          "ammo": 6,
+          "fuel": 125,
+          "ammo": 4,
           "stores": 0,
-          "water": 0
+          "water": 15
         }
       },
       "unit:it:62-engineer-bn": {
@@ -2686,10 +2686,10 @@
           "heavy": 0
         },
         "cargo": {
-          "fuel": 180,
-          "ammo": 6,
+          "fuel": 140,
+          "ammo": 5,
           "stores": 0,
-          "water": 0
+          "water": 10
         }
       },
       "unit:it:62-machinegun-bn": {
@@ -2699,10 +2699,10 @@
           "heavy": 0
         },
         "cargo": {
-          "fuel": 180,
-          "ammo": 6,
+          "fuel": 126,
+          "ammo": 4,
           "stores": 0,
-          "water": 0
+          "water": 10
         }
       },
       "unit:it:62nd-marmarica-div-hq": {
@@ -2712,10 +2712,10 @@
           "heavy": 1
         },
         "cargo": {
-          "fuel": 305,
-          "ammo": 10,
+          "fuel": 250,
+          "ammo": 9,
           "stores": 0,
-          "water": 0
+          "water": 13
         }
       },
       "unit:it:63-anti-tank-coy": {
@@ -2725,10 +2725,10 @@
           "heavy": 0
         },
         "cargo": {
-          "fuel": 180,
-          "ammo": 6,
+          "fuel": 125,
+          "ammo": 4,
           "stores": 0,
-          "water": 0
+          "water": 15
         }
       },
       "unit:it:63-bersaglieri-mitrg-coy": {
@@ -2738,10 +2738,10 @@
           "heavy": 0
         },
         "cargo": {
-          "fuel": 180,
-          "ammo": 6,
+          "fuel": 140,
+          "ammo": 5,
           "stores": 0,
-          "water": 0
+          "water": 12
         }
       },
       "unit:it:63-engineer-bn": {
@@ -2751,10 +2751,10 @@
           "heavy": 0
         },
         "cargo": {
-          "fuel": 180,
-          "ammo": 6,
+          "fuel": 140,
+          "ammo": 5,
           "stores": 0,
-          "water": 0
+          "water": 10
         }
       },
       "unit:it:63-machinegun-bn": {
@@ -2764,10 +2764,10 @@
           "heavy": 0
         },
         "cargo": {
-          "fuel": 180,
-          "ammo": 6,
+          "fuel": 126,
+          "ammo": 4,
           "stores": 0,
-          "water": 0
+          "water": 10
         }
       },
       "unit:it:63rd-cirene-div-hq": {
@@ -2777,10 +2777,10 @@
           "heavy": 1
         },
         "cargo": {
-          "fuel": 305,
-          "ammo": 10,
+          "fuel": 250,
+          "ammo": 9,
           "stores": 0,
-          "water": 0
+          "water": 13
         }
       },
       "unit:it:64th-anti-tank-coy": {
@@ -2790,10 +2790,10 @@
           "heavy": 0
         },
         "cargo": {
-          "fuel": 120,
-          "ammo": 4,
+          "fuel": 73,
+          "ammo": 2,
           "stores": 0,
-          "water": 0
+          "water": 12
         }
       },
       "unit:it:64th-catanzaro-div-hq": {
@@ -2803,10 +2803,10 @@
           "heavy": 1
         },
         "cargo": {
-          "fuel": 245,
-          "ammo": 8,
+          "fuel": 198,
+          "ammo": 7,
           "stores": 0,
-          "water": 0
+          "water": 10
         }
       },
       "unit:it:64th-engineer-bn": {
@@ -2816,10 +2816,10 @@
           "heavy": 0
         },
         "cargo": {
-          "fuel": 120,
-          "ammo": 4,
+          "fuel": 89,
+          "ammo": 3,
           "stores": 0,
-          "water": 0
+          "water": 7
         }
       },
       "unit:it:64th-machinegun-bn": {
@@ -2829,10 +2829,10 @@
           "heavy": 0
         },
         "cargo": {
-          "fuel": 120,
-          "ammo": 4,
+          "fuel": 75,
+          "ammo": 2,
           "stores": 0,
-          "water": 0
+          "water": 7
         }
       },
       "unit:it:70th-infantry-bn": {
@@ -2842,10 +2842,10 @@
           "heavy": 1
         },
         "cargo": {
-          "fuel": 270,
-          "ammo": 9,
-          "stores": 0,
-          "water": 0
+          "fuel": 160,
+          "ammo": 5,
+          "stores": 11,
+          "water": 13
         }
       },
       "unit:it:8th-gaf-s-di-c-arty-regt": {
@@ -2855,10 +2855,10 @@
           "heavy": 0
         },
         "cargo": {
-          "fuel": 60,
-          "ammo": 2,
+          "fuel": 28,
+          "ammo": 1,
           "stores": 0,
-          "water": 0
+          "water": 15
         }
       },
       "unit:it:9th-gaf-s-di-c-arty-regt": {
@@ -2868,10 +2868,10 @@
           "heavy": 0
         },
         "cargo": {
-          "fuel": 60,
-          "ammo": 2,
+          "fuel": 25,
+          "ammo": 0,
           "stores": 0,
-          "water": 0
+          "water": 19
         }
       },
       "unit:it:aresca-1st-regt-hq": {
@@ -2881,10 +2881,10 @@
           "heavy": 3
         },
         "cargo": {
-          "fuel": 495,
-          "ammo": 16,
-          "stores": 0,
-          "water": 0
+          "fuel": 418,
+          "ammo": 15,
+          "stores": 2,
+          "water": 17
         }
       },
       "unit:it:i-115-infantry-bn": {
@@ -2894,10 +2894,10 @@
           "heavy": 1
         },
         "cargo": {
-          "fuel": 305,
-          "ammo": 10,
+          "fuel": 174,
+          "ammo": 6,
           "stores": 0,
-          "water": 0
+          "water": 13
         }
       },
       "unit:it:i-116-infantry-bn": {
@@ -2907,10 +2907,10 @@
           "heavy": 0
         },
         "cargo": {
-          "fuel": 180,
-          "ammo": 6,
+          "fuel": 101,
+          "ammo": 3,
           "stores": 0,
-          "water": 0
+          "water": 10
         }
       },
       "unit:it:i-141-infantry-bn": {
@@ -2920,10 +2920,10 @@
           "heavy": 1
         },
         "cargo": {
-          "fuel": 245,
-          "ammo": 8,
+          "fuel": 139,
+          "ammo": 5,
           "stores": 0,
-          "water": 0
+          "water": 10
         }
       },
       "unit:it:i-142-infantry-bn": {
@@ -2933,10 +2933,10 @@
           "heavy": 0
         },
         "cargo": {
-          "fuel": 180,
-          "ammo": 6,
+          "fuel": 101,
+          "ammo": 3,
           "stores": 0,
-          "water": 0
+          "water": 10
         }
       },
       "unit:it:i-157-infantry-bn": {
@@ -2946,10 +2946,10 @@
           "heavy": 1
         },
         "cargo": {
-          "fuel": 305,
-          "ammo": 10,
+          "fuel": 174,
+          "ammo": 6,
           "stores": 0,
-          "water": 0
+          "water": 13
         }
       },
       "unit:it:i-158-infantry-bn": {
@@ -2959,10 +2959,10 @@
           "heavy": 0
         },
         "cargo": {
-          "fuel": 180,
-          "ammo": 6,
+          "fuel": 101,
+          "ammo": 3,
           "stores": 0,
-          "water": 0
+          "water": 10
         }
       },
       "unit:it:i-30-gaf-s-di-c-bn": {
@@ -2972,10 +2972,10 @@
           "heavy": 0
         },
         "cargo": {
-          "fuel": 120,
-          "ammo": 4,
+          "fuel": 67,
+          "ammo": 2,
           "stores": 0,
-          "water": 0
+          "water": 9
         }
       },
       "unit:it:i-31-gaf-s-di-c-bn": {
@@ -2985,10 +2985,10 @@
           "heavy": 0
         },
         "cargo": {
-          "fuel": 60,
-          "ammo": 2,
-          "stores": 0,
-          "water": 0
+          "fuel": 33,
+          "ammo": 1,
+          "stores": 5,
+          "water": 6
         }
       },
       "unit:it:i-libyan-mtr-bn": {
@@ -2998,10 +2998,10 @@
           "heavy": 1
         },
         "cargo": {
-          "fuel": 245,
-          "ammo": 8,
+          "fuel": 139,
+          "ammo": 5,
           "stores": 0,
-          "water": 0
+          "water": 10
         }
       },
       "unit:it:i-libyan-mtr-regt-hq": {
@@ -3011,10 +3011,10 @@
           "heavy": 1
         },
         "cargo": {
-          "fuel": 245,
-          "ammo": 8,
+          "fuel": 198,
+          "ammo": 7,
           "stores": 0,
-          "water": 0
+          "water": 10
         }
       },
       "unit:it:ii-115-infantry-bn": {
@@ -3024,10 +3024,10 @@
           "heavy": 1
         },
         "cargo": {
-          "fuel": 245,
-          "ammo": 8,
+          "fuel": 139,
+          "ammo": 5,
           "stores": 0,
-          "water": 0
+          "water": 10
         }
       },
       "unit:it:ii-116-infantry-bn": {
@@ -3037,10 +3037,10 @@
           "heavy": 0
         },
         "cargo": {
-          "fuel": 180,
-          "ammo": 6,
+          "fuel": 101,
+          "ammo": 3,
           "stores": 0,
-          "water": 0
+          "water": 10
         }
       },
       "unit:it:ii-141-infantry-bn": {
@@ -3050,10 +3050,10 @@
           "heavy": 1
         },
         "cargo": {
-          "fuel": 245,
-          "ammo": 8,
+          "fuel": 139,
+          "ammo": 5,
           "stores": 0,
-          "water": 0
+          "water": 10
         }
       },
       "unit:it:ii-142-infantry-bn": {
@@ -3063,10 +3063,10 @@
           "heavy": 0
         },
         "cargo": {
-          "fuel": 180,
-          "ammo": 6,
+          "fuel": 101,
+          "ammo": 3,
           "stores": 0,
-          "water": 0
+          "water": 10
         }
       },
       "unit:it:ii-157-infantry-bn": {
@@ -3076,10 +3076,10 @@
           "heavy": 1
         },
         "cargo": {
-          "fuel": 305,
-          "ammo": 10,
+          "fuel": 174,
+          "ammo": 6,
           "stores": 0,
-          "water": 0
+          "water": 13
         }
       },
       "unit:it:ii-158-infantry-bn": {
@@ -3089,10 +3089,10 @@
           "heavy": 0
         },
         "cargo": {
-          "fuel": 180,
-          "ammo": 6,
+          "fuel": 101,
+          "ammo": 3,
           "stores": 0,
-          "water": 0
+          "water": 10
         }
       },
       "unit:it:ii-30-gaf-s-di-c-bn": {
@@ -3102,10 +3102,10 @@
           "heavy": 0
         },
         "cargo": {
-          "fuel": 60,
-          "ammo": 2,
+          "fuel": 33,
+          "ammo": 1,
           "stores": 0,
-          "water": 0
+          "water": 6
         }
       },
       "unit:it:ii-31-gaf-s-di-c-bn": {
@@ -3115,10 +3115,10 @@
           "heavy": 0
         },
         "cargo": {
-          "fuel": 60,
-          "ammo": 2,
-          "stores": 0,
-          "water": 0
+          "fuel": 33,
+          "ammo": 1,
+          "stores": 5,
+          "water": 6
         }
       },
       "unit:it:ii-libyan-bn": {
@@ -3128,10 +3128,10 @@
           "heavy": 0
         },
         "cargo": {
-          "fuel": 145,
-          "ammo": 5,
+          "fuel": 80,
+          "ammo": 3,
           "stores": 0,
-          "water": 0
+          "water": 10
         }
       },
       "unit:it:iii-115-infantry-bn": {
@@ -3141,10 +3141,10 @@
           "heavy": 1
         },
         "cargo": {
-          "fuel": 245,
-          "ammo": 8,
+          "fuel": 139,
+          "ammo": 5,
           "stores": 0,
-          "water": 0
+          "water": 10
         }
       },
       "unit:it:iii-116-infantry-bn": {
@@ -3154,10 +3154,10 @@
           "heavy": 0
         },
         "cargo": {
-          "fuel": 180,
-          "ammo": 6,
-          "stores": 0,
-          "water": 0
+          "fuel": 101,
+          "ammo": 3,
+          "stores": 5,
+          "water": 10
         }
       },
       "unit:it:iii-141-infantry-bn": {
@@ -3167,10 +3167,10 @@
           "heavy": 1
         },
         "cargo": {
-          "fuel": 245,
-          "ammo": 8,
-          "stores": 0,
-          "water": 0
+          "fuel": 139,
+          "ammo": 5,
+          "stores": 8,
+          "water": 10
         }
       },
       "unit:it:iii-142-infantry-bn": {
@@ -3180,10 +3180,10 @@
           "heavy": 0
         },
         "cargo": {
-          "fuel": 180,
-          "ammo": 6,
-          "stores": 0,
-          "water": 0
+          "fuel": 101,
+          "ammo": 3,
+          "stores": 15,
+          "water": 10
         }
       },
       "unit:it:iii-157-infantry-bn": {
@@ -3193,10 +3193,10 @@
           "heavy": 1
         },
         "cargo": {
-          "fuel": 305,
-          "ammo": 10,
+          "fuel": 174,
+          "ammo": 6,
           "stores": 0,
-          "water": 0
+          "water": 13
         }
       },
       "unit:it:iii-158-infantry-bn": {
@@ -3206,10 +3206,10 @@
           "heavy": 0
         },
         "cargo": {
-          "fuel": 180,
-          "ammo": 6,
+          "fuel": 101,
+          "ammo": 3,
           "stores": 0,
-          "water": 0
+          "water": 10
         }
       },
       "unit:it:iii-30-gaf-s-di-c-bn": {
@@ -3219,10 +3219,10 @@
           "heavy": 0
         },
         "cargo": {
-          "fuel": 60,
-          "ammo": 2,
-          "stores": 0,
-          "water": 0
+          "fuel": 33,
+          "ammo": 1,
+          "stores": 1,
+          "water": 6
         }
       },
       "unit:it:iii-31-gaf-s-di-c-bn": {
@@ -3232,10 +3232,10 @@
           "heavy": 0
         },
         "cargo": {
-          "fuel": 60,
-          "ammo": 2,
-          "stores": 0,
-          "water": 0
+          "fuel": 33,
+          "ammo": 1,
+          "stores": 5,
+          "water": 6
         }
       },
       "unit:it:iii-libyan-mtr-bn": {
@@ -3245,10 +3245,10 @@
           "heavy": 1
         },
         "cargo": {
-          "fuel": 245,
-          "ammo": 8,
+          "fuel": 139,
+          "ammo": 5,
           "stores": 0,
-          "water": 0
+          "water": 10
         }
       },
       "unit:it:iim-tank-bn": {
@@ -3258,10 +3258,10 @@
           "heavy": 0
         },
         "cargo": {
-          "fuel": 120,
-          "ammo": 4,
+          "fuel": 57,
+          "ammo": 2,
           "stores": 0,
-          "water": 0
+          "water": 25
         }
       },
       "unit:it:im-tank-bn": {
@@ -3271,10 +3271,10 @@
           "heavy": 0
         },
         "cargo": {
-          "fuel": 145,
-          "ammo": 5,
-          "stores": 0,
-          "water": 0
+          "fuel": 71,
+          "ammo": 2,
+          "stores": 2,
+          "water": 28
         }
       },
       "unit:it:ix-libyan-bn": {
@@ -3284,10 +3284,10 @@
           "heavy": 0
         },
         "cargo": {
-          "fuel": 120,
-          "ammo": 4,
+          "fuel": 67,
+          "ammo": 2,
           "stores": 0,
-          "water": 0
+          "water": 7
         }
       },
       "unit:it:ixl-tank-bn": {
@@ -3297,10 +3297,10 @@
           "heavy": 0
         },
         "cargo": {
-          "fuel": 85,
-          "ammo": 3,
+          "fuel": 33,
+          "ammo": 1,
           "stores": 0,
-          "water": 0
+          "water": 31
         }
       },
       "unit:it:libyan-parachute-regt-hq": {
@@ -3310,10 +3310,10 @@
           "heavy": 0
         },
         "cargo": {
-          "fuel": 120,
-          "ammo": 4,
-          "stores": 0,
-          "water": 0
+          "fuel": 89,
+          "ammo": 3,
+          "stores": 3,
+          "water": 7
         }
       },
       "unit:it:libyan-tank-command-hq": {
@@ -3323,10 +3323,10 @@
           "heavy": 0
         },
         "cargo": {
-          "fuel": 60,
-          "ammo": 2,
-          "stores": 0,
-          "water": 0
+          "fuel": 37,
+          "ammo": 1,
+          "stores": 4,
+          "water": 6
         }
       },
       "unit:it:lxiiil-tank-bn": {
@@ -3336,10 +3336,10 @@
           "heavy": 0
         },
         "cargo": {
-          "fuel": 180,
-          "ammo": 6,
-          "stores": 0,
-          "water": 0
+          "fuel": 89,
+          "ammo": 3,
+          "stores": 2,
+          "water": 33
         }
       },
       "unit:it:lxiil-tank-bn": {
@@ -3349,10 +3349,10 @@
           "heavy": 0
         },
         "cargo": {
-          "fuel": 180,
-          "ammo": 6,
-          "stores": 0,
-          "water": 0
+          "fuel": 89,
+          "ammo": 3,
+          "stores": 15,
+          "water": 33
         }
       },
       "unit:it:lxil-tank-bn": {
@@ -3362,10 +3362,10 @@
           "heavy": 0
         },
         "cargo": {
-          "fuel": 120,
-          "ammo": 4,
+          "fuel": 55,
+          "ammo": 2,
           "stores": 0,
-          "water": 0
+          "water": 31
         }
       },
       "unit:it:lxl-tank-bn": {
@@ -3375,10 +3375,10 @@
           "heavy": 0
         },
         "cargo": {
-          "fuel": 120,
-          "ammo": 4,
+          "fuel": 55,
+          "ammo": 2,
           "stores": 0,
-          "water": 0
+          "water": 31
         }
       },
       "unit:it:maletti-div-hq": {
@@ -3388,10 +3388,10 @@
           "heavy": 1
         },
         "cargo": {
-          "fuel": 245,
-          "ammo": 8,
+          "fuel": 198,
+          "ammo": 7,
           "stores": 0,
-          "water": 0
+          "water": 10
         }
       },
       "unit:it:sahara-machinegun-bn": {
@@ -3401,10 +3401,10 @@
           "heavy": 0
         },
         "cargo": {
-          "fuel": 25,
-          "ammo": 1,
-          "stores": 0,
-          "water": 0
+          "fuel": 12,
+          "ammo": 0,
+          "stores": 2,
+          "water": 4
         }
       },
       "unit:it:sahara-mtr-machinegun-coy": {
@@ -3414,10 +3414,10 @@
           "heavy": 0
         },
         "cargo": {
-          "fuel": 25,
-          "ammo": 1,
-          "stores": 0,
-          "water": 0
+          "fuel": 12,
+          "ammo": 0,
+          "stores": 2,
+          "water": 4
         }
       },
       "unit:it:saharan-detachment-hq": {
@@ -3427,10 +3427,10 @@
           "heavy": 0
         },
         "cargo": {
-          "fuel": 25,
-          "ammo": 1,
-          "stores": 0,
-          "water": 0
+          "fuel": 12,
+          "ammo": 0,
+          "stores": 1,
+          "water": 4
         }
       },
       "unit:it:sahariano-camel-regt-hq": {
@@ -3440,10 +3440,10 @@
           "heavy": 0
         },
         "cargo": {
-          "fuel": 145,
-          "ammo": 5,
+          "fuel": 109,
+          "ammo": 4,
           "stores": 0,
-          "water": 0
+          "water": 10
         }
       },
       "unit:it:trivioli-2nd-regt-hq": {
@@ -3453,10 +3453,10 @@
           "heavy": 0
         },
         "cargo": {
-          "fuel": 120,
-          "ammo": 4,
-          "stores": 0,
-          "water": 0
+          "fuel": 89,
+          "ammo": 3,
+          "stores": 3,
+          "water": 9
         }
       },
       "unit:it:v-coastal-defense-arty-group": {
@@ -3466,10 +3466,10 @@
           "heavy": 0
         },
         "cargo": {
-          "fuel": 60,
-          "ammo": 2,
+          "fuel": 30,
+          "ammo": 1,
           "stores": 0,
-          "water": 0
+          "water": 12
         }
       },
       "unit:it:v-libyan-mtr-bn": {
@@ -3479,10 +3479,10 @@
           "heavy": 1
         },
         "cargo": {
-          "fuel": 245,
-          "ammo": 8,
+          "fuel": 139,
+          "ammo": 5,
           "stores": 0,
-          "water": 0
+          "water": 10
         }
       },
       "unit:it:vec-machinegun-bn": {
@@ -3492,10 +3492,10 @@
           "heavy": 0
         },
         "cargo": {
-          "fuel": 60,
-          "ammo": 2,
+          "fuel": 33,
+          "ammo": 1,
           "stores": 0,
-          "water": 0
+          "water": 6
         }
       },
       "unit:it:vi-libyan-bn": {
@@ -3505,10 +3505,10 @@
           "heavy": 0
         },
         "cargo": {
-          "fuel": 145,
-          "ammo": 5,
+          "fuel": 80,
+          "ammo": 3,
           "stores": 0,
-          "water": 0
+          "water": 10
         }
       },
       "unit:it:vii-libyan-bn": {
@@ -3518,10 +3518,10 @@
           "heavy": 0
         },
         "cargo": {
-          "fuel": 110,
-          "ammo": 4,
+          "fuel": 60,
+          "ammo": 2,
           "stores": 0,
-          "water": 0
+          "water": 10
         }
       },
       "unit:it:viii-libyan-bn": {
@@ -3531,10 +3531,10 @@
           "heavy": 0
         },
         "cargo": {
-          "fuel": 145,
-          "ammo": 5,
+          "fuel": 80,
+          "ammo": 3,
           "stores": 0,
-          "water": 0
+          "water": 10
         }
       },
       "unit:it:x-libyan-bn": {
@@ -3544,10 +3544,10 @@
           "heavy": 0
         },
         "cargo": {
-          "fuel": 85,
-          "ammo": 3,
+          "fuel": 46,
+          "ammo": 1,
           "stores": 0,
-          "water": 0
+          "water": 7
         }
       },
       "unit:it:xi-libyan-bn": {
@@ -3557,10 +3557,10 @@
           "heavy": 0
         },
         "cargo": {
-          "fuel": 85,
-          "ammo": 3,
+          "fuel": 46,
+          "ammo": 1,
           "stores": 0,
-          "water": 0
+          "water": 7
         }
       },
       "unit:it:xii-libyan-bn": {
@@ -3570,10 +3570,10 @@
           "heavy": 0
         },
         "cargo": {
-          "fuel": 85,
-          "ammo": 3,
+          "fuel": 46,
+          "ammo": 1,
           "stores": 0,
-          "water": 0
+          "water": 7
         }
       },
       "unit:it:xiii-libyan-bn": {
@@ -3583,10 +3583,10 @@
           "heavy": 0
         },
         "cargo": {
-          "fuel": 85,
-          "ammo": 3,
-          "stores": 0,
-          "water": 0
+          "fuel": 46,
+          "ammo": 1,
+          "stores": 1,
+          "water": 7
         }
       },
       "unit:it:xiv-libyan-bn": {
@@ -3596,10 +3596,10 @@
           "heavy": 0
         },
         "cargo": {
-          "fuel": 110,
-          "ammo": 4,
+          "fuel": 60,
+          "ammo": 2,
           "stores": 0,
-          "water": 0
+          "water": 10
         }
       },
       "unit:it:xix-libyan-bn": {
@@ -3609,10 +3609,10 @@
           "heavy": 0
         },
         "cargo": {
-          "fuel": 145,
-          "ammo": 5,
+          "fuel": 80,
+          "ammo": 3,
           "stores": 0,
-          "water": 0
+          "water": 10
         }
       },
       "unit:it:xv-libyan-bn": {
@@ -3622,10 +3622,10 @@
           "heavy": 0
         },
         "cargo": {
-          "fuel": 110,
-          "ammo": 4,
-          "stores": 0,
-          "water": 0
+          "fuel": 60,
+          "ammo": 2,
+          "stores": 6,
+          "water": 10
         }
       },
       "unit:it:xvi-libyan-bn": {
@@ -3635,10 +3635,10 @@
           "heavy": 0
         },
         "cargo": {
-          "fuel": 85,
-          "ammo": 3,
-          "stores": 0,
-          "water": 0
+          "fuel": 46,
+          "ammo": 1,
+          "stores": 7,
+          "water": 7
         }
       },
       "unit:it:xvii-libyan-bn": {
@@ -3648,10 +3648,10 @@
           "heavy": 0
         },
         "cargo": {
-          "fuel": 145,
-          "ammo": 5,
-          "stores": 0,
-          "water": 0
+          "fuel": 80,
+          "ammo": 3,
+          "stores": 8,
+          "water": 10
         }
       },
       "unit:it:xxil-tank-bn": {
@@ -3661,10 +3661,10 @@
           "heavy": 2
         },
         "cargo": {
-          "fuel": 430,
-          "ammo": 14,
+          "fuel": 233,
+          "ammo": 8,
           "stores": 0,
-          "water": 0
+          "water": 38
         }
       },
       "unit:it:xxl-tank-bn": {
@@ -3674,100 +3674,100 @@
           "heavy": 0
         },
         "cargo": {
-          "fuel": 120,
-          "ammo": 4,
-          "stores": 0,
-          "water": 0
+          "fuel": 55,
+          "ammo": 2,
+          "stores": 10,
+          "water": 31
         }
       }
     },
     "dumps": {
       "supply:axis:1": {
-        "fuel": 2000,
+        "fuel": 1786,
         "ammo": 200,
-        "stores": 500,
+        "stores": 164,
         "water": 0
       },
       "supply:axis:2": {
-        "fuel": 1000,
+        "fuel": 893,
         "ammo": 100,
-        "stores": 200,
+        "stores": 0,
         "water": 0
       },
       "supply:axis:3": {
-        "fuel": 250,
+        "fuel": 224,
         "ammo": 100,
-        "stores": 100,
+        "stores": 48,
         "water": 0
       },
       "supply:axis:4": {
-        "fuel": 250,
+        "fuel": 224,
         "ammo": 0,
-        "stores": 50,
+        "stores": 2,
         "water": 0
       },
       "supply:axis:5": {
-        "fuel": 5000,
+        "fuel": 4465,
         "ammo": 250,
         "stores": 250,
         "water": 0
       },
       "supply:axis:6": {
-        "fuel": 1500,
+        "fuel": 1340,
         "ammo": 1000,
-        "stores": 1500,
-        "water": 200
+        "stores": 1488,
+        "water": 178
       },
       "supply:axis:7": {
-        "fuel": 1500,
+        "fuel": 1340,
         "ammo": 1000,
         "stores": 1000,
-        "water": 200
+        "water": 179
       },
       "supply:axis:8": {
-        "fuel": 50,
+        "fuel": 45,
         "ammo": 100,
         "stores": 50,
         "water": 0
       },
       "supply:cw:1": {
-        "fuel": 3000,
+        "fuel": 2594,
         "ammo": 1000,
-        "stores": 4000,
+        "stores": 3880,
         "water": 0
       },
       "supply:cw:2": {
-        "fuel": 500,
+        "fuel": 433,
         "ammo": 250,
-        "stores": 100,
+        "stores": 52,
         "water": 0
       },
       "supply:cw:3": {
-        "fuel": 750,
+        "fuel": 649,
         "ammo": 500,
-        "stores": 500,
+        "stores": 496,
         "water": 0
       }
     },
     "ledger": {
       "axis": {
         "received": {
-          "fuel": 64022,
-          "ammo": 6220,
-          "stores": 3650,
-          "water": 400
+          "fuel": 45409,
+          "ammo": 5548,
+          "stores": 6447,
+          "water": 12255
         },
         "spent": {
           "fuel": 0,
           "ammo": 0,
-          "stores": 0,
-          "water": 0
+          "stores": 1831,
+          "water": 208
         },
         "lost": {
-          "fuel": 0,
+          "fuel": 4381,
           "ammo": 0,
           "stores": 0,
-          "water": 0
+          "water": 1144
         },
         "captured": {
           "fuel": 0,
@@ -3784,22 +3784,22 @@
       },
       "cw": {
         "received": {
-          "fuel": 26530,
-          "ammo": 2981,
-          "stores": 4600,
-          "water": 0
+          "fuel": 18697,
+          "ammo": 2697,
+          "stores": 6277,
+          "water": 4455
         },
         "spent": {
           "fuel": 0,
           "ammo": 0,
-          "stores": 0,
-          "water": 0
+          "stores": 986,
+          "water": 70
         },
         "lost": {
-          "fuel": 0,
+          "fuel": 2331,
           "ammo": 0,
           "stores": 0,
-          "water": 0
+          "water": 540
         },
         "captured": {
           "fuel": 0,
@@ -3813,6 +3813,221 @@
           "stores": 0,
           "water": 0
         }
+      }
+    },
+    "water": {
+      "drunk": [
+        "unit:cw:1-6-rajrf",
+        "unit:cw:1-a-s",
+        "unit:cw:1-buffs",
+        "unit:cw:1-ches",
+        "unit:cw:1-dur-lt",
+        "unit:cw:1-essex",
+        "unit:cw:1-fr-mtr-marine",
+        "unit:cw:1-hamp",
+        "unit:cw:1-krrc",
+        "unit:cw:1-rfslr",
+        "unit:cw:1-rnf",
+        "unit:cw:1-sostff",
+        "unit:cw:1-wlch",
+        "unit:cw:16-aus-hq",
+        "unit:cw:17-aus-hq",
+        "unit:cw:18-nz",
+        "unit:cw:19-nz",
+        "unit:cw:2-1-aus",
+        "unit:cw:2-2-aus",
+        "unit:cw:2-3-aus",
+        "unit:cw:2-5-aus",
+        "unit:cw:2-6-aus",
+        "unit:cw:2-7-aus",
+        "unit:cw:2-cmrn",
+        "unit:cw:2-kor",
+        "unit:cw:2-leicst",
+        "unit:cw:2-qns",
+        "unit:cw:2-rflbde",
+        "unit:cw:2-sctgds",
+        "unit:cw:20-nz",
+        "unit:cw:27-nz",
+        "unit:cw:3-1-pjb",
+        "unit:cw:3-cldgds",
+        "unit:cw:4-6-rajrf",
+        "unit:cw:4-7-rajpt",
+        "unit:it:1-saharan-libyan-bn",
+        "unit:it:114th-infantry-bn",
+        "unit:it:116th-infantry-bn",
+        "unit:it:118th-infantry-bn",
+        "unit:it:119th-infantry-bn",
+        "unit:it:129th-infantry-bn",
+        "unit:it:133rd-infantry-bn",
+        "unit:it:146th-infantry-bn",
+        "unit:it:170th-infantry-bn",
+        "unit:it:176th-infantry-bn",
+        "unit:it:17th-infantry-bn",
+        "unit:it:1st-carabinieri-ccrr-bn",
+        "unit:it:1st-ccnn-div-hq",
+        "unit:it:1st-libyan-infantry-hq",
+        "unit:it:1st-libyan-parachute-bn",
+        "unit:it:1st-marine-bn",
+        "unit:it:2-saharan-libyan-bn",
+        "unit:it:201st-engineer-bn",
+        "unit:it:201st-machinegun-bn",
+        "unit:it:204th-engineer-bn",
+        "unit:it:204th-machinegun-bn",
+        "unit:it:2nd-libyan-infantry-hq",
+        "unit:it:2nd-marine-bn",
+        "unit:it:30th-gaf-s-di-c-hq",
+        "unit:it:31st-gaf-s-di-c-hq",
+        "unit:it:32nd-gaf-s-di-c-hq",
+        "unit:it:3rd-infantry-bn",
+        "unit:it:3rd-marine-bn",
+        "unit:it:4th-ccnn-div-hq",
+        "unit:it:5th-libyan-regt-hq",
+        "unit:it:62-engineer-bn",
+        "unit:it:62-machinegun-bn",
+        "unit:it:62nd-marmarica-div-hq",
+        "unit:it:63-engineer-bn",
+        "unit:it:63-machinegun-bn",
+        "unit:it:63rd-cirene-div-hq",
+        "unit:it:64th-catanzaro-div-hq",
+        "unit:it:64th-engineer-bn",
+        "unit:it:64th-machinegun-bn",
+        "unit:it:70th-infantry-bn",
+        "unit:it:i-115-infantry-bn",
+        "unit:it:i-116-infantry-bn",
+        "unit:it:i-141-infantry-bn",
+        "unit:it:i-142-infantry-bn",
+        "unit:it:i-157-infantry-bn",
+        "unit:it:i-158-infantry-bn",
+        "unit:it:i-30-gaf-s-di-c-bn",
+        "unit:it:i-31-gaf-s-di-c-bn",
+        "unit:it:i-32-gaf-s-di-c-bn",
+        "unit:it:i-libyan-mtr-bn",
+        "unit:it:i-libyan-mtr-regt-hq",
+        "unit:it:ii-115-infantry-bn",
+        "unit:it:ii-116-infantry-bn",
+        "unit:it:ii-141-infantry-bn",
+        "unit:it:ii-142-infantry-bn",
+        "unit:it:ii-157-infantry-bn",
+        "unit:it:ii-158-infantry-bn",
+        "unit:it:ii-30-gaf-s-di-c-bn",
+        "unit:it:ii-31-gaf-s-di-c-bn",
+        "unit:it:ii-32-gaf-s-di-c-bn",
+        "unit:it:ii-libyan-bn",
+        "unit:it:ii-libyan-coastal-defense-bn",
+        "unit:it:iii-115-infantry-bn",
+        "unit:it:iii-116-infantry-bn",
+        "unit:it:iii-141-infantry-bn",
+        "unit:it:iii-142-infantry-bn",
+        "unit:it:iii-157-infantry-bn",
+        "unit:it:iii-158-infantry-bn",
+        "unit:it:iii-30-gaf-s-di-c-bn",
+        "unit:it:iii-31-gaf-s-di-c-bn",
+        "unit:it:iii-32-gaf-s-di-c-bn",
+        "unit:it:iii-libyan-mtr-bn",
+        "unit:it:ix-libyan-bn",
+        "unit:it:libyan-parachute-regt-hq",
+        "unit:it:maletti-div-hq",
+        "unit:it:marine-regimental-hq",
+        "unit:it:sahara-machinegun-bn",
+        "unit:it:sahara-mtr-machinegun-coy",
+        "unit:it:saharan-detachment-hq",
+        "unit:it:sahariano-camel-regt-hq",
+        "unit:it:v-libyan-mtr-bn",
+        "unit:it:vec-machinegun-bn",
+        "unit:it:vi-libyan-bn",
+        "unit:it:vii-libyan-bn",
+        "unit:it:viii-ii-engineer-bn",
+        "unit:it:viii-libyan-bn",
+        "unit:it:x-libyan-bn",
+        "unit:it:xi-libyan-bn",
+        "unit:it:xii-libyan-bn",
+        "unit:it:xiii-libyan-bn",
+        "unit:it:xiv-libyan-bn",
+        "unit:it:xix-libyan-bn",
+        "unit:it:xv-libyan-bn",
+        "unit:it:xvi-libyan-bn",
+        "unit:it:xvii-libyan-bn",
+        "unit:it:xxxi-libyan-coast-def-bn"
+      ],
+      "open": true
+    },
+    "rations": {
+      "unfed": {
+        "unit:cw:1-rtr": 1,
+        "unit:cw:11-hus": 1,
+        "unit:cw:27-nz": 1,
+        "unit:cw:3-1-pjb": 1,
+        "unit:cw:3-rha": 1,
+        "unit:cw:4-6-rajrf": 1,
+        "unit:cw:4-7-rajpt": 1,
+        "unit:cw:4-nz-fld": 1,
+        "unit:cw:7-hus": 1,
+        "unit:cw:8-hus": 1,
+        "unit:it:1-saharan-libyan-bn": 1,
+        "unit:it:131st-artiglieri-bn": 1,
+        "unit:it:147th-artiglieri-bn": 1,
+        "unit:it:16th-gaf-s-di-c-arty-regt": 1,
+        "unit:it:1st-bn-1-arty-rgppmnto": 1,
+        "unit:it:1st-carabinieri-ccrr-bn": 1,
+        "unit:it:1st-libyan-parachute-bn": 1,
+        "unit:it:2-saharan-libyan-bn": 1,
+        "unit:it:201st-machinegun-bn": 1,
+        "unit:it:22nd-gaf-s-di-c-arty-regt": 1,
+        "unit:it:2nd-bn-24th-artiglieri": 1,
+        "unit:it:350th-gaf-s-di-c-arty-regt": 1,
+        "unit:it:3rd-bn-1-arty-rgppmnto": 1,
+        "unit:it:42nd-gaf-s-di-c-arty-regt": 1,
+        "unit:it:4th-bn-1-arty-rgppmnto": 1,
+        "unit:it:5th-bn-1st-artiglieri": 1,
+        "unit:it:6th-gaf-s-di-c-arty-regt": 1,
+        "unit:it:70th-infantry-bn": 1,
+        "unit:it:egug-garrison-bn": 1,
+        "unit:it:fort-maddalenna-garrison-bn": 1,
+        "unit:it:giariabub-oasis-anti-tank-coy": 1,
+        "unit:it:giariabub-oasis-artillery-bty": 1,
+        "unit:it:giariabub-oasis-infantry-bn": 1,
+        "unit:it:giariabub-oasis-mg-bn": 1,
+        "unit:it:giariabub-oasis-mtr-mg-bn": 1,
+        "unit:it:ii-116-infantry-bn": 1,
+        "unit:it:ii-141-infantry-bn": 1,
+        "unit:it:ii-142-infantry-bn": 1,
+        "unit:it:iii-115-infantry-bn": 1,
+        "unit:it:iii-116-infantry-bn": 1,
+        "unit:it:iii-141-infantry-bn": 1,
+        "unit:it:iii-142-infantry-bn": 1,
+        "unit:it:iii-157-infantry-bn": 1,
+        "unit:it:iii-158-infantry-bn": 1,
+        "unit:it:im-tank-bn": 1,
+        "unit:it:iv-coastal-def-arty-group": 1,
+        "unit:it:ixl-tank-bn": 1,
+        "unit:it:lxiiil-tank-bn": 1,
+        "unit:it:lxiil-tank-bn": 1,
+        "unit:it:mechili-garrison-bn": 1,
+        "unit:it:meharisiti-camel-cavalry": 1,
+        "unit:it:sahara-machinegun-bn": 1,
+        "unit:it:sahara-mtr-machinegun-coy": 1,
+        "unit:it:saharan-artillery-battery": 1,
+        "unit:it:sceferzen-oasis-garrison-bn": 1,
+        "unit:it:soluch-garrison-arty-regt": 1,
+        "unit:it:soluch-garrison-at-coy": 1,
+        "unit:it:v-libyan-mtr-bn": 1,
+        "unit:it:vi-libyan-bn": 1,
+        "unit:it:vii-libyan-bn": 1,
+        "unit:it:x-corps-artillery-regt": 1,
+        "unit:it:x-libyan-bn": 1,
+        "unit:it:xi-libyan-bn": 1,
+        "unit:it:xii-libyan-bn": 1,
+        "unit:it:xiii-libyan-bn": 1,
+        "unit:it:xiv-libyan-bn": 1,
+        "unit:it:xix-libyan-bn": 1,
+        "unit:it:xv-libyan-bn": 1,
+        "unit:it:xvi-libyan-bn": 1,
+        "unit:it:xvii-libyan-bn": 1,
+        "unit:it:xviii-libyan-bn": 1,
+        "unit:it:xxi-corps-artillery-regt": 1,
+        "unit:it:xxl-tank-bn": 1,
+        "unit:it:xxvi-corps-artillery-regt": 1,
+        "unit:it:xxxii-libyan-bn": 1
       }
     }
   },
@@ -4810,8 +5025,8 @@
       "cp_spent": 0.0,
       "cp_enemy_half": 0.0,
       "cohesion": {
-        "level": 0,
-        "dp_tally": 0
+        "level": -1,
+        "dp_tally": 1
       },
       "contact": false,
       "engaged": false
@@ -4883,8 +5098,8 @@
       "cp_spent": 0.0,
       "cp_enemy_half": 0.0,
       "cohesion": {
-        "level": 0,
-        "dp_tally": 0
+        "level": -1,
+        "dp_tally": 1
       },
       "contact": false,
       "engaged": false
@@ -5493,8 +5708,8 @@
       "cp_spent": 0.0,
       "cp_enemy_half": 0.0,
       "cohesion": {
-        "level": 0,
-        "dp_tally": 0
+        "level": -1,
+        "dp_tally": 1
       },
       "contact": false,
       "engaged": false
@@ -5518,8 +5733,8 @@
       "cp_spent": 0.0,
       "cp_enemy_half": 0.0,
       "cohesion": {
-        "level": 0,
-        "dp_tally": 0
+        "level": -1,
+        "dp_tally": 1
       },
       "contact": false,
       "engaged": false
@@ -5572,8 +5787,8 @@
       "cp_spent": 0.0,
       "cp_enemy_half": 0.0,
       "cohesion": {
-        "level": 0,
-        "dp_tally": 0
+        "level": -1,
+        "dp_tally": 1
       },
       "contact": false,
       "engaged": false
@@ -5627,8 +5842,8 @@
       "cp_spent": 0.0,
       "cp_enemy_half": 0.0,
       "cohesion": {
-        "level": 0,
-        "dp_tally": 0
+        "level": -1,
+        "dp_tally": 1
       },
       "contact": false,
       "engaged": false
@@ -5652,8 +5867,8 @@
       "cp_spent": 0.0,
       "cp_enemy_half": 0.0,
       "cohesion": {
-        "level": 0,
-        "dp_tally": 0
+        "level": -1,
+        "dp_tally": 1
       },
       "contact": false,
       "engaged": false
@@ -5706,8 +5921,8 @@
       "cp_spent": 0.0,
       "cp_enemy_half": 0.0,
       "cohesion": {
-        "level": 0,
-        "dp_tally": 0
+        "level": -1,
+        "dp_tally": 1
       },
       "contact": false,
       "engaged": false
@@ -5958,8 +6173,8 @@
       "cp_spent": 0.0,
       "cp_enemy_half": 0.0,
       "cohesion": {
-        "level": 0,
-        "dp_tally": 0
+        "level": -1,
+        "dp_tally": 1
       },
       "contact": false,
       "engaged": false
@@ -6135,8 +6350,8 @@
       "cp_spent": 0.0,
       "cp_enemy_half": 0.0,
       "cohesion": {
-        "level": 0,
-        "dp_tally": 0
+        "level": -1,
+        "dp_tally": 1
       },
       "contact": false,
       "engaged": false
@@ -6218,8 +6433,8 @@
       "cp_spent": 0.0,
       "cp_enemy_half": 0.0,
       "cohesion": {
-        "level": 0,
-        "dp_tally": 0
+        "level": -1,
+        "dp_tally": 1
       },
       "contact": false,
       "engaged": false
@@ -6495,8 +6710,8 @@
       "cp_spent": 0.0,
       "cp_enemy_half": 0.0,
       "cohesion": {
-        "level": 0,
-        "dp_tally": 0
+        "level": -1,
+        "dp_tally": 1
       },
       "contact": false,
       "engaged": false
@@ -6787,8 +7002,8 @@
       "cp_spent": 0.0,
       "cp_enemy_half": 0.0,
       "cohesion": {
-        "level": 0,
-        "dp_tally": 0
+        "level": -1,
+        "dp_tally": 1
       },
       "contact": false,
       "engaged": false
@@ -6929,8 +7144,8 @@
       "cp_spent": 0.0,
       "cp_enemy_half": 0.0,
       "cohesion": {
-        "level": 0,
-        "dp_tally": 0
+        "level": -1,
+        "dp_tally": 1
       },
       "contact": false,
       "engaged": false
@@ -7034,8 +7249,8 @@
       "cp_spent": 0.0,
       "cp_enemy_half": 0.0,
       "cohesion": {
-        "level": 0,
-        "dp_tally": 0
+        "level": -1,
+        "dp_tally": 1
       },
       "contact": false,
       "engaged": false
@@ -7059,8 +7274,8 @@
       "cp_spent": 0.0,
       "cp_enemy_half": 0.0,
       "cohesion": {
-        "level": 0,
-        "dp_tally": 0
+        "level": -1,
+        "dp_tally": 1
       },
       "contact": false,
       "engaged": false
@@ -7194,8 +7409,8 @@
       "cp_spent": 0.0,
       "cp_enemy_half": 0.0,
       "cohesion": {
-        "level": 0,
-        "dp_tally": 0
+        "level": -1,
+        "dp_tally": 1
       },
       "contact": false,
       "engaged": false
@@ -7337,8 +7552,8 @@
       "cp_spent": 0.0,
       "cp_enemy_half": 0.0,
       "cohesion": {
-        "level": 0,
-        "dp_tally": 0
+        "level": -1,
+        "dp_tally": 1
       },
       "contact": false,
       "engaged": false
@@ -7472,8 +7687,8 @@
       "cp_spent": 0.0,
       "cp_enemy_half": 0.0,
       "cohesion": {
-        "level": 0,
-        "dp_tally": 0
+        "level": -1,
+        "dp_tally": 1
       },
       "contact": false,
       "engaged": false
@@ -7849,8 +8064,8 @@
       "cp_spent": 0.0,
       "cp_enemy_half": 0.0,
       "cohesion": {
-        "level": 0,
-        "dp_tally": 0
+        "level": -1,
+        "dp_tally": 1
       },
       "contact": false,
       "engaged": false
@@ -8088,8 +8303,8 @@
       "cp_spent": 0.0,
       "cp_enemy_half": 0.0,
       "cohesion": {
-        "level": 0,
-        "dp_tally": 0
+        "level": -1,
+        "dp_tally": 1
       },
       "contact": false,
       "engaged": false
@@ -8451,8 +8666,8 @@
       "cp_spent": 0.0,
       "cp_enemy_half": 0.0,
       "cohesion": {
-        "level": 0,
-        "dp_tally": 0
+        "level": -1,
+        "dp_tally": 1
       },
       "contact": false,
       "engaged": false
@@ -8481,8 +8696,8 @@
       "cp_spent": 0.0,
       "cp_enemy_half": 0.0,
       "cohesion": {
-        "level": 0,
-        "dp_tally": 0
+        "level": -1,
+        "dp_tally": 1
       },
       "contact": false,
       "engaged": false
@@ -8624,8 +8839,8 @@
       "cp_spent": 0.0,
       "cp_enemy_half": 0.0,
       "cohesion": {
-        "level": 0,
-        "dp_tally": 0
+        "level": -1,
+        "dp_tally": 1
       },
       "contact": false,
       "engaged": false
@@ -8732,8 +8947,8 @@
       "cp_spent": 0.0,
       "cp_enemy_half": 0.0,
       "cohesion": {
-        "level": 0,
-        "dp_tally": 0
+        "level": -1,
+        "dp_tally": 1
       },
       "contact": false,
       "engaged": false
@@ -8928,8 +9143,8 @@
       "cp_spent": 0.0,
       "cp_enemy_half": 0.0,
       "cohesion": {
-        "level": 0,
-        "dp_tally": 0
+        "level": -1,
+        "dp_tally": 1
       },
       "contact": false,
       "engaged": false
@@ -9385,8 +9600,8 @@
       "cp_spent": 0.0,
       "cp_enemy_half": 0.0,
       "cohesion": {
-        "level": 0,
-        "dp_tally": 0
+        "level": -1,
+        "dp_tally": 1
       },
       "contact": false,
       "engaged": false
@@ -9410,8 +9625,8 @@
       "cp_spent": 0.0,
       "cp_enemy_half": 0.0,
       "cohesion": {
-        "level": 0,
-        "dp_tally": 0
+        "level": -1,
+        "dp_tally": 1
       },
       "contact": false,
       "engaged": false
@@ -9586,8 +9801,8 @@
       "cp_spent": 0.0,
       "cp_enemy_half": 0.0,
       "cohesion": {
-        "level": 0,
-        "dp_tally": 0
+        "level": -1,
+        "dp_tally": 1
       },
       "contact": false,
       "engaged": false
@@ -9610,8 +9825,8 @@
       "cp_spent": 0.0,
       "cp_enemy_half": 0.0,
       "cohesion": {
-        "level": 0,
-        "dp_tally": 0
+        "level": -1,
+        "dp_tally": 1
       },
       "contact": false,
       "engaged": false
@@ -9641,8 +9856,8 @@
       "cp_spent": 0.0,
       "cp_enemy_half": 0.0,
       "cohesion": {
-        "level": 0,
-        "dp_tally": 0
+        "level": -1,
+        "dp_tally": 1
       },
       "contact": false,
       "engaged": false
@@ -9672,8 +9887,8 @@
       "cp_spent": 0.0,
       "cp_enemy_half": 0.0,
       "cohesion": {
-        "level": 0,
-        "dp_tally": 0
+        "level": -1,
+        "dp_tally": 1
       },
       "contact": false,
       "engaged": false
@@ -9697,8 +9912,8 @@
       "cp_spent": 0.0,
       "cp_enemy_half": 0.0,
       "cohesion": {
-        "level": 0,
-        "dp_tally": 0
+        "level": -1,
+        "dp_tally": 1
       },
       "contact": false,
       "engaged": false
@@ -9722,8 +9937,8 @@
       "cp_spent": 0.0,
       "cp_enemy_half": 0.0,
       "cohesion": {
-        "level": 0,
-        "dp_tally": 0
+        "level": -1,
+        "dp_tally": 1
       },
       "contact": false,
       "engaged": false
@@ -9747,8 +9962,8 @@
       "cp_spent": 0.0,
       "cp_enemy_half": 0.0,
       "cohesion": {
-        "level": 0,
-        "dp_tally": 0
+        "level": -1,
+        "dp_tally": 1
       },
       "contact": false,
       "engaged": false
@@ -10075,8 +10290,8 @@
       "cp_spent": 0.0,
       "cp_enemy_half": 0.0,
       "cohesion": {
-        "level": 0,
-        "dp_tally": 0
+        "level": -1,
+        "dp_tally": 1
       },
       "contact": false,
       "engaged": false
@@ -10100,8 +10315,8 @@
       "cp_spent": 0.0,
       "cp_enemy_half": 0.0,
       "cohesion": {
-        "level": 0,
-        "dp_tally": 0
+        "level": -1,
+        "dp_tally": 1
       },
       "contact": false,
       "engaged": false
@@ -10125,8 +10340,8 @@
       "cp_spent": 0.0,
       "cp_enemy_half": 0.0,
       "cohesion": {
-        "level": 0,
-        "dp_tally": 0
+        "level": -1,
+        "dp_tally": 1
       },
       "contact": false,
       "engaged": false
@@ -10328,8 +10543,8 @@
       "cp_spent": 0.0,
       "cp_enemy_half": 0.0,
       "cohesion": {
-        "level": 0,
-        "dp_tally": 0
+        "level": -1,
+        "dp_tally": 1
       },
       "contact": false,
       "engaged": false
@@ -10353,8 +10568,8 @@
       "cp_spent": 0.0,
       "cp_enemy_half": 0.0,
       "cohesion": {
-        "level": 0,
-        "dp_tally": 0
+        "level": -1,
+        "dp_tally": 1
       },
       "contact": false,
       "engaged": false
@@ -10378,8 +10593,8 @@
       "cp_spent": 0.0,
       "cp_enemy_half": 0.0,
       "cohesion": {
-        "level": 0,
-        "dp_tally": 0
+        "level": -1,
+        "dp_tally": 1
       },
       "contact": false,
       "engaged": false
@@ -10403,8 +10618,8 @@
       "cp_spent": 0.0,
       "cp_enemy_half": 0.0,
       "cohesion": {
-        "level": 0,
-        "dp_tally": 0
+        "level": -1,
+        "dp_tally": 1
       },
       "contact": false,
       "engaged": false
@@ -10428,8 +10643,8 @@
       "cp_spent": 0.0,
       "cp_enemy_half": 0.0,
       "cohesion": {
-        "level": 0,
-        "dp_tally": 0
+        "level": -1,
+        "dp_tally": 1
       },
       "contact": false,
       "engaged": false
@@ -10453,8 +10668,8 @@
       "cp_spent": 0.0,
       "cp_enemy_half": 0.0,
       "cohesion": {
-        "level": 0,
-        "dp_tally": 0
+        "level": -1,
+        "dp_tally": 1
       },
       "contact": false,
       "engaged": false
@@ -10618,8 +10833,8 @@
       "cp_spent": 0.0,
       "cp_enemy_half": 0.0,
       "cohesion": {
-        "level": 0,
-        "dp_tally": 0
+        "level": -1,
+        "dp_tally": 1
       },
       "contact": false,
       "engaged": false
@@ -10649,8 +10864,8 @@
       "cp_spent": 0.0,
       "cp_enemy_half": 0.0,
       "cohesion": {
-        "level": 0,
-        "dp_tally": 0
+        "level": -1,
+        "dp_tally": 1
       },
       "contact": false,
       "engaged": false
@@ -10705,8 +10920,8 @@
       "cp_spent": 0.0,
       "cp_enemy_half": 0.0,
       "cohesion": {
-        "level": 0,
-        "dp_tally": 0
+        "level": -1,
+        "dp_tally": 1
       },
       "contact": false,
       "engaged": false
@@ -10790,8 +11005,8 @@
       "cp_spent": 0.0,
       "cp_enemy_half": 0.0,
       "cohesion": {
-        "level": 0,
-        "dp_tally": 0
+        "level": -1,
+        "dp_tally": 1
       },
       "contact": false,
       "engaged": false
@@ -10821,8 +11036,8 @@
       "cp_spent": 0.0,
       "cp_enemy_half": 0.0,
       "cohesion": {
-        "level": 0,
-        "dp_tally": 0
+        "level": -1,
+        "dp_tally": 1
       },
       "contact": false,
       "engaged": false
@@ -10956,8 +11171,8 @@
       "cp_spent": 0.0,
       "cp_enemy_half": 0.0,
       "cohesion": {
-        "level": 0,
-        "dp_tally": 0
+        "level": -1,
+        "dp_tally": 1
       },
       "contact": false,
       "engaged": false
@@ -10980,8 +11195,8 @@
       "cp_spent": 0.0,
       "cp_enemy_half": 0.0,
       "cohesion": {
-        "level": 0,
-        "dp_tally": 0
+        "level": -1,
+        "dp_tally": 1
       },
       "contact": false,
       "engaged": false
@@ -11005,8 +11220,8 @@
       "cp_spent": 0.0,
       "cp_enemy_half": 0.0,
       "cohesion": {
-        "level": 0,
-        "dp_tally": 0
+        "level": -1,
+        "dp_tally": 1
       },
       "contact": false,
       "engaged": false
@@ -11029,8 +11244,8 @@
       "cp_spent": 0.0,
       "cp_enemy_half": 0.0,
       "cohesion": {
-        "level": 0,
-        "dp_tally": 0
+        "level": -1,
+        "dp_tally": 1
       },
       "contact": false,
       "engaged": false
@@ -11063,8 +11278,8 @@
       "cp_spent": 0.0,
       "cp_enemy_half": 0.0,
       "cohesion": {
-        "level": 0,
-        "dp_tally": 0
+        "level": -1,
+        "dp_tally": 1
       },
       "contact": false,
       "engaged": false
@@ -11136,8 +11351,8 @@
       "cp_spent": 0.0,
       "cp_enemy_half": 0.0,
       "cohesion": {
-        "level": 0,
-        "dp_tally": 0
+        "level": -1,
+        "dp_tally": 1
       },
       "contact": false,
       "engaged": false
@@ -11166,8 +11381,8 @@
       "cp_spent": 0.0,
       "cp_enemy_half": 0.0,
       "cohesion": {
-        "level": 0,
-        "dp_tally": 0
+        "level": -1,
+        "dp_tally": 1
       },
       "contact": false,
       "engaged": false
@@ -11196,8 +11411,8 @@
       "cp_spent": 0.0,
       "cp_enemy_half": 0.0,
       "cohesion": {
-        "level": 0,
-        "dp_tally": 0
+        "level": -1,
+        "dp_tally": 1
       },
       "contact": false,
       "engaged": false
@@ -11314,8 +11529,8 @@
       "cp_spent": 0.0,
       "cp_enemy_half": 0.0,
       "cohesion": {
-        "level": 0,
-        "dp_tally": 0
+        "level": -1,
+        "dp_tally": 1
       },
       "contact": false,
       "engaged": false
@@ -11395,8 +11610,8 @@
       "cp_spent": 0.0,
       "cp_enemy_half": 0.0,
       "cohesion": {
-        "level": 0,
-        "dp_tally": 0
+        "level": -1,
+        "dp_tally": 1
       },
       "contact": false,
       "engaged": false
@@ -11420,8 +11635,8 @@
       "cp_spent": 0.0,
       "cp_enemy_half": 0.0,
       "cohesion": {
-        "level": 0,
-        "dp_tally": 0
+        "level": -1,
+        "dp_tally": 1
       },
       "contact": false,
       "engaged": false
@@ -11500,8 +11715,8 @@
       "cp_spent": 0.0,
       "cp_enemy_half": 0.0,
       "cohesion": {
-        "level": 0,
-        "dp_tally": 0
+        "level": -1,
+        "dp_tally": 1
       },
       "contact": false,
       "engaged": false
@@ -11525,8 +11740,8 @@
       "cp_spent": 0.0,
       "cp_enemy_half": 0.0,
       "cohesion": {
-        "level": 0,
-        "dp_tally": 0
+        "level": -1,
+        "dp_tally": 1
       },
       "contact": false,
       "engaged": false
@@ -11550,8 +11765,8 @@
       "cp_spent": 0.0,
       "cp_enemy_half": 0.0,
       "cohesion": {
-        "level": 0,
-        "dp_tally": 0
+        "level": -1,
+        "dp_tally": 1
       },
       "contact": false,
       "engaged": false
@@ -11575,8 +11790,8 @@
       "cp_spent": 0.0,
       "cp_enemy_half": 0.0,
       "cohesion": {
-        "level": 0,
-        "dp_tally": 0
+        "level": -1,
+        "dp_tally": 1
       },
       "contact": false,
       "engaged": false
@@ -11600,8 +11815,8 @@
       "cp_spent": 0.0,
       "cp_enemy_half": 0.0,
       "cohesion": {
-        "level": 0,
-        "dp_tally": 0
+        "level": -1,
+        "dp_tally": 1
       },
       "contact": false,
       "engaged": false
@@ -11625,8 +11840,8 @@
       "cp_spent": 0.0,
       "cp_enemy_half": 0.0,
       "cohesion": {
-        "level": 0,
-        "dp_tally": 0
+        "level": -1,
+        "dp_tally": 1
       },
       "contact": false,
       "engaged": false
@@ -11650,8 +11865,8 @@
       "cp_spent": 0.0,
       "cp_enemy_half": 0.0,
       "cohesion": {
-        "level": 0,
-        "dp_tally": 0
+        "level": -1,
+        "dp_tally": 1
       },
       "contact": false,
       "engaged": false
@@ -11675,8 +11890,8 @@
       "cp_spent": 0.0,
       "cp_enemy_half": 0.0,
       "cohesion": {
-        "level": 0,
-        "dp_tally": 0
+        "level": -1,
+        "dp_tally": 1
       },
       "contact": false,
       "engaged": false
@@ -11700,8 +11915,8 @@
       "cp_spent": 0.0,
       "cp_enemy_half": 0.0,
       "cohesion": {
-        "level": 0,
-        "dp_tally": 0
+        "level": -1,
+        "dp_tally": 1
       },
       "contact": false,
       "engaged": false
@@ -11725,8 +11940,8 @@
       "cp_spent": 0.0,
       "cp_enemy_half": 0.0,
       "cohesion": {
-        "level": 0,
-        "dp_tally": 0
+        "level": -1,
+        "dp_tally": 1
       },
       "contact": false,
       "engaged": false
@@ -11749,8 +11964,8 @@
       "cp_spent": 0.0,
       "cp_enemy_half": 0.0,
       "cohesion": {
-        "level": 0,
-        "dp_tally": 0
+        "level": -1,
+        "dp_tally": 1
       },
       "contact": false,
       "engaged": false
@@ -11818,8 +12033,8 @@
       "cp_spent": 0.0,
       "cp_enemy_half": 0.0,
       "cohesion": {
-        "level": 0,
-        "dp_tally": 0
+        "level": -1,
+        "dp_tally": 1
       },
       "contact": false,
       "engaged": false
@@ -11948,8 +12163,8 @@
       "cp_spent": 0.0,
       "cp_enemy_half": 0.0,
       "cohesion": {
-        "level": 0,
-        "dp_tally": 0
+        "level": -1,
+        "dp_tally": 1
       },
       "contact": false,
       "engaged": false
@@ -11982,8 +12197,8 @@
       "cp_spent": 0.0,
       "cp_enemy_half": 0.0,
       "cohesion": {
-        "level": 0,
-        "dp_tally": 0
+        "level": -1,
+        "dp_tally": 1
       },
       "contact": false,
       "engaged": false
@@ -12031,8 +12246,8 @@
       "cp_spent": 0.0,
       "cp_enemy_half": 0.0,
       "cohesion": {
-        "level": 0,
-        "dp_tally": 0
+        "level": -1,
+        "dp_tally": 1
       },
       "contact": false,
       "engaged": false
@@ -12538,4 +12753,3 @@
     }
   ]
 }
-

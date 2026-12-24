@@ -79,3 +79,39 @@ test("phase C: trucks leave a unit as a convoy, and a dummy dump is laid out (53
   await panel.locator('[data-order="build-dump"]').click();
   await expect(log.filter({ hasText: `A dump is laid out in ${found!.hex}.` })).toHaveCount(1);
 });
+
+test("set-up: the starting load of a unit's trucks may be chosen (59.45)", async ({ page }) => {
+  await openStart(page);
+  await bothSides(page);
+  await page.getByTestId("scenario").selectOption("grazianis-offensive");
+  await page.getByTestId("logistics").check();
+  await page.getByTestId("new-game").click();
+  await page.locator("[data-stack]").first().waitFor();
+  const hex = await page.evaluate(() => {
+    const view: View = window.__cna.view();
+    for (const id of Object.keys(view.logistics?.lots ?? {})) {
+      const p = view.pieces[id];
+      if (p?.side === view.to_act && p.kind === "combat" && typeof p.location === "object" && "hex" in p.location) return p.location.hex;
+    }
+    return null;
+  });
+  expect(hex).not.toBeNull();
+  await clickHex(page, hex!);
+  const panel = page.getByTestId("logistics-panel");
+  for (const kind of ["fuel", "ammo", "stores", "water"]) await panel.getByTestId(`load-${kind}`).fill(kind === "water" ? "5" : "0");
+  await panel.locator('[data-order="load-trucks"]').click();
+  await expect(page.getByTestId("log-entries").locator("li.event").filter({ hasText: /trucks are loaded: water 5/ })).toHaveCount(1);
+});
+
+test("phase C: units may be allowed half rations (51.23)", async ({ page }) => {
+  await openFixture(page, "logistics-organisation");
+  const hex = await page.evaluate(() => {
+    const view: View = window.__cna.view();
+    const p = Object.values(view.pieces).find((p) => p.side === view.to_act && p.kind === "combat" && typeof p.location === "object" && "hex" in p.location);
+    return p && typeof p.location === "object" && "hex" in p.location ? p.location.hex : null;
+  });
+  expect(hex).not.toBeNull();
+  await clickHex(page, hex!);
+  await page.getByTestId("logistics-panel").locator('[data-order="set-rations"]').click();
+  await expect(page.getByTestId("log-entries").locator("li.event").filter({ hasText: /takes half rations when short/ }).first()).toBeVisible();
+});
