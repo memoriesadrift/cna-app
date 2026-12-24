@@ -411,7 +411,8 @@
             {/if}
           </li>
         {/each}
-        {#each air.flights.filter((f) => f.side === side && f.hex) as f, n (n)}
+        <!-- 39.31: a mission that has fought is not offered. -->
+        {#each air.flights.filter((f) => f.side === side && f.hex && !air.flights.some((g) => g.fought && g.side === side && g.squadron === f.squadron && g.hex === f.hex)) as f, n (n)}
           <li><label><input type="checkbox" value={`${f.squadron}|${f.hex}`} bind:group={aborting} /> Turn back {squadronName(f.squadron)}: {missionWords(f.mission)}</label></li>
         {/each}
       </ul>

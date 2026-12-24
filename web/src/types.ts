@@ -821,7 +821,7 @@ export interface AirView {
   /** The side's own combat tactics, if it has set any. */
   tactics?: Partial<Record<Side, AirTactics>>;
   /** The side's own missions in the air. */
-  flights: { side: Side; squadron: string; from: string; hex: HexId | null; mission: Mission; night: boolean; planes: number }[];
+  flights: { side: Side; squadron: string; from: string; hex: HexId | null; mission: Mission; night: boolean; planes: number; fought: boolean }[];
   /** The hexes the enemy's missions are bound for (34.71). */
   contacts: { side: Side; hex: HexId; night: boolean }[];
   /** The interceptions open to the side looking (40.27). */
