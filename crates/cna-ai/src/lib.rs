@@ -15,6 +15,7 @@ mod intel;
 mod map;
 mod movement;
 mod setup;
+mod supply;
 
 use cna_data::map::HexId;
 use cna_data::scenario::Side;
@@ -22,7 +23,7 @@ use cna_game::clock::{Clock, Phase, Segment};
 use cna_game::data::Data;
 use cna_game::event::{Event, Illegal};
 use cna_game::order::Order;
-use cna_game::piece::PieceKind;
+use cna_game::piece::{PieceId, PieceKind};
 use cna_game::state::{GameState, Pending};
 use std::collections::BTreeSet;
 
@@ -45,6 +46,8 @@ pub struct Ai {
     segment: Option<Clock>,
     /// Stacks (by hex) already given their chance to move in `segment`.
     handled: BTreeSet<HexId>,
+    /// Convoys already given their drive in `segment`.
+    driven: BTreeSet<PieceId>,
     distances: map::Distances,
 }
 
@@ -54,6 +57,7 @@ impl Ai {
             side,
             segment: None,
             handled: BTreeSet::new(),
+            driven: BTreeSet::new(),
             distances: map::Distances::default(),
         }
     }
@@ -101,12 +105,17 @@ impl Ai {
                     player_a: self.side,
                 },
             ),
-            Phase::Organisation => self.motorise(data, state),
+            Phase::Organisation => self
+                .handle_supplies(data, state)
+                .or_else(|| self.motorise(data, state)),
             Phase::MovementCombat => match state.clock.segment {
                 Some(Segment::Movement) => self.movement(data, state),
                 Some(Segment::CloseAssault) => self.assault(data, state),
                 _ => None,
             },
+            Phase::TruckConvoy if state.modules.logistics_game => self
+                .handle_supplies(data, state)
+                .or_else(|| self.drive_convoys(data, state)),
             Phase::TruckConvoy => self.convoy(data, state),
             _ => None,
         }

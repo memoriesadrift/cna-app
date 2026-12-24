@@ -26,8 +26,12 @@ fn play_with(
     let mut ais = [Ai::new(Side::Axis), Ai::new(Side::Cw)];
     let mut tally = BTreeMap::new();
     let mut seen = 0;
+    let mut recent = Vec::new();
     let mut at = None;
     for n in 0.. {
+        if n == LIMIT - 8 {
+            eprintln!("last orders: {tally:?} {recent:?}");
+        }
         assert!(n < LIMIT, "{slug}: stuck at {}", state.clock);
         let Some(side) = state.to_act() else { break };
         if state.pending.is_none() {
@@ -45,6 +49,9 @@ fn play_with(
             .act(&data, &mut state)
             .unwrap_or_else(|e| panic!("{slug}: {side} at {}: {e:?}", state.clock))
             .expect("the side to act acts");
+        if n >= LIMIT - 20 {
+            recent.push(format!("{:?}", m.order));
+        }
         let kind = match m.order {
             Order::Place { .. } => "place",
             Order::Move { .. } => "move",
@@ -107,16 +114,37 @@ fn operation_brevity_plays_out_thirty_times() {
     assert!(assaults > 0, "nobody ever attacked");
 }
 
-/// The Logistics Game, both sides the AI: it does not manage supply, but
-/// it always has a legal order and the game reaches its end with every
-/// point of supply accounted for.
+/// The Logistics Game, both sides the AI: it keeps its army supplied as
+/// far as its convoys reach, it always has a legal order, and the game
+/// reaches its end with every point of supply accounted for. What it
+/// cannot keep from starving is printed.
 #[test]
 fn the_logistics_game_plays_out() {
     let data = Data::load("grazianis-offensive").unwrap();
+    let started = std::time::Instant::now();
     let (state, tally) = play_with("grazianis-offensive", 7, usize::MAX, Modules::LOGISTICS);
-    eprintln!("{tally:?} at {}", state.clock);
+    let stages = f64::from(state.clock.game_turn) * 3.0;
+    eprintln!(
+        "{tally:?} at {}; {:.1} ms a stage",
+        state.clock,
+        started.elapsed().as_secs_f64() * 1000.0 / stages
+    );
     for side in [Side::Axis, Side::Cw] {
         eprintln!("{side}: {:?}", state.logistics.ledger.get(&side));
+        let units = state
+            .pieces
+            .values()
+            .filter(|p| p.side == side && p.toe > 0 && p.hex().is_some());
+        let (mut all, mut unfed, mut thirsty, mut dry_tanks) = (0, 0, 0, 0);
+        for p in units {
+            all += 1;
+            unfed += u32::from(state.logistics.rations.unfed.contains_key(&p.id));
+            thirsty += u32::from(state.logistics.water.thirst.contains_key(&p.id));
+            dry_tanks += u32::from(state.logistics.held.get(&p.id).is_some_and(|h| h.fuel == 0));
+        }
+        eprintln!(
+            "{side}: {all} units, {unfed} unfed, {thirsty} thirsty, {dry_tanks} with empty tanks"
+        );
     }
     assert!(state.is_over());
     assert!(tally.get("move").is_some_and(|&n| n > 0), "{tally:?}");
