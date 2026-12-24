@@ -67,11 +67,7 @@ fn reserve(data: &Data, state: &GameState, convoy: &PieceId) -> Stock {
 }
 
 /// Where each of `side`'s pieces of one kind stands.
-pub(crate) fn standing(
-    state: &GameState,
-    side: Side,
-    kind: PieceKind,
-) -> Vec<(PieceId, HexId)> {
+pub(crate) fn standing(state: &GameState, side: Side, kind: PieceKind) -> Vec<(PieceId, HexId)> {
     state
         .pieces
         .values()
