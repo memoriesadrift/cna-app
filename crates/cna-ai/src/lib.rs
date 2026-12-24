@@ -10,6 +10,7 @@
 //! the AI tries its preferences in turn and always ends on an answer that
 //! does nothing.
 
+mod air;
 mod combat;
 mod intel;
 mod map;
@@ -78,6 +79,7 @@ impl Ai {
             Some(Pending::ForcedRetreat { pieces, .. }) => {
                 self.forced_retreat(data, state, &pieces)
             }
+            Some(Pending::Air { step, .. }) => self.air(data, state, step),
             None => self.phase(data, state),
         };
         match chosen {

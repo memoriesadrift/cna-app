@@ -139,6 +139,8 @@ export type SealedStep = "gun-positions" | "barrage" | "assign-forces";
 export type RetreatReason = "assault-result" | "withheld" | "must-attack" | "rommel-alone" | "terrain";
 
 export type Pending =
+  /** A step of the Land Support Air Phase (`air_game`). */
+  | { air: { step: "missions" | "maintenance"; waiting: Side[] } }
   | { "set-up": { side: Side } }
   /** A side places its arriving units in their area before play goes on. */
   | { "place-arrivals": { side: Side } }
@@ -176,6 +178,7 @@ export interface Assignment {
 }
 
 export type Order =
+  | { air: AirOrder }
   | { place: { piece: PieceId; hex: HexId } }
   | { surrender: { hex: HexId; into: HexId; destroy?: boolean } }
   | { unplace: { piece: PieceId } }
@@ -331,6 +334,7 @@ export interface AssaultRoll {
 
 /** The 97 event variants of `cna_game::event::Event`, externally tagged. */
 export type Event =
+  | { air: AirEvent }
   | { "phase-started": { clock: Clock } }
   | { "phase-skipped": { clock: Clock } }
   | { "die-rolled": { purpose: string; value: number } }
@@ -559,6 +563,8 @@ export type SealedOptionsResult = { ok: SealedOptions } | { illegal: Illegal };
 /** `Game.view()`: the state minus `log` and `rng`, plus `to_act` and each piece's labels. */
 export interface View {
   scenario: string;
+  /** The Air Game, when it is on (`air_game`). */
+  air?: AirView;
   rules_commit: string;
   ruleset: Record<string, number>;
   clock: Clock;
@@ -687,3 +693,93 @@ export type WorkOptions = { [K in WorkItem]?: HexId[] } & {
   optional_left: number;
   may_pass: boolean;
 };
+
+// The Air Game (`air_game`): `AirOrder`, `AirEvent` and the `air` field of a view.
+
+export interface AirFacility {
+  id: string;
+  name: string;
+  side: Side;
+  kind: "airfield" | "landing-strip" | "flying-boat-basin" | "flying-boat-alighting-area";
+  hex: HexId | null;
+  level: number;
+}
+
+export interface AirPlanes {
+  type: string;
+  name: string;
+  class: "fighter" | "bomber";
+  range: number;
+  transfer_only: boolean;
+  bomb: number;
+  tac_air: number;
+  can: { strafe: boolean; bomb: boolean; recon: boolean };
+  facility: string;
+  total: number;
+  fuelled: number;
+  armed: number;
+  refitted: number;
+}
+
+export interface AirSquadron {
+  id: string;
+  side: Side;
+  nation: string;
+  ready: number;
+  full: number;
+  pilots: Record<string, number>;
+  sorties: number;
+  planes: AirPlanes[];
+  down: number;
+  lost: number;
+}
+
+export type BombTarget =
+  | { troops: { hex: HexId; units?: PieceId[] } }
+  | { trucks: { hex: HexId } }
+  | { dump: { hex: HexId } }
+  | { facility: { facility: string } }
+  | { fortification: { hex: HexId } }
+  | { ship: { ship: PieceId } };
+
+export type StrafeTarget = { infantry: { hex: HexId } } | { trucks: { hex: HexId } } | { dump: { hex: HexId } } | { aircraft: { facility: string } };
+
+export type Mission = { transfer: { to: string } } | { bomb: { target: BombTarget } } | { strafe: { target: StrafeTarget } } | { recon: { hex: HexId } };
+
+export interface Sortie {
+  squadron: string;
+  from: string;
+  count: number;
+  mission: Mission;
+}
+
+export type AirOrder =
+  | { base: { squadron: string; facility: string } }
+  | { pilots: { from: string; to: string; rating: number; count: number } }
+  | { fly: { sorties: Sortie[] } }
+  | { refuel: { squadron: string } }
+  | { arm: { squadron: string } }
+  | { refit: { squadron: string } }
+  | "maintain-all";
+
+export interface AirView {
+  facilities: AirFacility[];
+  squadrons: AirSquadron[];
+  sgsus: { id: string; side: Side; facility: string; squadron: string | null }[];
+  committed: Partial<Record<Side, Sortie[]>>;
+  pinned: PieceId[];
+  unconfirmed: Side[];
+}
+
+export type AirEvent =
+  | { based: { side: Side; squadron: string; facility: string } }
+  | { "set-up-confirmed": { side: Side } }
+  | { committed: { side: Side } }
+  | { transferred: { side: Side; squadron: string; from: string; to: string; planes: number } }
+  | { bombed: { side: Side; hex: HexId | null; target: string; points: number; reading: number; result: string } }
+  | { strafed: { side: Side; hex: HexId | null; target: string; points: number; reading: number; result: number } }
+  | { reconnoitred: { side: Side; hex: HexId; found: [string, number][] } }
+  | { serviced: { side: Side; squadron: string; service: "refuel" | "arm" | "refit"; planes: number; reading: number | null } }
+  | { "crash-landed": { side: Side; squadron: string; planes_saved: number; planes_lost: number; pilots_lost: number } }
+  | { "emergency-flight": { side: Side; facility: string; escaped: number; caught: number } }
+  | { overrun: { side: Side; facility: string } };

@@ -28,7 +28,7 @@
     /** The scenarios a new game can start. */
     scenarios: Scenario[];
     oncontinue: () => void;
-    onnew: (scenario: string, seed: number, human: Side | null) => void;
+    onnew: (scenario: string, seed: number, human: Side | null, air: boolean) => void;
     onload: (file: File) => void;
   } = $props();
 
@@ -37,6 +37,10 @@
   let scenario = $state(DEFAULT_SCENARIO);
   /** The player's side against the computer, or "both" for two at one screen. */
   let opponent: Side | "both" = $state("cw");
+
+  /** The unfinished Air Game: built for one scenario so far. */
+  let air = $state(false);
+  const airBuilt = $derived(scenario === "grazianis-offensive");
 
   function onfile(e: Event) {
     const input = e.currentTarget as HTMLInputElement;
@@ -72,8 +76,12 @@
         </select>
       </label>
     </p>
+    <p class="scenario">
+      <label><input type="checkbox" data-testid="air-game" bind:checked={air} disabled={!airBuilt} /> Air Game (unfinished)</label>
+      <span class="where">{airBuilt ? "Land support missions and maintenance only: no air combat, flak or strategic air war." : "Built only for Graziani's Offensive."}</span>
+    </p>
     <p class="new">
-      <button type="button" class:primary={!autosave} data-testid="new-game" disabled={seed === null} onclick={() => seed !== null && onnew(scenario, seed, opponent === "both" ? null : opponent)}>New game</button>
+      <button type="button" class:primary={!autosave} data-testid="new-game" disabled={seed === null} onclick={() => seed !== null && onnew(scenario, seed, opponent === "both" ? null : opponent, air && airBuilt)}>New game</button>
       <label>with seed <input type="text" inputmode="numeric" size="12" data-testid="seed" aria-label="Seed" bind:value={seedText} /></label>
       {#if seed === null}<span class="bad">a whole number, please</span>{/if}
     </p>

@@ -3,6 +3,7 @@
 
 use cna_ai::Ai;
 use cna_data::scenario::Side;
+use cna_game::air::AirOrder;
 use cna_game::data::Data;
 use cna_game::order::Order;
 use cna_game::state::{GameState, Modules};
@@ -96,4 +97,36 @@ fn operation_brevity_plays_out_thirty_times() {
     );
     assert_eq!(spread.values().sum::<usize>(), 30);
     assert!(assaults > 0, "nobody ever attacked");
+}
+
+/// With the Air Game on, both sides the AI: the game reaches its end and
+/// aircraft fly.
+#[test]
+fn grazianis_offensive_plays_out_with_the_air_game() {
+    let data = Data::load("grazianis-offensive").unwrap();
+    let mut modules = Modules::ALL;
+    modules.air_game = true;
+    for seed in [7, 8] {
+        let mut state = GameState::with_modules(&data, seed, modules).unwrap();
+        let mut ais = [Ai::new(Side::Axis), Ai::new(Side::Cw)];
+        let (mut raids, mut maintained) = (0, 0);
+        for n in 0.. {
+            assert!(n < LIMIT, "stuck at {}", state.clock);
+            let Some(side) = state.to_act() else { break };
+            let ai = &mut ais[usize::from(side == Side::Cw)];
+            let m = ai
+                .act(&data, &mut state)
+                .unwrap_or_else(|e| panic!("{side} at {}: {e:?}", state.clock))
+                .expect("the side to act acts");
+            match m.order {
+                Order::Air(AirOrder::Fly { ref sorties }) => raids += sorties.len(),
+                Order::Air(AirOrder::MaintainAll) => maintained += 1,
+                _ => {}
+            }
+        }
+        eprintln!("seed {seed}: {raids} raids, {maintained} maintenance orders");
+        assert!(state.is_over());
+        state.air_check().unwrap();
+        assert!(raids > 0 && maintained > 0);
+    }
 }

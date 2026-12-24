@@ -1,6 +1,7 @@
 // One English line per engine Event for the log panel (spec, *Log*).
 // Exhaustive: a new variant in `types.ts` fails `tsc` at the `never`.
 // Our own words, never the rulebook's.
+import { formatAirEvent } from "./air";
 import { itemName } from "./construction";
 import { PHASE_NAMES, SEGMENT_NAMES, sideName } from "./clock";
 import { laneName } from "./supply";
@@ -63,6 +64,7 @@ const count = (n: number | undefined, unit: string, withheld: string) => (n === 
 export const replacementName = (weapon: string) => (weapon.startsWith("captured ") ? weapon : `repaired ${weapon}`);
 
 export function formatEvent(e: Event, name: Namer = plain): string {
+  if (typeof e === "object" && "air" in e) return formatAirEvent(e.air);
   if (e === "set-up-complete") return "Set-up complete; play begins.";
   if (e === "rommel-recalled") return "Rommel is recalled to Germany for this Game-Turn.";
   if (e === "bizerta-opened") return "The Axis may now sail convoys to Bizerta (55.17).";

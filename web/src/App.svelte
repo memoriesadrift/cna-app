@@ -33,6 +33,7 @@
   import MarchPanel, { type March } from "./MarchPanel.svelte";
   import TowPanel, { type Tow, towable } from "./TowPanel.svelte";
   import PatrolPanel from "./PatrolPanel.svelte";
+  import AirPanel from "./AirPanel.svelte";
   import FleetPanel from "./FleetPanel.svelte";
   import WithdrawalPanel from "./WithdrawalPanel.svelte";
   import Ships from "./Ships.svelte";
@@ -612,8 +613,8 @@
     if (human) void computerTurn();
   }
 
-  function newGame(scenario: string, seed: number, side: Side | null) {
-    const e = LocalEngine.newGame(scenario, seed);
+  function newGame(scenario: string, seed: number, side: Side | null, air: boolean) {
+    const e = LocalEngine.newGame(scenario, seed, air);
     if (side) e.playAgainstComputer(side);
     void start(e);
   }
@@ -874,7 +875,10 @@
               send("pass");
             }}
           />
-          {#if view.pending}
+          {#if view.air}
+            <AirPanel {view} {hex} onorder={(o) => send(o)} />
+          {/if}
+          {#if view.pending && !("air" in view.pending)}
             <Pending {view} {ticked} {ontoggle} onorder={(o) => send(o)} {sealed} {reaches} pass={passPreview} />
           {/if}
           {/if}

@@ -65,8 +65,8 @@ export class LocalEngine implements Engine {
   }
 
   /** A new game of `scenario` (a slug from `scenarios()`). */
-  static newGame(scenario: string, seed: number): LocalEngine {
-    return new LocalEngine(Game.newGame(scenario, BigInt(seed)));
+  static newGame(scenario: string, seed: number, air = false): LocalEngine {
+    return new LocalEngine(air ? Game.newAirGame(scenario, BigInt(seed)) : Game.newGame(scenario, BigInt(seed)));
   }
 
   /** The scenarios a new game can start. */
