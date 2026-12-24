@@ -67,6 +67,31 @@ export function formatEvent(e: Event, name: Namer = plain): string {
   if (e === "set-up-complete") return "Set-up complete; play begins.";
   if (e === "rommel-recalled") return "Rommel is recalled to Germany for this Game-Turn.";
   if (e === "bizerta-opened") return "The Axis may now sail convoys to Bizerta (55.17).";
+  if ("convoy-allowance" in e) {
+    const d = e["convoy-allowance"];
+    return `${sideName(d.side)} convoys for Game-Turn ${d.turn}: up to ${d.tons} tons (die ${d.die}, 56.0).`;
+  }
+  if ("convoys-planned" in e) return `${sideName(e["convoys-planned"].side)} has planned its Game-Turn ${e["convoys-planned"].turn} convoys.`;
+  if ("convoy-cargo-bombed" in e) {
+    const d = e["convoy-cargo-bombed"];
+    return `Lane ${d.lane} convoy attacked: ${d.bomb_points} bomb points, reading ${d.reading}, ${d.percent}% sunk${d.lost ? ` (${stockText(d.lost)})` : ""}.`;
+  }
+  if ("cargo-landed" in e) {
+    const d = e["cargo-landed"];
+    return `Cargo lands at ${d.port}: ${stockText(d.stock)}${d.fuel_lost > 0 ? `; ${d.fuel_lost} fuel lost ashore (58.3)` : ""}.`;
+  }
+  if ("truck-points-lost" in e) return `${sideName(e["truck-points-lost"].side)} loses ${truckText(e["truck-points-lost"].trucks)} to wear, ${e["truck-points-lost"].percent}% of ${e["truck-points-lost"].of} (58.42).`;
+  if ("ship-loaded" in e) return `Coastal ship ${e["ship-loaded"].ship.toUpperCase()} loads ${e["ship-loaded"].points} ${e["ship-loaded"].supply} at ${e["ship-loaded"].port}.`;
+  if ("ship-sailed" in e) {
+    const d = e["ship-sailed"];
+    return `Coastal ship ${d.ship.toUpperCase()} sails for ${d.to}${d.left > 0 ? `, ${d.left} hexes to go` : " and arrives"}.`;
+  }
+  if ("ship-unloaded" in e) return `Coastal ship ${e["ship-unloaded"].ship.toUpperCase()} lands ${e["ship-unloaded"].points} ${e["ship-unloaded"].supply} at ${e["ship-unloaded"].port}.`;
+  if ("supply-shipped" in e) return `${e["supply-shipped"].points} ${e["supply-shipped"].supply} shipped from ${e["supply-shipped"].from} to ${e["supply-shipped"].to}.`;
+  if ("port-blocked" in e) return `${e["port-blocked"].port} is blocked to efficiency level ${e["port-blocked"].level}.`;
+  if ("port-cleared" in e) return `${e["port-cleared"].port} is cleared: efficiency level ${e["port-cleared"].level}.`;
+  if ("supply-railed" in e) return `${e["supply-railed"].points} ${e["supply-railed"].supply} railed from ${e["supply-railed"].from} to ${e["supply-railed"].to}.`;
+  if ("railway-hauls-water" in e) return "The railway hauls water this OpStage: nothing else moves by it (54.34).";
   if ("raider-spotted" in e) {
     const d = e["raider-spotted"];
     return `${name(d.piece)} entering ${d.hex} rolls ${d.roll} to stay unseen: ${d.eliminated ? "spotted and eliminated" : "not spotted"}.`;

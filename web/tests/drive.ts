@@ -87,7 +87,7 @@ export async function perform(page: Page, i: number, { order }: Logged, hexOf: (
     else await controls.locator('[data-order="pass"]').click();
     return;
   }
-  if (order === "end-segment" || order === "plan-chariot-raid") {
+  if (order === "end-segment" || order === "plan-chariot-raid" || order === "rail-water") {
     await controls.locator(`[data-order="${order}"]`).click();
     return;
   }

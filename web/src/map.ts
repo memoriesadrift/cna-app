@@ -21,6 +21,7 @@ const PLACE_BY_ID = new Map(PLACES.map((p) => [p.id, p]));
 
 export const HEX_IDS: HexId[] = HEXES.map((h) => h.id);
 /** The map end of the off-map road (8.8x): where `move-off-map` lands and leaves. */
+const PORT_HEXES = new Set(PLACES.filter((p) => p.port).flatMap((p) => p.hexes ?? [p.hex]));
 export const NOFILIA: HexId = PLACES.find((p) => p.id === "nofilia")!.hex;
 export const THEATRE_BOUNDS = bounds(HEX_IDS);
 /** The start view: sheets B–E, where Graziani is fought (spec, *Pan and zoom*). */
@@ -44,6 +45,9 @@ export function hexInfo(id: HexId): { terrain: string; coastal: boolean; settlem
   if (!h) throw new Error(`unknown hex ${id}`);
   return { terrain: h.terrain, coastal: h.coastal, settlement: h.settlement, place: PLACE_AT.get(id)?.name ?? null };
 }
+
+/** Whether `id` is a hex of a port (55.1x). */
+export const hasPort = (id: HexId) => PORT_HEXES.has(id);
 
 function hexSvg(h: Hex): string {
   const cls = `hex terrain-${h.terrain}${h.coastal ? " coastal" : ""}`;

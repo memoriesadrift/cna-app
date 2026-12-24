@@ -10,6 +10,7 @@
   import { label } from "./counters";
   import { pendingKind, pendingTitle, zocQuestion } from "./pending";
   import { passConsequence, retreatOrderWords } from "./sealed";
+  import ConvoyPanel from "./ConvoyPanel.svelte";
   import SealedPanel from "./SealedPanel.svelte";
   import type { PreviewResult, HexId, Illegal, Order, PieceId, Reach, SealedOptions, View } from "./types";
 
@@ -92,6 +93,8 @@
         <p class="count" data-testid="retreat-count">{reaches.length} hex{reaches.length === 1 ? "" : "es"} to retreat to for the {ticked.length} ticked.</p>
       {/if}
       <p class="buttons"><button type="button" data-order="pass" onclick={() => onorder("pass")}>Pass: no (more) retreat</button></p>
+    {:else if "convoy-plan" in pending}
+      <ConvoyPanel {view} {onorder} />
     {:else if "forced-retreat" in pending}
       {@const d = pending["forced-retreat"]}
       <p data-testid="retreat-order">{retreatOrderWords(d)}</p>

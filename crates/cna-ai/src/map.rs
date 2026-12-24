@@ -7,27 +7,47 @@ use std::collections::{HashMap, VecDeque};
 /// Farther than this counts as this far.
 pub const FAR: u16 = 80;
 
-#[derive(Debug, Default)]
-pub struct Distances(HashMap<HexId, HashMap<HexId, u16>>);
+/// The horizon for trucks, whose journeys run the length of the map.
+pub const ROAD_FAR: u16 = 400;
 
-impl Distances {
-    /// Steps from `from` to `to` without crossing sea, up to [`FAR`].
-    pub fn get(&mut self, data: &Data, from: &HexId, to: &HexId) -> u16 {
-        self.0
-            .entry(to.clone())
-            .or_insert_with(|| flood(data, to))
-            .get(from)
-            .copied()
-            .unwrap_or(FAR)
+#[derive(Debug)]
+pub struct Distances {
+    far: u16,
+    seen: HashMap<HexId, HashMap<HexId, u16>>,
+}
+
+impl Default for Distances {
+    fn default() -> Distances {
+        Distances::up_to(FAR)
     }
 }
 
-fn flood(data: &Data, start: &HexId) -> HashMap<HexId, u16> {
+impl Distances {
+    pub fn up_to(far: u16) -> Distances {
+        Distances {
+            far,
+            seen: HashMap::new(),
+        }
+    }
+
+    /// Steps from `from` to `to` without crossing sea, up to the horizon.
+    pub fn get(&mut self, data: &Data, from: &HexId, to: &HexId) -> u16 {
+        let far = self.far;
+        self.seen
+            .entry(to.clone())
+            .or_insert_with(|| flood(data, to, far))
+            .get(from)
+            .copied()
+            .unwrap_or(far)
+    }
+}
+
+fn flood(data: &Data, start: &HexId, far: u16) -> HashMap<HexId, u16> {
     let mut seen = HashMap::from([(start.clone(), 0)]);
     let mut queue = VecDeque::from([start.clone()]);
     while let Some(at) = queue.pop_front() {
         let steps = seen[&at] + 1;
-        if steps >= FAR {
+        if steps >= far {
             continue;
         }
         for next in data.map.neighbours(&at) {

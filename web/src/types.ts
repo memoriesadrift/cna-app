@@ -148,6 +148,8 @@ export type Pending =
   | { reaction: { side: Side; eligible: PieceId[] } }
   | { sealed: { step: SealedStep; waiting: Side[] } }
   | { "retreat-before-assault": { side: Side } }
+  /** Logistics Game: the Axis's cargo plan for a Game-Turn (56.2). */
+  | { "convoy-plan": { side: Side } }
   | {
       "forced-retreat": {
         side: Side;
@@ -177,7 +179,25 @@ export interface Assignment {
   close_assault?: Allocation[];
 }
 
+/** Cargo for one lane to land in one OpStage (56.25). */
+export interface Shipment {
+  stage: number;
+  lane: number;
+  cargo: Stock;
+}
+
+type Kind = "fuel" | "ammo" | "stores" | "water";
+
 export type Order =
+  | { "plan-convoys": { turn: number; shipments: Shipment[] } }
+  | { "load-ship": { ship: string; supply: Kind; points: number } }
+  | { "sail-ship": { ship: string; port: string } }
+  | { "unload-ship": { ship: string } }
+  | { "ship-supplies": { from: string; to: string; supply: Kind; points: number } }
+  | { "block-port": { piece: PieceId } }
+  | { "clear-port": { piece: PieceId } }
+  | { "rail-supplies": { from: HexId; to: HexId; supply: Kind; points: number } }
+  | "rail-water"
   | { place: { piece: PieceId; hex: HexId } }
   | { surrender: { hex: HexId; into: HexId; destroy?: boolean } }
   | { unplace: { piece: PieceId } }
@@ -346,6 +366,19 @@ export interface AssaultRoll {
 
 /** The 97 event variants of `cna_game::event::Event`, externally tagged. */
 export type Event =
+  | { "convoy-allowance": { side: Side; turn: number; die: number; tons: number } }
+  | { "convoys-planned": { side: Side; turn: number; shipments: Shipment[] } }
+  | { "convoy-cargo-bombed": { lane: number; bomb_points: number; reading: number; percent: number; lost?: Stock } }
+  | { "cargo-landed": { side: Side; port: string; dump: PieceId; stock: Stock; fuel_lost: number } }
+  | { "truck-points-lost": { side: Side; percent: number; of: number; trucks: TruckPoints } }
+  | { "ship-loaded": { side: Side; ship: string; port: string; supply: Kind; points: number } }
+  | { "ship-sailed": { side: Side; ship: string; to: string; left: number } }
+  | { "ship-unloaded": { side: Side; ship: string; port: string; supply: Kind; points: number } }
+  | { "supply-shipped": { side: Side; from: string; to: string; supply: Kind; points: number } }
+  | { "port-blocked": { port: string; level: number } }
+  | { "port-cleared": { port: string; level: number } }
+  | { "supply-railed": { side: Side; from: HexId; to: HexId; supply: Kind; points: number } }
+  | { "railway-hauls-water": { side: Side } }
   | { "phase-started": { clock: Clock } }
   | { "phase-skipped": { clock: Clock } }
   | { "die-rolled": { purpose: string; value: number } }
@@ -625,6 +658,10 @@ export interface View {
   motorisation?: Partial<Record<Side, Record<string, number>>>;
   /** The Logistics Game's supplies and trucks, the viewer's own (48.0); absent with the module off. */
   logistics?: LogisticsView;
+  /** Logistics Game, the planner's own: a cargo plan to start from (56.2). */
+  convoy_suggestion?: Shipment[];
+  /** Logistics Game, phase J: the railway's open hexes, railhead first. */
+  railway?: HexId[];
   /** Set-up: unattached motorisation points the viewer still places, each quota with the hexes it may go to (61.72, R-160). */
   motorisation_to_place?: Partial<Record<Side, { hexes: HexId[]; points: number }[]>>;
   /** Breakdown: broken-down vehicles by hex (21.4x), both sides', in the open. */

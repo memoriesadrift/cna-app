@@ -17,23 +17,36 @@ use cna_game::reach::Purpose;
 use cna_game::state::GameState;
 use std::collections::BTreeMap;
 
-/// Water first: its want bites soonest.
-const BY_NEED: [Supply; 4] = [Supply::Water, Supply::Stores, Supply::Fuel, Supply::Ammo];
+/// Stores first: an army starves where they are not, and water is mostly
+/// drawn on the spot.
+const BY_NEED: [Supply; 4] = [Supply::Stores, Supply::Water, Supply::Fuel, Supply::Ammo];
 /// A load worth driving somewhere.
 const WORTH_CARRYING: u32 = 20;
 /// The convoys an army would rather run: more of them reach more hexes.
-const CONVOYS: usize = 12;
+const CONVOYS: usize = 20;
 /// A convoy of fewer truck points than this is not worth splitting.
-const SPLIT_ABOVE: u32 = 30;
+const SPLIT_ABOVE: u32 = 20;
 /// Stores a dump costs to lay out (R-018).
 const DUMP_STORES: u32 = 10;
+/// Water a truck point's convoy keeps back for its own wheels (52.4x):
+/// several stages' worth.
+const WATER_PER_TRUCK: u32 = 8;
 
-fn total(s: Stock) -> u32 {
+pub(crate) fn total(s: Stock) -> u32 {
     SUPPLIES.iter().map(|k| s.get(*k)).sum()
 }
 
+/// What a convoy will not give away: enough to go on moving.
+fn reserve(data: &Data, state: &GameState, convoy: &PieceId) -> Stock {
+    Stock {
+        water: state.truck_points(convoy).total() * WATER_PER_TRUCK,
+        fuel: state.cargo_capacity(data, convoy, Supply::Fuel) / 8,
+        ..Stock::default()
+    }
+}
+
 /// Where each of `side`'s pieces of one kind stands.
-fn standing(
+pub(crate) fn standing(
     state: &GameState,
     side: cna_data::scenario::Side,
     kind: PieceKind,
@@ -58,16 +71,34 @@ impl Ai {
             .or_else(|| self.load(data, state))
     }
 
+    /// The month's cargo, as the engine suggests it from the army's needs
+    /// and each port's room (56.2).
+    pub(crate) fn plan_convoys(&mut self, data: &Data, state: &mut GameState) -> Option<Move> {
+        let &turn = state.logistics.sea.open.keys().next()?;
+        let shipments = state.suggested_convoys(data, turn);
+        attempt(
+            data,
+            state,
+            self.side,
+            Order::PlanConvoys { turn, shipments },
+        )
+    }
+
     /// Phase C: the biggest convoy gives half its trucks to a new one
     /// while there are too few.
     fn split_convoys(&mut self, data: &Data, state: &mut GameState) -> Option<Move> {
-        let convoys = standing(state, self.side, PieceKind::Convoy);
+        let convoys: Vec<PieceId> = state
+            .pieces
+            .values()
+            .filter(|p| p.side == self.side && p.kind == PieceKind::Convoy)
+            .map(|p| p.id.clone())
+            .collect();
         if state.clock.phase != Phase::Organisation || convoys.len() >= CONVOYS {
             return None;
         }
-        let (piece, _) = convoys
+        let piece = convoys
             .into_iter()
-            .max_by_key(|(id, _)| (state.truck_points(id).total(), id.clone()))?;
+            .max_by_key(|id| (state.truck_points(id).total(), id.clone()))?;
         let have = state.truck_points(&piece);
         if have.total() <= SPLIT_ABOVE {
             return None;
@@ -116,7 +147,11 @@ impl Ai {
     fn unload(&mut self, data: &Data, state: &mut GameState) -> Option<Move> {
         for (convoy, hex) in standing(state, self.side, PieceKind::Convoy) {
             let want = state.supply_wants(data, self.side, &hex);
-            let cargo = state.logistics.lots.get(&convoy).map(|l| l.cargo)?;
+            let mut cargo = state.logistics.lots.get(&convoy).map(|l| l.cargo)?;
+            let keep = reserve(data, state, &convoy);
+            for s in SUPPLIES {
+                *cargo.get_mut(s) = cargo.get(s).saturating_sub(keep.get(s));
+            }
             if !SUPPLIES.iter().any(|s| want.get(*s).min(cargo.get(*s)) > 0) {
                 continue;
             }
@@ -194,16 +229,29 @@ impl Ai {
                 .filter(|(_, h)| *h == hex)
                 .map(|(id, _)| id)
                 .collect();
-            for supply in BY_NEED {
-                if needed.get(supply) <= here.get(supply) {
+            let keep = reserve(data, state, &convoy);
+            let cargo = state.logistics.lots.get(&convoy)?.cargo;
+            // Its own water and fuel first, then all the stores there is
+            // room for, and the rest as it is wanted.
+            let loads = [
+                (Supply::Water, keep.water),
+                (Supply::Fuel, keep.fuel),
+                (Supply::Stores, u32::MAX),
+                (
+                    Supply::Ammo,
+                    needed
+                        .ammo
+                        .min(state.cargo_capacity(data, &convoy, Supply::Ammo) / 8),
+                ),
+            ];
+            for (supply, most) in loads {
+                let own = matches!(supply, Supply::Water | Supply::Fuel);
+                if !own && needed.get(supply) <= here.get(supply) {
                     continue;
                 }
-                let have = state.logistics.lots.get(&convoy)?.cargo.get(supply);
-                // A quarter of the room to each kind, so none crowds out.
-                let share = state.cargo_capacity(data, &convoy, supply) / 4;
-                let want = share.saturating_sub(have);
-                let room = state.cargo_room(data, &convoy, supply, want);
-                if room < WORTH_CARRYING.min(share).max(1) {
+                let want = most.saturating_sub(cargo.get(supply));
+                let room = state.cargo_room(data, &convoy, supply, want.min(100_000));
+                if room < WORTH_CARRYING {
                     continue;
                 }
                 let mut froms: Vec<(Source, u32)> = dumps
@@ -253,9 +301,8 @@ impl Ai {
             .collect()
     }
 
-    /// Phase H: each convoy with something somebody wants drives toward
-    /// the neediest hex within reach of its load; an empty one toward the
-    /// nearest dump with stock.
+    /// Phase H: a convoy with stores drives to where they are wanted
+    /// most for the distance; an empty one goes back to fill up.
     pub(crate) fn drive_convoys(&mut self, data: &Data, state: &mut GameState) -> Option<Move> {
         if self.segment.as_ref() != Some(&state.clock) {
             self.segment = Some(state.clock);
@@ -264,6 +311,18 @@ impl Ai {
         }
         let intel = Intel::gather(data, state, self.side);
         let mut short = self.shortages(data, state);
+        let hungry: BTreeMap<HexId, u32> = state
+            .logistics
+            .rations
+            .unfed
+            .keys()
+            .filter_map(|id| state.pieces.get(id))
+            .filter(|p| p.side == self.side)
+            .filter_map(|p| p.hex().cloned())
+            .fold(BTreeMap::new(), |mut m, h| {
+                *m.entry(h).or_default() += 1;
+                m
+            });
         for (convoy, at) in standing(state, self.side, PieceKind::Convoy) {
             if !self.driven.insert(convoy.clone()) {
                 continue;
@@ -273,41 +332,42 @@ impl Ai {
                 .lots
                 .get(&convoy)
                 .map_or_else(Stock::default, |l| l.cargo);
-            let useful = |want: &Stock| -> u32 {
-                SUPPLIES
-                    .iter()
-                    .map(|s| want.get(*s).min(cargo.get(*s)))
-                    .sum()
-            };
-            // Where its load is wanted: much of it, and near.
-            let goal = short
-                .iter()
-                .filter(|(_, w)| useful(w) >= WORTH_CARRYING)
-                .filter(|(h, _)| intel.threat(data, h) == 0.0)
-                .map(|(h, w)| {
-                    let d = self.distances.get(data, &at, h);
-                    (useful(w) / (8 + u32::from(d)), d, h.clone())
-                })
-                .max_by_key(|(score, d, h)| (*score, std::cmp::Reverse(*d), h.clone()))
-                .map(|(_, _, h)| h)
-                // Nothing to deliver: go and fill up.
-                .or_else(|| {
-                    standing(state, self.side, PieceKind::Dump)
-                        .into_iter()
-                        .filter(|(d, _)| {
-                            state
-                                .logistics
-                                .dumps
-                                .get(d)
-                                .is_some_and(|s| total(*s) >= 100)
+            let full = state.cargo_capacity(data, &convoy, Supply::Stores);
+            let loaded = cargo.stores >= WORTH_CARRYING.max(full / 8);
+            let delivery = loaded
+                .then(|| {
+                    short
+                        .iter()
+                        .filter(|(_, w)| w.stores > 0)
+                        .map(|(h, w)| {
+                            let d = self.roads.get(data, &at, h);
+                            let worth = w.stores.min(cargo.stores)
+                                * (1 + hungry.get(h).copied().unwrap_or(0));
+                            (worth * 100 / (8 + u32::from(d)), d, h.clone())
                         })
-                        .map(|(_, h)| (self.distances.get(data, &at, &h), h))
-                        .min()
-                        .map(|(_, h)| h)
-                });
+                        .max_by_key(|(score, d, h)| (*score, std::cmp::Reverse(*d), h.clone()))
+                        .map(|(_, _, h)| h)
+                })
+                .flatten();
+            // Nothing to deliver: go and fill up.
+            let goal = delivery.clone().or_else(|| {
+                standing(state, self.side, PieceKind::Dump)
+                    .into_iter()
+                    .filter_map(|(_, h)| {
+                        let spare = state.supply_surplus(data, self.side, &h).stores;
+                        (spare >= 100).then(|| {
+                            let d = self.roads.get(data, &at, &h);
+                            (spare.min(full) * 100 / (8 + u32::from(d)), d, h)
+                        })
+                    })
+                    .max_by_key(|(score, d, h)| (*score, std::cmp::Reverse(*d), h.clone()))
+                    .map(|(_, _, h)| h)
+            });
             let Some(goal) = goal else { continue };
-            // One convoy to a shortage is enough for this stage.
-            if let Some(want) = short.get_mut(&goal) {
+            // What this one brings, the next need not.
+            if delivery.is_some()
+                && let Some(want) = short.get_mut(&goal)
+            {
                 for s in SUPPLIES {
                     *want.get_mut(s) = want.get(s).saturating_sub(cargo.get(s));
                 }
@@ -319,16 +379,16 @@ impl Ai {
             let Ok(reaches) = state.reachable(data, self.side, &pieces, Purpose::Move) else {
                 continue;
             };
-            let now = self.distances.get(data, &at, &goal);
+            let now = self.roads.get(data, &at, &goal);
             let mut best: Vec<_> = reaches
                 .into_iter()
-                .filter(|r| r.dp == 0 && intel.threat(data, &r.hex) == 0.0)
-                .map(|r| (self.distances.get(data, &r.hex, &goal), r))
+                .filter(|r| r.dp == 0 && (r.hex == goal || intel.threat(data, &r.hex) == 0.0))
+                .map(|r| (self.roads.get(data, &r.hex, &goal), r))
                 .filter(|(d, _)| *d < now)
                 .collect();
             best.sort_by_key(|(d, r)| (*d, r.cp));
             // The farthest may cost more fuel or water than is to be had.
-            for (_, r) in best.into_iter().step_by(3).take(4) {
+            for (_, r) in best.into_iter().step_by(4).take(6) {
                 let order = Order::Move {
                     pieces: pieces.clone(),
                     path: r.path,

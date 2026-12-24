@@ -82,7 +82,7 @@
       </p>
       {#if logistics}
         <p class="where" data-testid="logistics-note">
-          Supply points in place of supply units: fuel, ammunition, water and stores from dumps and trucks in the unit's own hex, with truck convoys, breakdown, wells, supply dumps, evaporation and hunger to manage. Naval convoys, ports and production are not played yet, so nothing new arrives. The computer drives and unloads its convoys but not well: expect the Axis to go hungry.
+          Supply points in place of supply units: fuel, ammunition, water and stores from dumps and trucks in the unit's own hex, with truck convoys, breakdown, wells, supply dumps, evaporation and hunger to manage. The Axis plans its convoys, which land at ports of limited capacity; coastal ships, shipping between ports and the railway move supplies on. Production, replacements by convoy and the Air Game are not played yet. The computer manages its supply only roughly: expect many Axis units to go hungry.
         </p>
       {/if}
     {/if}

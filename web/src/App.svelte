@@ -39,6 +39,7 @@
   import { marchable } from "./prisoners";
   import StackPanel from "./StackPanel.svelte";
   import LogisticsPanel from "./LogisticsPanel.svelte";
+  import FreightPanel from "./FreightPanel.svelte";
   import Toast from "./Toast.svelte";
   import TopBar from "./TopBar.svelte";
   import { SIZE, centre } from "./geom";
@@ -890,6 +891,7 @@
           {#if purpose}
             <MovePanel {view} {purpose} {ticked} {reaches} {fuelSources} bind:fuelPick hovered={hover} refusal={reach.illegal} bind:assault {custom} {onMap} {offMap} {raid} {dumps} onsend={() => sendPath(custom)} onclear={() => (custom = [])} {onoffmap} onorder={(o) => send(o)} bind:railStops bind:stopping />
           {/if}
+          {#if view.logistics}<FreightPanel {view} onorder={(o) => send(o)} />{/if}
           {#if view.logistics && hex}<LogisticsPanel {view} {hex} bind:blowing onorder={(o) => send(o)} />{/if}
           <StackPanel {view} {hex} {ticked} {ontoggle} takeBack={placedNow} onorder={async (o) => {
             if ((await send(o)) && typeof o === "object" && "unplace" in o) {

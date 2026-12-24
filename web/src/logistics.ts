@@ -17,6 +17,11 @@ export interface TruckPoints {
 }
 
 export interface LogisticsView {
+  /** The viewer's own convoys, ships and port work (55, 56). */
+  sea?: {
+    open?: Record<string, { die: number; tons: number }>;
+    ships?: Record<string, { at: { port: string } | { sea: { to: string; left: number } }; cargo?: ["fuel" | "ammo" | "stores" | "water", number] }>;
+  };
   held?: Record<PieceId, { fuel?: number; ammo?: number }>;
   lots?: Record<PieceId, { trucks: TruckPoints; cargo?: Stock }>;
   dumps?: Record<PieceId, Stock>;

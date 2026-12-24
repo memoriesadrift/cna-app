@@ -11,6 +11,7 @@
 //! does nothing.
 
 mod combat;
+mod freight;
 mod intel;
 mod map;
 mod movement;
@@ -49,6 +50,12 @@ pub struct Ai {
     /// Convoys already given their drive in `segment`.
     driven: BTreeSet<PieceId>,
     distances: map::Distances,
+    /// The same, to the longer horizon of a truck's journey.
+    roads: map::Distances,
+    /// The OpStage whose freight orders `done` records.
+    stage: Option<(u8, u8)>,
+    /// Freight work already tried this OpStage.
+    done: BTreeSet<String>,
 }
 
 impl Ai {
@@ -59,6 +66,9 @@ impl Ai {
             handled: BTreeSet::new(),
             driven: BTreeSet::new(),
             distances: map::Distances::default(),
+            roads: map::Distances::up_to(map::ROAD_FAR),
+            stage: None,
+            done: BTreeSet::new(),
         }
     }
 
@@ -82,6 +92,7 @@ impl Ai {
             Some(Pending::ForcedRetreat { pieces, .. }) => {
                 self.forced_retreat(data, state, &pieces)
             }
+            Some(Pending::ConvoyPlan { .. }) => self.plan_convoys(data, state),
             None => self.phase(data, state),
         };
         match chosen {
@@ -107,6 +118,7 @@ impl Ai {
             ),
             Phase::Organisation => self
                 .handle_supplies(data, state)
+                .or_else(|| self.organise_freight(data, state))
                 .or_else(|| self.motorise(data, state)),
             Phase::MovementCombat => match state.clock.segment {
                 Some(Segment::Movement) => self.movement(data, state),
@@ -115,7 +127,9 @@ impl Ai {
             },
             Phase::TruckConvoy if state.modules.logistics_game => self
                 .handle_supplies(data, state)
+                .or_else(|| self.move_freight(data, state))
                 .or_else(|| self.drive_convoys(data, state)),
+            Phase::Rail if state.modules.logistics_game => self.rail_freight(data, state),
             Phase::TruckConvoy => self.convoy(data, state),
             _ => None,
         }

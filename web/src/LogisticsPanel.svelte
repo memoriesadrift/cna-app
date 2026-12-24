@@ -2,7 +2,7 @@
   // Trucks and dumps of the Logistics Game (53, 54), for the clicked hex:
   // the engine judges every order; this only offers what could make sense.
   import { label } from "./counters";
-  import { hexInfo } from "./map";
+  import { hasPort, hexInfo } from "./map";
   import { stockText, truckText, type SupplySource } from "./logistics";
   import type { HexId, Order, Piece, PieceId, View } from "./types";
 
@@ -49,6 +49,8 @@
   let drawer: PieceId = $state("");
   const dry = $derived(here.filter((p) => l.water?.thirst?.[p.id]));
   const eaters = $derived(here.filter(isUnit));
+  const harbour = $derived(hasPort(hex));
+  let docker: PieceId = $state("");
   const onHalf = $derived(eaters.filter((p) => l.rations?.half?.includes(p.id)));
   const setUp = $derived(!!view.pending && "set-up" in view.pending);
   const retreating = $derived(!!view.pending && "retreat-before-assault" in view.pending);
@@ -94,6 +96,14 @@
         <button type="button" data-order="draw-water" title="1 CP and a die (52.13)" onclick={() => onorder({ "draw-water": { piece: pick(drawer, drawers) } })}>Draw water</button>
         <button type="button" data-order="poison-well" title="1 CP; succeeds on a 1 (52.16)" onclick={() => onorder({ "poison-well": { piece: pick(drawer, drawers) } })}>Poison</button>
         {#if found?.poisoned}<button type="button" data-order="sweeten-well" title="5 CP; succeeds on 1 to 3 (52.17)" onclick={() => onorder({ "sweeten-well": { piece: pick(drawer, drawers) } })}>Sweeten</button>{/if}
+      </p>
+    {/if}
+    {#if organisation && !view.pending && eaters.length > 0 && harbour}
+      <p data-testid="harbour">
+        Harbour:
+        <select aria-label="Engineers in port" value={pick(docker, eaters)} onchange={(e) => (docker = e.currentTarget.value)}>{#each eaters as p (p.id)}<option value={p.id}>{nameOf(p)}</option>{/each}</select>
+        <button type="button" data-order="clear-port" title="Engineers win back a blocked level (55.26)" onclick={() => onorder({ "clear-port": { piece: pick(docker, eaters) } })}>Clear</button>
+        <button type="button" data-order="block-port" title="Engineers sink ships: one level (55.22)" onclick={() => onorder({ "block-port": { piece: pick(docker, eaters) } })}>Block</button>
       </p>
     {/if}
     {#if organisation && eaters.length > 0}

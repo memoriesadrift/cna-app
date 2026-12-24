@@ -117,12 +117,20 @@ fn operation_brevity_plays_out_thirty_times() {
 /// The Logistics Game, both sides the AI: it keeps its army supplied as
 /// far as its convoys reach, it always has a legal order, and the game
 /// reaches its end with every point of supply accounted for. What it
-/// cannot keep from starving is printed.
+/// cannot keep from starving is printed. `CNA_SEEDS=1,2` measures others.
 #[test]
 fn the_logistics_game_plays_out() {
+    let seeds = std::env::var("CNA_SEEDS").unwrap_or_else(|_| "7".into());
+    for seed in seeds.split(',') {
+        logistics_game(seed.parse().unwrap());
+    }
+}
+
+fn logistics_game(seed: u64) {
+    eprintln!("== seed {seed}");
     let data = Data::load("grazianis-offensive").unwrap();
     let started = std::time::Instant::now();
-    let (state, tally) = play_with("grazianis-offensive", 7, usize::MAX, Modules::LOGISTICS);
+    let (state, tally) = play_with("grazianis-offensive", seed, usize::MAX, Modules::LOGISTICS);
     let stages = f64::from(state.clock.game_turn) * 3.0;
     eprintln!(
         "{tally:?} at {}; {:.1} ms a stage",

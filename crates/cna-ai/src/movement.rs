@@ -112,12 +112,12 @@ impl Ai {
             let Ok(reaches) = state.reachable(data, self.side, &pieces, Purpose::Move) else {
                 continue;
             };
-            let here = self.value(data, intel, body, &body.hex);
+            let here = self.value(data, state, intel, body, &body.hex);
             let mut scored: Vec<(f32, Reach)> = reaches
                 .into_iter()
                 // Spending past the allowance disorganises (6.21).
                 .filter(|r| r.dp == 0)
-                .map(|r| (self.value(data, intel, body, &r.hex), r))
+                .map(|r| (self.value(data, state, intel, body, &r.hex), r))
                 .filter(|(v, _)| *v > here + WORTH)
                 .collect();
             scored.sort_by(|a, b| b.0.total_cmp(&a.0).then_with(|| a.1.cp.cmp(&b.1.cp)));
@@ -158,7 +158,14 @@ impl Ai {
 
     /// How good `hex` is for `body`: nearness to what is worth having,
     /// less the danger of ending outmatched beside the enemy.
-    fn value(&mut self, data: &Data, intel: &Intel, body: &Body, hex: &HexId) -> f32 {
+    fn value(
+        &mut self,
+        data: &Data,
+        state: &GameState,
+        intel: &Intel,
+        body: &Body,
+        hex: &HexId,
+    ) -> f32 {
         let mut pull: f32 = 0.0;
         for (goal, weight) in &intel.goals {
             let d = f32::from(self.distances.get(data, hex, goal));
@@ -175,7 +182,11 @@ impl Ai {
                 -6.0 * (1.0 - odds)
             };
         }
-        pull
+        let hungry = body
+            .pieces
+            .iter()
+            .any(|p| state.logistics.rations.unfed.contains_key(p));
+        pull + self.supply_pull_at(data, state, hungry, hex)
     }
 
     /// Phase H: a supply unit follows the nearest fighting stack, keeping
