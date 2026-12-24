@@ -3,7 +3,7 @@
 
 use cna_ai::Ai;
 use cna_data::scenario::Side;
-use cna_game::air::AirOrder;
+use cna_game::air::{AirOrder, Mission};
 use cna_game::data::Data;
 use cna_game::order::Order;
 use cna_game::state::{GameState, Modules};
@@ -110,6 +110,7 @@ fn grazianis_offensive_plays_out_with_the_air_game() {
         let mut state = GameState::with_modules(&data, seed, modules).unwrap();
         let mut ais = [Ai::new(Side::Axis), Ai::new(Side::Cw)];
         let (mut raids, mut maintained) = (0, 0);
+        let (mut patrols, mut answers) = (0, 0);
         for n in 0.. {
             assert!(n < LIMIT, "stuck at {}", state.clock);
             let Some(side) = state.to_act() else { break };
@@ -119,14 +120,25 @@ fn grazianis_offensive_plays_out_with_the_air_game() {
                 .unwrap_or_else(|e| panic!("{side} at {}: {e:?}", state.clock))
                 .expect("the side to act acts");
             match m.order {
-                Order::Air(AirOrder::Fly { ref sorties }) => raids += sorties.len(),
+                Order::Air(AirOrder::Fly { ref sorties }) => {
+                    for s in sorties {
+                        match s.mission {
+                            Mission::Cap { .. } => patrols += 1,
+                            _ => raids += 1,
+                        }
+                    }
+                }
+                Order::Air(AirOrder::Respond { .. } | AirOrder::Engage { .. }) => answers += 1,
                 Order::Air(AirOrder::MaintainAll) => maintained += 1,
                 _ => {}
             }
         }
-        eprintln!("seed {seed}: {raids} raids, {maintained} maintenance orders");
+        eprintln!(
+            "seed {seed}: {raids} raids, {patrols} patrols, {answers} answers, \
+             {maintained} maintenance orders"
+        );
         assert!(state.is_over());
         state.air_check().unwrap();
-        assert!(raids > 0 && maintained > 0);
+        assert!(raids > 0 && patrols > 0 && answers > 0 && maintained > 0);
     }
 }
