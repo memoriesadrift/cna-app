@@ -38,9 +38,20 @@
   /** The player's side against the computer, or "both" for two at one screen. */
   let opponent: Side | "both" = $state("cw");
 
-  /** The unfinished Air Game: built for one scenario so far. */
+  /** The unfinished Air Game: the scenarios whose air set-up is built. */
+  const AIR_BUILT = [
+    "grazianis-offensive",
+    "rommels-arrival",
+    "operation-crusader",
+    "the-last-chance",
+    "italian-campaign",
+    "desert-fox-campaign",
+    "short-campaign-game",
+    "the-long-retreat",
+    "campaign-game",
+  ];
   let air = $state(false);
-  const airBuilt = $derived(scenario === "grazianis-offensive");
+  const airBuilt = $derived(AIR_BUILT.includes(scenario));
 
   function onfile(e: Event) {
     const input = e.currentTarget as HTMLInputElement;
@@ -78,7 +89,7 @@
     </p>
     <p class="scenario">
       <label><input type="checkbox" data-testid="air-game" bind:checked={air} disabled={!airBuilt} /> Air Game (unfinished)</label>
-      <span class="where">{airBuilt ? "Land support, maintenance, air combat, flak and convoy bombing. No air reinforcements yet." : "Built only for Graziani's Offensive."}</span>
+      <span class="where">{airBuilt ? "Land support, maintenance, air combat, flak, convoy bombing and air reinforcements." : "Not built for this scenario: it has no air set-up."}</span>
     </p>
     <p class="new">
       <button type="button" class:primary={!autosave} data-testid="new-game" disabled={seed === null} onclick={() => seed !== null && onnew(scenario, seed, opponent === "both" ? null : opponent, air && airBuilt)}>New game</button>

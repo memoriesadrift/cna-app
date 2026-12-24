@@ -6,11 +6,11 @@ import type { View } from "../src/types.ts";
 import { tickExactly } from "./drive.ts";
 import { bothSides, clickHex, here, openFixture, openStart, throughCurtain } from "./helpers.ts";
 
-test("the Air Game is offered for Graziani's Offensive alone", async ({ page }) => {
+test("the Air Game is offered where a scenario has an air set-up", async ({ page }) => {
   await openStart(page);
   const box = page.getByTestId("air-game");
   await expect(box).toBeEnabled();
-  await page.getByTestId("scenario").selectOption("operation-crusader");
+  await page.getByTestId("scenario").selectOption("operation-brevity");
   await expect(box).toBeDisabled();
 });
 
@@ -24,6 +24,21 @@ test("a new game with it on lays out the air set-up", async ({ page }) => {
   await expect(panel.locator("li[data-squadron]").first()).toBeVisible();
   await expect(panel.locator('li[data-squadron^="air:cw:"]')).toHaveCount(0);
 });
+
+// Real scenarios with German bombers across the sea (43.1).
+for (const scenario of ["rommels-arrival", "operation-crusader", "the-last-chance"]) {
+  test(`${scenario} opens with the Air Game on`, async ({ page }) => {
+    await openStart(page);
+    await bothSides(page);
+    await page.getByTestId("scenario").selectOption(scenario);
+    await page.getByTestId("air-game").check();
+    await page.getByTestId("new-game").click();
+    const panel = page.getByTestId("air-panel");
+    await expect(panel).toContainText("Air Game (unfinished) · Axis");
+    await expect(panel.locator("li[data-squadron]").first()).toBeVisible();
+    await expect(panel.locator('li[data-squadron^="air:cw:"]')).toHaveCount(0);
+  });
+}
 
 test("each side commits its missions behind the curtain", async ({ page }) => {
   await openFixture(page, "air-missions");

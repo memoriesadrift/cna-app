@@ -13,8 +13,17 @@ use std::collections::BTreeMap;
 const LIMIT: usize = 20_000;
 
 fn play(slug: &str, seed: u64, stages: usize) -> (GameState, BTreeMap<&'static str, usize>) {
+    play_with(slug, seed, stages, Modules::ALL)
+}
+
+fn play_with(
+    slug: &str,
+    seed: u64,
+    stages: usize,
+    modules: Modules,
+) -> (GameState, BTreeMap<&'static str, usize>) {
     let data = Data::load(slug).unwrap();
-    let mut state = GameState::with_modules(&data, seed, Modules::ALL).unwrap();
+    let mut state = GameState::with_modules(&data, seed, modules).unwrap();
     let mut ais = [Ai::new(Side::Axis), Ai::new(Side::Cw)];
     let mut tally = BTreeMap::new();
     let mut seen = 0;
@@ -67,6 +76,20 @@ fn every_scenario_takes_the_ai_for_two_opstages() {
         let slug = name.strip_suffix(".json").unwrap();
         let (state, tally) = play(slug, 11, 2);
         eprintln!("{slug}: {tally:?} at {}", state.clock);
+    }
+}
+
+/// Every scenario the Air Game is built for, three Game-Turns of the
+/// computer against itself: no order of its own refused, nothing stuck.
+#[test]
+fn every_air_scenario_takes_the_ai_for_three_game_turns() {
+    let mut modules = Modules::ALL;
+    modules.air_game = true;
+    for slug in cna_game::air::SUPPORTED_SCENARIOS {
+        let started = std::time::Instant::now();
+        let (state, _) = play_with(slug, 11, 9, modules);
+        state.air_check().unwrap_or_else(|e| panic!("{slug}: {e}"));
+        eprintln!("{slug}: at {} after {:?}", state.clock, started.elapsed());
     }
 }
 
@@ -193,86 +216,46 @@ fn timing_per_opstage_with_and_without_the_air_game() {
     }
 }
 
-/// Graziani's gives the Axis nothing to raid Malta with, so a squadron is
-/// moved to Sicily by hand: the AI picks a level and, where the dice let
-/// anything fly, sends it at a Maltese field.
+/// Rommel's Arrival stands German bombers in Sicily (61.42, 43.1): the
+/// Axis computer raids Malta with them from its first strategic stages.
 #[test]
 fn the_axis_ai_raids_malta_from_sicily() {
-    use cna_game::air::{AirStep, BombTarget, Facility, Site};
-    use cna_game::state::Pending;
-    let data = Data::load("grazianis-offensive").unwrap();
+    use cna_game::air::BombTarget;
+    let data = Data::load("rommels-arrival").unwrap();
     let mut modules = Modules::ALL;
     modules.air_game = true;
     let mut raided = false;
-    for seed in 0..12 {
+    for seed in 0..6 {
         let mut state = GameState::with_modules(&data, seed, modules).unwrap();
         let mut ais = [Ai::new(Side::Axis), Ai::new(Side::Cw)];
         for n in 0.. {
             assert!(n < LIMIT, "stuck at {}", state.clock);
-            if matches!(
-                state.pending,
-                Some(Pending::Air {
-                    step: AirStep::Strategic,
-                    ..
-                })
-            ) {
+            if raided || state.clock.game_turn > data.scenario.start.game_turn + 1 {
                 break;
             }
-            let side = state.to_act().unwrap();
-            ais[usize::from(side == Side::Cw)]
-                .act(&data, &mut state)
-                .unwrap();
-        }
-        let air = state.air.as_mut().unwrap();
-        air.facilities.insert(
-            "sicily".into(),
-            Facility {
-                side: Side::Axis,
-                name: "Sicily".into(),
-                kind: cna_data::air::FacilityType::Airfield,
-                at: Site::Away("sicily".into()),
-                level: 12,
-                busy: Default::default(),
-            },
-        );
-        for a in air.aircraft.values_mut() {
-            if a.type_id == "aircraft:it:s-m-79-sparviero" {
-                a.facility = "sicily".into();
-                a.refitted = true;
-                a.fuelled = true;
-                a.armed = true;
-            }
-        }
-        while matches!(
-            state.pending,
-            Some(Pending::Air {
-                step: AirStep::Strategic | AirStep::Convoy,
-                ..
-            })
-        ) {
-            let side = state.to_act().unwrap();
+            let Some(side) = state.to_act() else { break };
             let m = ais[usize::from(side == Side::Cw)]
                 .act(&data, &mut state)
-                .unwrap()
-                .unwrap();
-            match m.order {
-                Order::Air(AirOrder::Plan { raid, .. }) if side == Side::Axis => {
-                    assert_eq!(raid, Some(1), "Graziani's allows level I only");
-                }
-                Order::Air(AirOrder::Fly { sorties }) if side == Side::Axis => {
-                    raided |= sorties.iter().any(|s| {
-                        matches!(
+                .unwrap_or_else(|e| panic!("{side} at {}: {e:?}", state.clock))
+                .expect("the side to act acts");
+            if let Order::Air(AirOrder::Fly { sorties }) = m.order
+                && side == Side::Axis
+            {
+                raided |= sorties.iter().any(|s| {
+                    s.from == "sicily"
+                        && matches!(
                             s.mission,
                             Mission::Bomb {
                                 target: BombTarget::Facility { .. }
                             }
                         )
-                    });
-                }
-                _ => {}
+                });
             }
         }
         state.air_check().unwrap();
+        if raided {
+            break;
+        }
     }
     assert!(raided);
 }
