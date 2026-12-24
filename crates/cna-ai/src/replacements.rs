@@ -41,7 +41,8 @@ impl Ai {
                 .iter()
                 .map(|(_, _, n)| n)
                 .sum();
-            let short = wanted.saturating_sub(state.replacements_coming(data, self.side, &option.name));
+            let short =
+                wanted.saturating_sub(state.replacements_coming(data, self.side, &option.name));
             let points = short.min(option.room);
             if points == 0 {
                 continue;
@@ -145,10 +146,7 @@ impl Ai {
 
     /// Repair phase: the squadrons try their destroyed tanks (22.62).
     pub(crate) fn squadron_repairs(&mut self, data: &Data, state: &mut GameState) -> Option<Move> {
-        let (squadron, weapon, _) = state
-            .squadron_repairs(data, self.side)
-            .into_iter()
-            .next()?;
+        let (squadron, weapon, _) = state.squadron_repairs(data, self.side).into_iter().next()?;
         let order = Order::SquadronRepair { squadron, weapon };
         attempt(data, state, self.side, order)
     }

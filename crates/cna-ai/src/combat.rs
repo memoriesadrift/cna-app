@@ -50,6 +50,8 @@ impl Ai {
                 continue;
             }
             let mut targets = f.targets.clone();
+            // Roads and railways are left alone: the guns are for troops.
+            targets.retain(|t| !["road:", "rail:"].iter().any(|p| t.as_str().starts_with(p)));
             targets.sort_by_key(|t| std::cmp::Reverse(reach[t]));
             for target in targets {
                 let points = f.ship_points.get(&target).copied().unwrap_or(f.points);

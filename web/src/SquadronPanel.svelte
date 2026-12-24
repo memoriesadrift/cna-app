@@ -14,7 +14,6 @@
   const squadrons = $derived((view.squadrons ?? []).filter((s) => s.side === view.to_act));
   let to: Record<number, number> = $state({});
   let tows: Record<string, number> = $state({});
-  let reserve: Record<number, string> = $state({});
 
   const hexOf = (s: (typeof squadrons)[number]): HexId | undefined => (typeof s.at === "object" && "hex" in s.at ? s.at.hex : undefined);
   const name = (s: (typeof squadrons)[number]) => `${s.side === "cw" ? "Tank Delivery Squadron" : "Mobile Tank Repair Squad"} ${s.id}`;

@@ -192,6 +192,9 @@ export interface Shipment {
 
 type Kind = "fuel" | "ammo" | "stores" | "water";
 
+export type RaidKind = "pipeline" | "airfield" | "convoy";
+export type WorkKind = "road" | "railway" | "tear-up-rail" | "pipeline" | "air-strip" | "airfield" | "air-level" | "repair-facility";
+
 export type Order =
   | { "plan-convoys": { turn: number; shipments: Shipment[] } }
   | { "schedule-trucks": { trucks: TruckPoints } }
@@ -259,6 +262,8 @@ export type Order =
   | { "move-squadron": { squadron: number; path: HexId[]; tow: { weapon: string; points: number; destroyed: boolean }[] } }
   | { "squadron-reserve": { squadron: number; name: string; points: number; load: boolean } }
   | { "squadron-repair": { squadron: number; weapon: string } }
+  | { raid: { piece: PieceId; hex: HexId; target: RaidKind } }
+  | { "start-work": { work: WorkKind; hex: HexId; builders: PieceId[] } }
   | { build: { item: BuildItem; hex: HexId; builders: PieceId[] } }
   | { "detail-guards": { piece: PieceId; points: number } }
   | { "release-guards": { piece: PieceId; points: number } }
@@ -555,16 +560,21 @@ export type Event =
   | { "prisoners-escaped": { side: Side; hex: HexId; rejoined: number; escapees: number } }
   | { "prisoners-freed": { side: Side; hex: HexId; points: number } }
   | { absorbed: { piece: PieceId; weapon: string; points: number; cp: number } }
-  | { replacements_planned: { side: Side; name: string; points: number; turn: number; port: string } }
-  | { replacements_arrived: { side: Side; hex: HexId; name: string; points: number; training: number } }
-  | { replacements_trained: { side: Side; hex: HexId; name: string; points: number } }
-  | { replacements_moved: { side: Side; path: HexId[]; name: string; points: number } }
-  | { production_rolled: { side: Side; turn: number; trucks: { light: number; medium: number; heavy: number }; infantry: number } }
-  | { production_trucks: { side: Side; hex: HexId; trucks: { light: number; medium: number; heavy: number } } }
-  | { squadron_moved: { side: Side; squadron: number; path: HexId[]; towed: number } }
-  | { squadron_reserve: { side: Side; squadron: number; name: string; points: number; load: boolean } }
-  | { squadron_repaired: { side: Side; squadron: number; hex: HexId; weapon: string; dice: number[]; repaired: number } }
-  | { squadron_eliminated: { side: Side; squadron: number; hex: HexId; returns: number } }
+  | { "replacements-planned": { side: Side; name: string; points: number; turn: number; port: string } }
+  | { "replacements-arrived": { side: Side; hex: HexId; name: string; points: number; training: number } }
+  | { "replacements-trained": { side: Side; hex: HexId; name: string; points: number } }
+  | { "replacements-moved": { side: Side; path: HexId[]; name: string; points: number } }
+  | { "production-rolled": { side: Side; turn: number; trucks: { light: number; medium: number; heavy: number }; infantry: number } }
+  | { "production-trucks": { side: Side; hex: HexId; trucks: { light: number; medium: number; heavy: number } } }
+  | { "target-raided": { side: Side; piece: PieceId; hex: HexId; target: RaidKind; roll: number; hit: boolean } }
+  | { "work-begun": { side: Side; work: WorkKind; hex: HexId } }
+  | { "work-ended": { side: Side; work: WorkKind; hex: HexId; built: boolean } }
+  | { "works-supplied": { side: Side; hex: HexId; stock: { fuel?: number; stores?: number } } }
+  | { "line-shelled": { side: Side; hex: HexId; rail: boolean; points: number; reading: number; cut: boolean } }
+  | { "squadron-moved": { side: Side; squadron: number; path: HexId[]; towed: number } }
+  | { "squadron-reserve": { side: Side; squadron: number; name: string; points: number; load: boolean } }
+  | { "squadron-repaired": { side: Side; squadron: number; hex: HexId; weapon: string; dice: number[]; repaired: number } }
+  | { "squadron-eliminated": { side: Side; squadron: number; hex: HexId; returns: number } }
   | { "loss-order-set": { piece: PieceId; weapons: string[] } }
   | { "broke-down": { piece: PieceId; weapon: string; reading: number; percent: number; points: number } }
   | { eliminated: { piece: PieceId } }
@@ -753,6 +763,8 @@ export interface View {
   squadrons?: { id: number; side: Side; at: Location; reserve?: Record<string, number>; returns?: number }[];
   squadron_moves?: [number, HexId[][]][];
   squadron_repairs?: [number, string, number][];
+  raid_options?: { piece: PieceId; hex: HexId; target: RaidKind }[];
+  building_options?: { work: WorkKind; hex: HexId; builders: PieceId[]; stores: number; fuel: number }[];
   production?: {
     lots?: { side: Side; nation: string; item: string; points: number; turn: number; stage: number; port: string; landed?: boolean }[];
     training?: { side: Side; hex: HexId; name: string; points: number; left: number }[];

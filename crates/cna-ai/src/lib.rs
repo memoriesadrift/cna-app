@@ -19,6 +19,7 @@ mod movement;
 mod replacements;
 mod setup;
 mod supply;
+mod works;
 
 use cna_data::map::HexId;
 use cna_data::scenario::Side;
@@ -123,9 +124,12 @@ impl Ai {
                 .handle_supplies(data, state)
                 .or_else(|| self.organise_freight(data, state))
                 .or_else(|| self.motorise(data, state))
-                .or_else(|| self.replacements(data, state)),
+                .or_else(|| self.replacements(data, state))
+                .or_else(|| self.build_works(data, state)),
             Phase::MovementCombat => match state.clock.segment {
-                Some(Segment::Movement) => self.movement(data, state),
+                Some(Segment::Movement) => self
+                    .raid(data, state)
+                    .or_else(|| self.movement(data, state)),
                 Some(Segment::CloseAssault) => self.assault(data, state),
                 _ => None,
             },
