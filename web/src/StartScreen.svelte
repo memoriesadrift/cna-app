@@ -95,18 +95,17 @@
     </p>
     {#if scenario !== NO_LOGISTICS}
       <p class="scenario">
-        <label><input type="checkbox" data-testid="logistics" bind:checked={logisticsTicked} disabled={air} /> Logistics Game (unfinished)</label>
-        {#if air}<span class="where">Not yet playable with the Air Game.</span>{/if}
+        <label><input type="checkbox" data-testid="logistics" bind:checked={logisticsTicked} /> Logistics Game (unfinished)</label>
       </p>
       {#if logistics}
         <p class="where" data-testid="logistics-note">
-          Supply points in place of supply units: fuel, ammunition, water and stores from dumps and trucks in the unit's own hex, with truck convoys, breakdown, wells, supply dumps, evaporation and hunger to manage. The Axis plans its convoys, which land at ports of limited capacity; coastal ships, shipping between ports and the railway move supplies on. Production, replacements by convoy and the Air Game are not played yet. The computer manages its supply only roughly: expect many Axis units to go hungry.
+          Supply points in place of supply units: fuel, ammunition, water and stores from dumps and trucks in the unit's own hex, with truck convoys, breakdown, wells, supply dumps, evaporation and hunger to manage. The Axis plans its convoys, which land at ports of limited capacity; coastal ships, shipping between ports and the railway move supplies on. Production, replacements by convoy are not played yet. The computer manages its supply only roughly: expect many Axis units to go hungry.
         </p>
       {/if}
     {/if}
     <p class="scenario">
-      <label><input type="checkbox" data-testid="air-game" bind:checked={airTicked} disabled={!airBuilt || logistics} /> Air Game (unfinished)</label>
-      <span class="where">{!airBuilt ? "Not built for this scenario: it has no air set-up." : logistics ? "Not yet playable with the Logistics Game." : "Land support, maintenance, air combat, flak, convoy bombing and air reinforcements."}</span>
+      <label><input type="checkbox" data-testid="air-game" bind:checked={airTicked} disabled={!airBuilt} /> Air Game (unfinished)</label>
+      <span class="where">{!airBuilt ? "Not built for this scenario: it has no air set-up." : logistics ? "With the Logistics Game, aircraft, ground crews and flak draw on its dumps and convoys." : "Land support, maintenance, air combat, flak, convoy bombing and air reinforcements."}</span>
     </p>
     <p class="new">
       <button type="button" class:primary={!autosave} data-testid="new-game" disabled={seed === null} onclick={() => seed !== null && onnew(scenario, seed, opponent === "both" ? null : opponent, logistics, air)}>New game</button>

@@ -36,9 +36,11 @@ The UI's online-play screens and `playwright.multiplayer.config.ts` expect the e
 
 ## The Air Game (unfinished)
 
-Tick "Air Game" on the start screen (off by default). It is offered for every scenario and campaign with an air set-up, which is all of them but Operation Brevity. It needs the abstract logistics, not the Logistics Game. What it does not do is listed in `vendor/engine/NOT_SIMULATED.md`, under *The Air Game*.
+Tick "Air Game" on the start screen (off by default). It is offered for every scenario and campaign with an air set-up, which is all of them but Operation Brevity. It runs with either the abstract logistics or the Logistics Game. What it does not do is listed in `vendor/engine/NOT_SIMULATED.md`, under *The Air Game* and *The two games together*.
 
 To try it: pick a scenario, choose "both" sides or one against the computer, tick the box. At set-up each side may rebase squadrons and move pilots before passing. In play the panel asks for missions, answers to the enemy's missions, maintenance, and at each OpStage's start the strategic stage (Malta raids, convoys).
+
+With the Logistics Game ticked too, aircraft fuel, bomb loads, ground crews and anti-aircraft ammunition come out of its dumps, the air strikes its convoys, ports, dumps and trucks, and the air panel shows what each facility has to draw on. Both games are unfinished. The computer keeps its airfields supplied only roughly.
 
 ## Licence
 

@@ -28,3 +28,11 @@ describe("the Air Game's later orders and events", () => {
     expect(formatAirEvent({ "shot-down": { side: "axis", aircraft: "aircraft:it:c-r-32", cause: "flak" } })).toBe("Axis c-r-32 brought down by flak.");
   });
 });
+
+describe("the two games together", () => {
+  it("words what was drawn and what a convoy lost, nil supplies left out", () => {
+    const stock = { fuel: 12, ammo: 3, stores: 0, water: 0 };
+    expect(formatAirEvent({ drawn: { side: "axis", facility: "A4829", stock } })).toBe("A4829 draws 12 Fuel, 3 Ammunition Points (38.0).");
+    expect(formatAirEvent({ "convoy-cargo-lost": { side: "axis", lane: 2, stock, trucks: { light: 1, medium: 1, heavy: 0 } } })).toContain("and 2 truck points (41.67).");
+  });
+});

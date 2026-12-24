@@ -389,3 +389,35 @@ test("the strategic stage: a squadron held, a lane reconnoitred, the convoy stag
   await page.getByTestId("air-pass").click();
   await expect(panel).toBeHidden();
 });
+
+// The two unfinished games together (33.0, 48.0).
+test("both can be ticked, and air supply comes from the Logistics stocks", async ({ page }) => {
+  await openStart(page);
+  await bothSides(page);
+  const air = page.getByTestId("air-game");
+  const logistics = page.getByTestId("logistics");
+  await logistics.check();
+  await air.check();
+  await expect(logistics).toBeChecked();
+  await expect(page.getByTestId("start")).toContainText("draw on its dumps and convoys");
+  await page.getByTestId("new-game").click();
+  const panel = page.getByTestId("air-panel");
+  await expect(panel).toContainText("Air Game (unfinished) · Axis");
+  const stocks = page.getByTestId("air-stocks");
+  await stocks.locator("summary").click();
+  await expect(stocks.locator("li[data-stock]").filter({ hasText: /Fuel \d+, Ammunition \d+/ }).first()).toBeVisible();
+  const listed = await stocks.locator("li[data-stock]").evaluateAll((ls) => ls.map((l) => l.getAttribute("data-stock")!));
+  const found = await page.evaluate((listed) => {
+    const view: View = window.__cna.view();
+    return {
+      theirs: view.air!.facilities.filter((f) => f.side !== "axis" && listed.includes(f.id)).length,
+      supplyUnits: Object.values(view.pieces).filter((p) => p.kind === "supply-unit").length,
+      depots: view.air!.depots.length,
+    };
+  }, listed);
+  // The panel lists the side's own only (hot-seat views hold both; a
+  // seated player's view is filtered by the engine), and §47 is off.
+  expect(found.theirs).toBe(0);
+  expect(found.supplyUnits).toBe(0);
+  expect(found.depots).toBe(0);
+});

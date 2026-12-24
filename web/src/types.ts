@@ -899,7 +899,18 @@ export interface AirTactics {
 /** A ground crew's standing order for when the enemy comes (35.12). */
 export type Fallback = "hold" | { to: HexId };
 
+/** What an air facility can draw on; null where there is no end of it. */
+export type AirStock = Record<"fuel" | "ammo" | "stores" | "water", number | null>;
+
 export interface AirView {
+  /** Played with the Logistics Game: §47's supplies are off. */
+  joint: boolean;
+  /** The side's own facilities' stocks (joint only); null for a base that never runs short. */
+  stocks: Record<string, AirStock | null>;
+  /** The Axis's own convoys at sea and their tonnage (joint only). */
+  at_sea: { lane: number; tons: number }[];
+  /** The side's ground crews left short this Operations Stage (35.14). */
+  unsupplied: string[];
   facilities: AirFacility[];
   squadrons: AirSquadron[];
   sgsus: { id: string; side: Side; facility: string; squadron: string | null; hex: HexId | null; moved: boolean; fallback: Fallback | null }[];
@@ -968,6 +979,12 @@ export type AirEvent =
   | { "convoy-sighted": { side: Side; lane: number; supply: number; depots: number; motorisation: number } }
   | { "convoy-struck": { side: Side; lane: number; bomb_points: number; reading: number; percent: number } }
   | { "convoy-lost": { side: Side; lane: number; supply: number; depots: number; motorisation: number } }
+  | { drawn: { side: Side; facility: string; stock: { fuel: number; ammo: number; stores: number; water: number } } }
+  | { unsupplied: { side: Side; sgsu: string } }
+  | { "trucks-destroyed": { side: Side; piece: PieceId; points: number } }
+  | { "convoy-weighed": { side: Side; lane: number; tons: number } }
+  | { "convoy-cargo-lost": { side: Side; lane: number; stock: { fuel: number; ammo: number; stores: number; water: number }; trucks: { light: number; medium: number; heavy: number } } }
+  | { "convoy-flak": { side: Side; lane: number; destroyed: number; aborted: number } }
   | { motorised: { side: Side; points: number; at: string } }
   | { "malta-level": { side: Side; level: number; dice: number; in_play: number; outside: number } }
   | { "malta-raided": { side: Side; facilities: string[] } }

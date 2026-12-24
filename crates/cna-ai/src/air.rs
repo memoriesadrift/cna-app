@@ -249,7 +249,10 @@ impl Ai {
             sorties: s.to_vec(),
         };
         // Its own cargo (the Axis), or what reconnaissance found.
-        let mut lanes: Vec<u8> = if self.side == Side::Axis {
+        let mut lanes: Vec<u8> = if self.side == Side::Axis && state.air_joint() {
+            // The Logistics convoys are the only ones at sea.
+            state.air_lanes_at_sea().into_iter().collect()
+        } else if self.side == Side::Axis {
             let mut own: Vec<_> = air
                 .convoys
                 .iter()

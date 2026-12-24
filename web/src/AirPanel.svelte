@@ -78,7 +78,7 @@
   const toFacility = $derived(kind === "transfer" || kind === "transport" || kind === "bomb-facility" || kind === "strafe-aircraft");
   const choices = $derived(kind === "transfer" || kind === "transport" ? own : enemy);
   /** What transports may take: infantry (42.3) and supply units (47.35). */
-  const troops = $derived(Object.values(view.pieces).filter((p) => p.side === side && (p.kind === "combat" || p.kind === "supply-unit" || p.kind === "dummy-supply-unit")));
+  const troops = $derived(Object.values(view.pieces).filter((p) => p.side === side && (p.kind === "combat" || (!air.joint && (p.kind === "supply-unit" || p.kind === "dummy-supply-unit")))));
 
   // The strategic air war (41.65): who is held for it, and the convoys.
   let held: string[] = $state([]);
@@ -209,7 +209,11 @@
       <p>Convoy stage: {side === "cw" ? "bomb the convoys your reconnaissance found, or cover your bombers" : "fly cover over your convoys"}. No aircraft based in Africa flies cover (41.63).</p>
       <p data-testid="air-convoys">
         {#if side === "axis"}
-          At sea: {air.convoys.map((c) => `${laneName(c.lane)} with ${c.supply} supply units, ${c.depots} depots, ${c.motorisation} motorisation`).join("; ") || "nothing"}.
+          {#if air.joint}
+            At sea: {air.at_sea.map((c) => `${laneName(c.lane)} with ${c.tons} tons`).join("; ") || "nothing"}.
+          {:else}
+            At sea: {air.convoys.map((c) => `${laneName(c.lane)} with ${c.supply} supply units, ${c.depots} depots, ${c.motorisation} motorisation`).join("; ") || "nothing"}.
+          {/if}
         {:else}
           Found: {air.found.map(laneName).join(", ") || "no convoy"}.
         {/if}
@@ -245,6 +249,29 @@
         {/each}
       </ul>
     </details>
+
+    {#if air.joint}
+      <details open={step === "maintenance" || step === "missions"} data-testid="air-stocks">
+        <summary>Supplies the facilities draw on (38.0)</summary>
+        <p>Each plane takes its fuel rating; arming takes an Ammunition Point a squadron and one a bomber load; a refit takes a Store Point.{setUp ? " What the scenario lists for the facilities arrives when you confirm the set-up." : ""}</p>
+        <ul>
+          {#each own as f (f.id)}
+            {@const stock = air.stocks[f.id]}
+            {#if stock !== undefined && (stock === null || squadrons.some((s) => s.planes.some((p) => p.facility === f.id)) || crews.some((g) => g.facility === f.id))}
+              <li data-stock={f.id}>
+                <strong>{f.name}</strong>:
+                {#if stock === null}
+                  never short
+                {:else}
+                  Fuel {stock.fuel ?? "unlimited"}, Ammunition {stock.ammo ?? "unlimited"}, Stores {stock.stores ?? "unlimited"}, Water {stock.water ?? "unlimited"}
+                {/if}
+                {#if air.sgsus.some((g) => g.facility === f.id && air.unsupplied.includes(g.id))}<span class="warning">A ground crew here went short (35.14).</span>{/if}
+              </li>
+            {/if}
+          {/each}
+        </ul>
+      </details>
+    {/if}
 
     {#if setUp}
       <p class="form">
@@ -336,11 +363,11 @@
         </select>
         <input type="number" min="1" max="18" aria-label="Number of planes" data-testid="air-count" bind:value={count} />
         <select aria-label="Mission" data-testid="air-kind" bind:value={kind}>
-          {#each KINDS as [value, words] (value)}<option {value}>{words}</option>{/each}
+          {#each KINDS as [value, words] (value)}<option {value}>{air.joint && value === "transport" ? "Fly troops to" : words}</option>{/each}
         </select>
         {#if kind === "transport"}
           <select aria-label="Unit carried" data-testid="air-unit" bind:value={unit}>
-            <option value="">Unit or supply…</option>
+            <option value="">{air.joint ? "Unit…" : "Unit or supply…"}</option>
             {#each troops as p (p.id)}<option value={p.id}>{p.id}</option>{/each}
           </select>
         {/if}
@@ -480,7 +507,7 @@
       <details data-testid="air-flak">
         <summary>Anti-aircraft ammunition (47.21)</summary>
         <p class="form">
-          <label>Each supply unit keeps at least
+          <label>{air.joint ? "Each dump and unit keeps at least" : "Each supply unit keeps at least"}
             <input
               data-testid="air-flak-reserve"
               type="number"

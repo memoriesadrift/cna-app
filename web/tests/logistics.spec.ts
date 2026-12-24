@@ -5,19 +5,6 @@ import type { View } from "../src/types.ts";
 // The Logistics Game (48.0), unfinished: the start screen's option, the
 // supplies in the stack panel, and fuel paid from the hex (49.13-49.16).
 
-test("the Air Game and the Logistics Game cannot both be ticked", async ({ page }) => {
-  await openStart(page);
-  const air = page.getByTestId("air-game");
-  const logistics = page.getByTestId("logistics");
-  await logistics.check();
-  await expect(air).toBeDisabled();
-  await expect(page.getByTestId("start")).toContainText("Not yet playable with the Logistics Game.");
-  await logistics.uncheck();
-  await air.check();
-  await expect(logistics).toBeDisabled();
-  await expect(page.getByTestId("start")).toContainText("Not yet playable with the Air Game.");
-});
-
 test("the start screen offers the Logistics Game, labelled unfinished, wherever it can be played", async ({ page }) => {
   await openStart(page);
   await bothSides(page);

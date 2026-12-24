@@ -211,6 +211,85 @@ fn every_logistics_scenario_takes_the_ai_for_three_game_turns() {
     }
 }
 
+/// The Air and Logistics Games together (33.0, 48.0), both sides the AI:
+/// no order refused, the books kept, aircraft fly, and no side's ground
+/// crews are all left short. `CNA_JOINT` names one scenario; `CNA_STAGES`
+/// sets how far.
+#[test]
+fn every_air_scenario_takes_the_ai_with_both_games() {
+    let mut modules = Modules::LOGISTICS;
+    modules.air_game = true;
+    let only = std::env::var("CNA_JOINT").ok();
+    let stages: usize = std::env::var("CNA_STAGES").map_or(9, |s| s.parse().unwrap());
+    for slug in cna_game::air::SUPPORTED_SCENARIOS {
+        if only.as_ref().is_some_and(|o| o != slug) {
+            continue;
+        }
+        let data = Data::load(slug).unwrap();
+        let mut state = GameState::with_modules(&data, 11, modules).unwrap();
+        let mut ais = [Ai::new(Side::Axis), Ai::new(Side::Cw)];
+        let started = std::time::Instant::now();
+        let (mut at, mut seen) = (None, 0);
+        let mut flown = [0usize; 2];
+        for n in 0.. {
+            assert!(n < LIMIT, "{slug}: stuck at {}", state.clock);
+            let Some(side) = state.to_act() else { break };
+            if state.pending.is_none() {
+                let now = (state.clock.game_turn, state.clock.stage);
+                if at != Some(now) {
+                    at = Some(now);
+                    seen += 1;
+                    if seen > stages {
+                        break;
+                    }
+                    state.check_logistics(&data).unwrap();
+                }
+            }
+            let who = usize::from(side == Side::Cw);
+            let m = ais[who]
+                .act(&data, &mut state)
+                .unwrap_or_else(|e| panic!("{slug}: {side} at {}: {e:?}", state.clock))
+                .expect("the side to act acts");
+            if let Order::Air(AirOrder::Fly { ref sorties }) = m.order {
+                flown[who] += sorties.len();
+            }
+            if std::env::var("CNA_TRACE").is_ok() && n % 100 == 0 {
+                eprintln!("{n} {side} {:?} {} {:.300}", started.elapsed(), state.clock, format!("{:?}", m.order));
+            }
+        }
+        state.check_logistics(&data).unwrap();
+        state.check_invariants(&data).unwrap();
+        state.air_check().unwrap();
+        let air = state.air.as_ref().unwrap();
+        for side in [Side::Axis, Side::Cw] {
+            let ready = air
+                .aircraft
+                .values()
+                .filter(|a| air.squadrons[&a.squadron].side == side && a.fuelled)
+                .count();
+            let short = air
+                .unsupplied
+                .iter()
+                .filter(|g| air.sgsus.get(*g).is_some_and(|g| g.side == side))
+                .count();
+            let crews = air.sgsus.values().filter(|g| g.side == side).count();
+            eprintln!(
+                "{slug} {side}: {ready} planes fuelled, {short} of {crews} crews short, \
+                 spent {:?}",
+                state.logistics.ledger.get(&side).map(|l| l.spent)
+            );
+            assert!(ready > 0, "{slug}: {side} has no plane fuelled");
+            assert!(short < crews.max(1), "{slug}: every {side} crew goes short");
+        }
+        eprintln!(
+            "{slug}: {flown:?} sorties, at {} after {:?}",
+            state.clock,
+            started.elapsed()
+        );
+        assert!(flown.iter().sum::<usize>() > 0, "{slug}: nothing flew");
+    }
+}
+
 /// With the Air Game on, both sides the AI: the game reaches its end and
 /// aircraft fly.
 #[test]

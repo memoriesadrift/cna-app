@@ -41,6 +41,19 @@ export function missionWords(m: Mission): string {
   return `${verb} ${kind} at ${body.hex ?? body.facility ?? body.ship}`;
 }
 
+/** "12 Fuel and 3 Ammunition Points", leaving out what is nil. */
+export function supplies(s: { fuel: number; ammo: number; stores: number; water: number }): string {
+  const parts = [
+    [s.fuel, "Fuel"],
+    [s.ammo, "Ammunition"],
+    [s.stores, "Stores"],
+    [s.water, "Water"],
+  ]
+    .filter(([n]) => n)
+    .map(([n, name]) => `${n} ${name}`);
+  return parts.length ? `${parts.join(", ")} Points` : "nothing";
+}
+
 export function formatAirEvent(e: AirEvent): string {
   if ("based" in e) return `${squadronName(e.based.squadron)} is based at ${e.based.facility}.`;
   if ("set-up-confirmed" in e) return `${sideName(e["set-up-confirmed"].side)} air set-up is complete.`;
@@ -110,6 +123,19 @@ export function formatAirEvent(e: AirEvent): string {
     return `${sideName(d.side)} bombs the convoy in ${laneName(d.lane)}: ${d.bomb_points} bomb points, dice ${d.reading}, ${d.percent}% (41.66).`;
   }
   if ("convoy-lost" in e) return `The convoy in ${laneName(e["convoy-lost"].lane)} loses ${cargo(e["convoy-lost"])} (47.65).`;
+  if ("drawn" in e) return `${e.drawn.facility} draws ${supplies(e.drawn.stock)} (38.0).`;
+  if ("unsupplied" in e) return `A ground crew goes short and can refit nothing this Operations Stage (35.14).`;
+  if ("trucks-destroyed" in e) return `${e["trucks-destroyed"].points} truck points destroyed from the air (41.32).`;
+  if ("convoy-weighed" in e) return `The convoy in ${laneName(e["convoy-weighed"].lane)} is about ${e["convoy-weighed"].tons} tons (42.53).`;
+  if ("convoy-cargo-lost" in e) {
+    const d = e["convoy-cargo-lost"];
+    const trucks = d.trucks.light + d.trucks.medium + d.trucks.heavy;
+    return `The convoy in ${laneName(d.lane)} loses ${supplies(d.stock)}${trucks ? ` and ${trucks} truck points` : ""} (41.67).`;
+  }
+  if ("convoy-flak" in e) {
+    const d = e["convoy-flak"];
+    return `The ships' flak in ${laneName(d.lane)}: ${d.destroyed} down, ${d.aborted} turned back (56.16).`;
+  }
   if ("motorised" in e) return `${e.motorised.points} motorisation points land at ${e.motorised.at} (47.53).`;
   if ("malta-level" in e) {
     const d = e["malta-level"];
