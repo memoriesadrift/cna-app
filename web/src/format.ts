@@ -247,6 +247,13 @@ export function formatEvent(e: Event, name: Namer = plain): string {
   if ("trucks-moved" in e) return `${truckText(e["trucks-moved"].trucks)} pass from ${name(e["trucks-moved"].from)} to ${name(e["trucks-moved"].to)}.`;
   if ("dump-built" in e) return `A dump is laid out in ${e["dump-built"].hex}.`;
   if ("dump-blown" in e) return `${e["dump-blown"].percent}% of a dump is blown up.`;
+  if ("thirst" in e) return `${name(e.thirst.piece)} loses a point to thirst.`;
+  if ("well-drawn" in e) {
+    const d = e["well-drawn"];
+    return d.points === 0 ? `The well at ${d.hex} gives nothing.` : `${d.points} water drawn from the well at ${d.hex}.`;
+  }
+  if ("well-poisoned" in e) return e["well-poisoned"].success ? `The well at ${e["well-poisoned"].hex} is poisoned.` : `The well at ${e["well-poisoned"].hex} is not poisoned.`;
+  if ("well-sweetened" in e) return e["well-sweetened"].success ? `The well at ${e["well-sweetened"].hex} is sweetened.` : `The well at ${e["well-sweetened"].hex} is still foul.`;
   if ("trucks-broke-down" in e) {
     const d = e["trucks-broke-down"];
     const n = (d.trucks.light ?? 0) + (d.trucks.medium ?? 0) + (d.trucks.heavy ?? 0);

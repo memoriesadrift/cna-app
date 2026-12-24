@@ -22,6 +22,13 @@ export interface LogisticsView {
   dumps?: Record<PieceId, Stock>;
   /** Broken-down and abandoned trucks by hex; an enemy's show only that they are there. */
   wrecks?: Record<string, TruckWreck[]>;
+  /** The viewer's own water: who has drunk, and the wells found out. */
+  water?: {
+    drunk?: PieceId[];
+    wheels?: PieceId[];
+    thirst?: Record<PieceId, number>;
+    wells?: Record<string, { depleted?: boolean; poisoned?: boolean }>;
+  };
 }
 
 export interface TruckWreck {
@@ -57,6 +64,7 @@ export function supplyLines(view: View, id: PieceId): string[] {
   if (dump) out.push(`dump: ${stockText(dump)}`);
   const held = l.held?.[id];
   if (held) out.push(`carried: ammo ${held.ammo ?? 0} · fuel ${held.fuel ?? 0}`);
+  if (l.water?.thirst?.[id]) out.push("without water");
   const lot = l.lots?.[id];
   if (lot) out.push(`${truckText(lot.trucks)}: ${stockText(lot.cargo ?? {})}`);
   return out;

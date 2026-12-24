@@ -205,6 +205,9 @@ export type Order =
   | { "destroy-supply": { hex: HexId } }
   | { "load-trucks": { piece: PieceId; cargo: Stock } }
   | { "repair-trucks": { hex: HexId } }
+  | { "draw-water": { piece: PieceId } }
+  | { "poison-well": { piece: PieceId } }
+  | { "sweeten-well": { piece: PieceId } }
   | { "recover-trucks": { piece: PieceId; hex: HexId } }
   | { "retreat-and-blow": { pieces: PieceId[]; path: HexId[]; blower: PieceId; dump: PieceId } }
   | { attach: { piece: PieceId; to: PieceId } }
@@ -443,6 +446,10 @@ export type Event =
   | { "trucks-moved": { from: PieceId; to: PieceId; trucks: TruckPoints; cargo: Stock } }
   | { "dump-built": { piece: PieceId; hex: HexId } }
   | { "dump-blown": { piece: PieceId; percent: number; lost?: Stock } }
+  | { thirst: { piece: PieceId } }
+  | { "well-drawn": { piece: PieceId; hex: HexId; points: number } }
+  | { "well-poisoned": { piece: PieceId; hex: HexId; success: boolean } }
+  | { "well-sweetened": { piece: PieceId; hex: HexId; success: boolean } }
   | { "trucks-broke-down": { piece: PieceId; reading: number; percent: number; trucks: TruckPoints } }
   | { "trucks-abandoned": { piece: PieceId; hex: HexId; trucks: TruckPoints } }
   | { "trucks-recovered": { piece: PieceId; hex: HexId; trucks: TruckPoints; cargo: Stock } }

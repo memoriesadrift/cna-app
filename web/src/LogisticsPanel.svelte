@@ -2,6 +2,7 @@
   // Trucks and dumps of the Logistics Game (53, 54), for the clicked hex:
   // the engine judges every order; this only offers what could make sense.
   import { label } from "./counters";
+  import { hexInfo } from "./map";
   import { stockText, truckText, type SupplySource } from "./logistics";
   import type { HexId, Order, Piece, PieceId, View } from "./types";
 
@@ -42,6 +43,11 @@
   let blown: PieceId = $state("");
   let extra = $state(0);
 
+  const well = $derived(["village", "bir"].includes(hexInfo(hex).settlement ?? ""));
+  const found = $derived(l.water?.wells?.[hex]);
+  const drawers = $derived(here.filter((p) => isUnit(p) || p.kind === "convoy"));
+  let drawer: PieceId = $state("");
+  const dry = $derived(here.filter((p) => l.water?.thirst?.[p.id]));
   const setUp = $derived(!!view.pending && "set-up" in view.pending);
   const retreating = $derived(!!view.pending && "retreat-before-assault" in view.pending);
   const broken = $derived((l.wrecks?.[hex] ?? []).filter((w) => w.side === view.to_act));
@@ -76,6 +82,18 @@
         <li data-holder={p.id}>{nameOf(p)}: {lot ? `${truckText(lot.trucks)}, ${stockText(lot.cargo ?? {})}` : stockText(l.dumps?.[p.id] ?? {})}</li>
       {/each}
     </ul>
+    {#if dry.length > 0}
+      <p class="short" data-testid="thirsty">Without water: {dry.map(nameOf).join(", ")}</p>
+    {/if}
+    {#if well && (organisation || phase === "movement-combat") && !retreating && drawers.length > 0}
+      <p data-testid="well">
+        Well{found?.poisoned ? " (poisoned)" : found?.depleted ? " (dry)" : ""}:
+        <select aria-label="Unit at the well" value={pick(drawer, drawers)} onchange={(e) => (drawer = e.currentTarget.value)} data-testid="well-by">{#each drawers as p (p.id)}<option value={p.id}>{nameOf(p)}</option>{/each}</select>
+        <button type="button" data-order="draw-water" title="1 CP and a die (52.13)" onclick={() => onorder({ "draw-water": { piece: pick(drawer, drawers) } })}>Draw water</button>
+        <button type="button" data-order="poison-well" title="1 CP; succeeds on a 1 (52.16)" onclick={() => onorder({ "poison-well": { piece: pick(drawer, drawers) } })}>Poison</button>
+        {#if found?.poisoned}<button type="button" data-order="sweeten-well" title="5 CP; succeeds on 1 to 3 (52.17)" onclick={() => onorder({ "sweeten-well": { piece: pick(drawer, drawers) } })}>Sweeten</button>{/if}
+      </p>
+    {/if}
     {#each broken as w}
       <p data-testid="truck-wreck">{truckText(w.trucks)} {w.abandoned ? "abandoned" : "broken down"} here{w.cargo ? `: ${stockText(w.cargo)}` : ""}
         {#if phase === "repair" && !w.abandoned}<button type="button" data-order="repair-trucks" title="One die (22.23)" onclick={() => onorder({ "repair-trucks": { hex } })}>Repair</button>{/if}
@@ -178,6 +196,9 @@
   }
   input[type="number"] {
     width: 4.5em;
+  }
+  .short {
+    color: #9b1c1c;
   }
   .hint {
     color: #555;
