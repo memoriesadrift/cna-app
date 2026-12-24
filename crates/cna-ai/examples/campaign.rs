@@ -247,12 +247,15 @@ fn run(o: &Options) -> anyhow::Result<End> {
         writeln!(log, "{line}")?;
         log.flush()
     };
+    // A save keeps its own dice and modules: --seed and --modules are of
+    // no account to a game resumed.
+    let how = match o.resume {
+        true => "resumed".to_owned(),
+        false => format!("started with seed {}", o.seed),
+    };
     note(format!(
-        "# {} {} seed {} from Game-Turn {}",
-        o.scenario,
-        if o.resume { "resumed" } else { "started" },
-        o.seed,
-        state.clock.game_turn
+        "# {} {how} at Game-Turn {}",
+        o.scenario, state.clock.game_turn
     ))?;
     if !o.resume {
         save(&o.dir, &state)?;
