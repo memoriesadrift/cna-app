@@ -34,6 +34,12 @@ Tests: `cargo test --release` at the top level, and `npm run check` and `npm tes
 
 The UI's online-play screens and `playwright.multiplayer.config.ts` expect the engine's server, which this repository does not build.
 
+## The Air Game (unfinished)
+
+Tick "Air Game" on the start screen (off by default). It is offered for every scenario and campaign with an air set-up, which is all of them but Operation Brevity. It needs the abstract logistics, not the Logistics Game. What it does not do is listed in `vendor/engine/NOT_SIMULATED.md`, under *The Air Game*.
+
+To try it: pick a scenario, choose "both" sides or one against the computer, tick the box. At set-up each side may rebase squadrons and move pilots before passing. In play the panel asks for missions, answers to the enemy's missions, maintenance, and at each OpStage's start the strategic stage (Malta raids, convoys).
+
 ## Licence
 
 MIT (see `LICENSE`). `web/` began as cna-engine's UI, MIT, © cna-engine contributors. The rules data in `vendor/engine/vendor/cna` carries its own licences.

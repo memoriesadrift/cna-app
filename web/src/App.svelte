@@ -33,6 +33,9 @@
   import MarchPanel, { type March } from "./MarchPanel.svelte";
   import TowPanel, { type Tow, towable } from "./TowPanel.svelte";
   import PatrolPanel from "./PatrolPanel.svelte";
+  import AirGround from "./AirGround.svelte";
+  import AirLayer from "./AirLayer.svelte";
+  import AirPanel from "./AirPanel.svelte";
   import FleetPanel from "./FleetPanel.svelte";
   import WithdrawalPanel from "./WithdrawalPanel.svelte";
   import Ships from "./Ships.svelte";
@@ -623,8 +626,8 @@
     if (human) void computerTurn();
   }
 
-  function newGame(scenario: string, seed: number, side: Side | null, logistics = false) {
-    const e = LocalEngine.newGame(scenario, seed, logistics);
+  function newGame(scenario: string, seed: number, side: Side | null, logistics: boolean, air: boolean) {
+    const e = LocalEngine.newGame(scenario, seed, logistics, air);
     if (side) e.playAgainstComputer(side);
     void start(e);
   }
@@ -782,6 +785,7 @@
             <Reachable {reaches} {from} part="fill" />
             <Counters view={view!} selected={hex} {scale} />
             <Ships view={view!} />
+            <AirLayer air={view?.air} />
             <Reachable {reaches} {from} hovered={hover} {custom} {occupied} part="labels" />
           {/snippet}
         </Map>
@@ -885,7 +889,11 @@
               send("pass");
             }}
           />
-          {#if view.pending}
+          {#if view.air}
+            <AirPanel {view} {hex} onorder={(o) => send(o)} />
+            <AirGround {view} {hex} onorder={(o) => send(o)} />
+          {/if}
+          {#if view.pending && !("air" in view.pending)}
             <Pending {view} {ticked} {ontoggle} onorder={(o) => send(o)} {sealed} {reaches} pass={passPreview} />
           {/if}
           {/if}

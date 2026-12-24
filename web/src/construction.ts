@@ -7,6 +7,8 @@ const NAMES: Record<BuildItem, string> = {
   "real-minefield": "minefield",
   "dummy-minefield": "dummy minefield",
   "clear-minefield": "minefield clearance",
+  "repair-road": "road rebuilding",
+  "repair-railway": "railway rebuilding",
 };
 
 const STAGES: Record<BuildItem, number> = {
@@ -14,6 +16,8 @@ const STAGES: Record<BuildItem, number> = {
   "real-minefield": 1,
   "dummy-minefield": 1,
   "clear-minefield": 1,
+  "repair-road": 1,
+  "repair-railway": 1,
 };
 
 export const itemName = (item: BuildItem): string => NAMES[item];

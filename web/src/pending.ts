@@ -5,9 +5,10 @@
 import { sideName } from "./clock";
 import type { Pending, SealedStep, Side } from "./types";
 
-export type PendingKind = "set-up" | "place-arrivals" | "declare-zoc" | "reaction" | "sealed" | "retreat-before-assault" | "forced-retreat" | "convoy-plan";
+export type PendingKind = "set-up" | "place-arrivals" | "declare-zoc" | "reaction" | "sealed" | "retreat-before-assault" | "forced-retreat" | "convoy-plan" | "air";
 
 export function pendingKind(p: Pending): PendingKind {
+  if ("air" in p) return "air";
   if ("set-up" in p) return "set-up";
   if ("place-arrivals" in p) return "place-arrivals";
   if ("declare-zoc" in p) return "declare-zoc";
@@ -23,6 +24,7 @@ const STEP: Record<SealedStep, string> = { "gun-positions": "gun positions", bar
 
 /** The panel's heading for a pending. */
 export function pendingTitle(p: Pending): string {
+  if ("air" in p) return `Air ${p.air.step} · ${sideName(p.air.waiting[0] ?? null)}`;
   if ("set-up" in p) return `Set-up · ${sideName(p["set-up"].side)}`;
   if ("place-arrivals" in p) return `Reinforcements · ${sideName(p["place-arrivals"].side)}`;
   if ("declare-zoc" in p) return `ZOC declaration · ${sideName(p["declare-zoc"].side)}`;

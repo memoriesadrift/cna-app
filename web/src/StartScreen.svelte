@@ -28,7 +28,7 @@
     /** The scenarios a new game can start. */
     scenarios: Scenario[];
     oncontinue: () => void;
-    onnew: (scenario: string, seed: number, human: Side | null, logistics: boolean) => void;
+    onnew: (scenario: string, seed: number, human: Side | null, logistics: boolean, air: boolean) => void;
     onload: (file: File) => void;
   } = $props();
 
@@ -41,6 +41,23 @@
   const NO_LOGISTICS = "operation-brevity";
   let logisticsTicked = $state(false);
   const logistics = $derived(logisticsTicked && scenario !== NO_LOGISTICS);
+
+  /** The unfinished Air Game: the scenarios whose air set-up is built. */
+  const AIR_BUILT = [
+    "grazianis-offensive",
+    "rommels-arrival",
+    "operation-crusader",
+    "the-last-chance",
+    "italian-campaign",
+    "desert-fox-campaign",
+    "short-campaign-game",
+    "the-long-retreat",
+    "campaign-game",
+  ];
+  let airTicked = $state(false);
+  const airBuilt = $derived(AIR_BUILT.includes(scenario));
+  // The two unfinished games are not joined: ticking one disables the other.
+  const air = $derived(airTicked && airBuilt);
 
   function onfile(e: Event) {
     const input = e.currentTarget as HTMLInputElement;
@@ -78,7 +95,8 @@
     </p>
     {#if scenario !== NO_LOGISTICS}
       <p class="scenario">
-        <label><input type="checkbox" data-testid="logistics" bind:checked={logisticsTicked} /> Logistics Game (unfinished)</label>
+        <label><input type="checkbox" data-testid="logistics" bind:checked={logisticsTicked} disabled={air} /> Logistics Game (unfinished)</label>
+        {#if air}<span class="where">Not yet playable with the Air Game.</span>{/if}
       </p>
       {#if logistics}
         <p class="where" data-testid="logistics-note">
@@ -86,8 +104,12 @@
         </p>
       {/if}
     {/if}
+    <p class="scenario">
+      <label><input type="checkbox" data-testid="air-game" bind:checked={airTicked} disabled={!airBuilt || logistics} /> Air Game (unfinished)</label>
+      <span class="where">{!airBuilt ? "Not built for this scenario: it has no air set-up." : logistics ? "Not yet playable with the Logistics Game." : "Land support, maintenance, air combat, flak, convoy bombing and air reinforcements."}</span>
+    </p>
     <p class="new">
-      <button type="button" class:primary={!autosave} data-testid="new-game" disabled={seed === null} onclick={() => seed !== null && onnew(scenario, seed, opponent === "both" ? null : opponent, logistics)}>New game</button>
+      <button type="button" class:primary={!autosave} data-testid="new-game" disabled={seed === null} onclick={() => seed !== null && onnew(scenario, seed, opponent === "both" ? null : opponent, logistics, air)}>New game</button>
       <label>with seed <input type="text" inputmode="numeric" size="12" data-testid="seed" aria-label="Seed" bind:value={seedText} /></label>
       {#if seed === null}<span class="bad">a whole number, please</span>{/if}
     </p>

@@ -80,6 +80,14 @@
         <button type="button" data-order="clear-minefield" title="One stage spending no CP (26.11)" onclick={() => hex && onorder({ build: { item: "clear-minefield", hex, builders } })}>Clear the minefield</button>
       </p>
     {/if}
+    {#if onorder && view.clock?.phase === "organisation" && !project && builders.length === 1 && hex}
+      {#if view.air?.roads_cut?.includes(hex)}
+        <p class="guarding"><button type="button" data-order="repair-road" title="An engineer or a 3+ TOE infantry battalion (24.53)" onclick={() => hex && onorder({ build: { item: "repair-road", hex, builders } })}>Rebuild the road</button></p>
+      {/if}
+      {#if view.air?.rail_cut?.includes(hex)}
+        <p class="guarding"><button type="button" data-order="repair-railway" title="An engineer unit or HQ (24.61)" onclick={() => hex && onorder({ build: { item: "repair-railway", hex, builders } })}>Rebuild the railway</button></p>
+      {/if}
+    {/if}
     {#if onorder && view.clock?.phase === "organisation" && !project && !minefield && builders.length === 1}
       <p class="guarding">
         <button type="button" data-order="lay-real" title="One stage; no supplies under abstract supply (R-133)" onclick={() => hex && onorder({ build: { item: "real-minefield", hex, builders } })}>Lay a minefield</button>
