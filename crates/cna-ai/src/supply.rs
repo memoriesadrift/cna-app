@@ -304,6 +304,7 @@ impl Ai {
                             points,
                         };
                         if let Some(m) = attempt(data, state, self.side, order) {
+                            self.unloaded.insert((hex.clone(), supply));
                             return Some(m);
                         }
                         points /= 4;
@@ -379,7 +380,10 @@ impl Ai {
             ];
             for (supply, most) in loads {
                 let own = matches!(supply, Supply::Water | Supply::Fuel);
-                if !own && needed.get(supply) <= here.get(supply) {
+                if !own
+                    && (needed.get(supply) <= here.get(supply)
+                        || self.unloaded.contains(&(hex.clone(), supply)))
+                {
                     continue;
                 }
                 let want = most.saturating_sub(cargo.get(supply));

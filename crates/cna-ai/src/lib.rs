@@ -28,6 +28,7 @@ use cna_data::scenario::Side;
 use cna_game::clock::{Clock, Phase, Segment};
 use cna_game::data::Data;
 use cna_game::event::{Event, Illegal};
+use cna_game::logistics::Supply;
 use cna_game::order::Order;
 use cna_game::piece::{PieceId, PieceKind};
 use cna_game::state::{GameState, Pending};
@@ -73,6 +74,9 @@ pub struct Ai {
     /// The clock `given` counts the orders of.
     now: Option<Clock>,
     given: u32,
+    /// Hexes whose dump a convoy has put supplies into at `now`: they are
+    /// not picked up again at once.
+    unloaded: BTreeSet<(HexId, Supply)>,
 }
 
 impl Ai {
@@ -89,6 +93,7 @@ impl Ai {
             patience: PATIENCE,
             now: None,
             given: 0,
+            unloaded: BTreeSet::new(),
         }
     }
 
@@ -101,6 +106,7 @@ impl Ai {
         if self.now != Some(state.clock) {
             self.now = Some(state.clock);
             self.given = 0;
+            self.unloaded.clear();
         }
         self.given = self.given.saturating_add(1);
         // The orders are tried on copies, and the log, which no rule
