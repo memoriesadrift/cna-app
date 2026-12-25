@@ -2,15 +2,19 @@
 //! says it can reach, and stays where it is unless that hex is better.
 
 use crate::intel::Intel;
+use crate::supply::{SET_OUT_STORES, base_hexes, trucks_to_spare};
 use crate::{Ai, Move, attempt};
 use cna_data::map::HexId;
+use cna_data::scenario::Side;
+use cna_data::schedule::Kind;
+use cna_data::time::GameTime;
 use cna_game::data::Data;
 use cna_game::event::Event;
 use cna_game::order::Order;
 use cna_game::piece::{PieceId, PieceKind};
 use cna_game::reach::{Purpose, Reach};
 use cna_game::state::GameState;
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 
 /// Candidate hexes tried against the engine before a stack is left alone.
 const TRIES: usize = 6;
@@ -20,7 +24,10 @@ const NEAR: u16 = 8;
 const WORTH: f32 = 0.25;
 /// What each hex nearer the closest thing still to be had is worth to a
 /// stack with nothing near enough to draw it.
-const MARCH: f32 = 0.06;
+/// Hexes nearer a march must get a column to be worth ordering.
+const MARCH_GAIN: f32 = 2.0;
+/// The same for the Axis, which has fewer stores to spare on the road.
+const AXIS_MARCH_GAIN: f32 = 5.0;
 /// The weight a goal must have to be marched on from afar.
 const MARCH_TO: f32 = 5.0;
 /// The most counters of a stack that set out together on a march.
@@ -39,6 +46,51 @@ struct Body {
     strength: f32,
 }
 
+/// Game-Turns ahead of its withdrawal that a unit starts for the base.
+const HOMEWARD_AHEAD: u8 = 8;
+
+/// The Commonwealth pieces its schedule takes away soon, with all that
+/// are attached to them (20.83).
+pub(crate) fn due_to_withdraw(data: &Data, state: &GameState, side: Side) -> BTreeSet<PieceId> {
+    let mut due = BTreeSet::new();
+    if side != Side::Cw || !state.modules.withdrawals {
+        return due;
+    }
+    let now = GameTime::new(state.clock.game_turn, state.clock.stage);
+    let rows = data.schedule.rows().filter(|r| {
+        r.side == side
+            && r.kind == Kind::Withdraws
+            && r.at >= now
+            && r.at.game_turn <= now.game_turn + HOMEWARD_AHEAD
+    });
+    for row in rows {
+        for unit in row.units.iter().filter(|u| !row.less.contains(u)) {
+            let head = PieceId::from(unit);
+            if state.pieces.contains_key(&head) {
+                due.extend(party(state, &head));
+            }
+        }
+    }
+    due
+}
+
+/// The unit and all that are attached to it, which go where it goes.
+fn party(state: &GameState, head: &PieceId) -> Vec<PieceId> {
+    let mut all = vec![head.clone()];
+    let mut next = 0;
+    while next < all.len() {
+        if let Some(unit) = all[next].unit() {
+            let under = state
+                .pieces
+                .values()
+                .filter(|q| q.attached_to.as_ref() == Some(&unit) && q.hex().is_some());
+            all.extend(under.map(|q| q.id.clone()).collect::<Vec<_>>());
+        }
+        next += 1;
+    }
+    all
+}
+
 impl Ai {
     pub(crate) fn movement(&mut self, data: &Data, state: &mut GameState) -> Option<Move> {
         if self.segment.as_ref() != Some(&state.clock) {
@@ -52,6 +104,16 @@ impl Ai {
                 .into_iter()
                 .find(|b| !self.handled.contains(&b.hex))?;
             self.handled.insert(body.hex.clone());
+            let mut body = body;
+            let due = due_to_withdraw(data, state, self.side);
+            if let Some(m) = self.homeward(data, state, &body, &due) {
+                return Some(m);
+            }
+            // Those going home go nowhere else.
+            body.pieces.retain(|id| !due.contains(id));
+            if body.pieces.is_empty() {
+                continue;
+            }
             if let Some(m) = self.move_body(data, state, &intel, &body) {
                 return Some(m);
             }
@@ -237,13 +299,31 @@ impl Ai {
         }
         let mut movers = body.pieces.clone();
         // Away from its dump a unit eats off its own trucks or not at all.
+        // The Commonwealth, walking from Cairo, takes a unit only when all
+        // that go with it have stores; the Axis asks it of the unit alone.
+        let walking = trucks_to_spare(state, self.side);
+        // From the base a unit sets out only with enough for the walk.
+        let turns = if walking && base_hexes(data).contains(&body.hex) {
+            SET_OUT_STORES
+        } else {
+            4
+        };
         movers.retain(|id| {
-            let toe = state.pieces.get(id).map_or(0, |p| p.toe);
-            state
-                .logistics
-                .lots
-                .get(id)
-                .is_some_and(|l| l.cargo.stores >= toe.max(1) * 4)
+            let with = if walking {
+                party(state, id)
+            } else {
+                vec![id.clone()]
+            };
+            with.iter().all(|p| {
+                let toe = state.pieces.get(p).map_or(0, |p| p.toe);
+                // Attached counters without TOE eat nothing to speak of.
+                (walking && toe == 0)
+                    || state
+                        .logistics
+                        .lots
+                        .get(p)
+                        .is_some_and(|l| l.cargo.stores >= toe.max(1) * turns)
+            })
         });
         if intel.taken.contains(&body.hex)
             && let Some(guard) = movers
@@ -255,7 +335,28 @@ impl Ai {
             movers.remove(guard);
         }
         let leash = self.supply_reach(data, state, &body.hex).max(LEASH);
-        for column in movers.chunks(COLUMN) {
+        // A column goes at its slowest's pace, so units of one pace march
+        // together: the CPA of the slowest that goes with each.
+        let mut paced: Vec<(i32, PieceId)> = movers
+            .into_iter()
+            .map(|id| {
+                let pace = party(state, &id)
+                    .iter()
+                    .filter_map(|p| state.pieces.get(p)?.cpa.as_ref()?.value)
+                    .min()
+                    .filter(|_| walking);
+                (pace.unwrap_or(0), id)
+            })
+            .collect();
+        if walking {
+            paced.sort_by(|a, b| b.cmp(a));
+        }
+        let columns: Vec<Vec<PieceId>> = paced
+            .chunk_by(|a, b| a.0 == b.0)
+            .flat_map(|same| same.chunks(COLUMN))
+            .map(|c| c.iter().map(|(_, id)| id.clone()).collect())
+            .collect();
+        for column in &columns {
             let Ok(reaches) = state.reachable(data, self.side, column, Purpose::Move) else {
                 continue;
             };
@@ -265,13 +366,55 @@ impl Ai {
                     continue;
                 }
                 let gain = f32::from(now) - f32::from(to_go(self, &r.hex));
-                if MARCH * gain > WORTH {
+                if gain >= if walking { MARCH_GAIN } else { AXIS_MARCH_GAIN } {
                     scored.push((gain, r));
                 }
             }
             scored.sort_by(|a, b| b.0.total_cmp(&a.0).then_with(|| a.1.cp.cmp(&b.1.cp)));
             if let Some(m) = self.first_move(data, state, column, scored) {
                 // What the column left behind may set out after it.
+                self.handled.remove(&body.hex);
+                return Some(m);
+            }
+        }
+        None
+    }
+
+    /// Units about to be withdrawn walk to the base, where they must be
+    /// when their turn comes or be lost (20.83).
+    fn homeward(
+        &mut self,
+        data: &Data,
+        state: &mut GameState,
+        body: &Body,
+        due: &BTreeSet<PieceId>,
+    ) -> Option<Move> {
+        let base = base_hexes(data);
+        if base.contains(&body.hex) {
+            return None;
+        }
+        let to_go = |ai: &mut Ai, hex: &HexId| {
+            base.iter()
+                .map(|b| ai.roads.get(data, hex, b))
+                .min()
+                .unwrap_or(0)
+        };
+        let now = to_go(self, &body.hex);
+        for piece in body.pieces.iter().filter(|p| due.contains(*p)) {
+            let column = std::slice::from_ref(piece);
+            let Ok(reaches) = state.reachable(data, self.side, column, Purpose::Move) else {
+                continue;
+            };
+            let mut scored = Vec::new();
+            for r in reaches.into_iter().filter(|r| r.dp == 0) {
+                let gain = f32::from(now) - f32::from(to_go(self, &r.hex));
+                if gain >= 1.0 {
+                    scored.push((gain, r));
+                }
+            }
+            scored.sort_by(|a, b| b.0.total_cmp(&a.0).then_with(|| a.1.cp.cmp(&b.1.cp)));
+            if let Some(m) = self.first_move(data, state, column, scored) {
+                // The rest of the stack still has its turn.
                 self.handled.remove(&body.hex);
                 return Some(m);
             }

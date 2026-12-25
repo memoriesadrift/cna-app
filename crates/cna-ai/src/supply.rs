@@ -6,6 +6,7 @@
 //! order changes nothing.
 
 use crate::intel::Intel;
+use crate::movement::due_to_withdraw;
 use crate::{Ai, Move, attempt};
 use cna_data::map::HexId;
 use cna_data::scenario::Side;
@@ -13,6 +14,7 @@ use cna_data::schedule::Kind;
 use cna_data::time::GameTime;
 use cna_game::clock::Phase;
 use cna_game::data::Data;
+use cna_game::event::Event;
 use cna_game::logistics::{SUPPLIES, Source, Stock, Supply, TruckPoints};
 use cna_game::order::Order;
 use cna_game::piece::{Location, PieceId, PieceKind};
@@ -32,6 +34,17 @@ pub(crate) const SPLIT_ABOVE: u32 = 20;
 /// A convoy of fewer truck points than this carries nothing worth the
 /// journey: it joins another, and is not counted among the convoys.
 const HUSK: u32 = 5;
+/// Units left without trucks in each base hex, to hold it.
+const GARRISON: usize = 4;
+/// Truck points the convoys keep however many units want trucks.
+const KEPT_IN_CONVOY: u32 = 150;
+/// Stores a TOE point sets out from the base with: four Game-Turns of
+/// rations (51.11), for the walk to the front.
+pub(crate) const SET_OUT_STORES: u32 = 16;
+/// Truck points in all from which the Commonwealth has some to spare.
+const TRUCKS_TO_SPARE: u32 = 700;
+/// Store Points a medium truck point carries (54.2).
+const STORES_PER_POINT: u32 = 15;
 /// Stores a dump costs to lay out (R-018).
 const DUMP_STORES: u32 = 10;
 /// Water a truck point's convoy keeps back for its own wheels (52.4x):
@@ -67,6 +80,48 @@ fn reserve(data: &Data, state: &GameState, convoy: &PieceId) -> Stock {
         fuel: state.cargo_capacity(data, convoy, Supply::Fuel) / 8,
         ..Stock::default()
     }
+}
+
+/// About `points` truck points out of `have`, medium ones first.
+fn portion(have: TruckPoints, points: u32) -> TruckPoints {
+    let medium = have.medium.min(points);
+    let heavy = have.heavy.min((points - medium).div_ceil(2));
+    let light = have
+        .light
+        .min(points.saturating_sub(medium + 2 * heavy) * 3);
+    TruckPoints {
+        light,
+        medium,
+        heavy,
+    }
+}
+
+/// Whether the Commonwealth has truck points enough to walk its army
+/// from the base on its own trucks as well as supply it. With fewer, the
+/// march measured worse than staying: more units went hungry.
+pub(crate) fn trucks_to_spare(state: &GameState, side: Side) -> bool {
+    side == Side::Cw
+        && state
+            .pieces
+            .values()
+            .filter(|p| p.side == side && !matches!(p.location, Location::Eliminated))
+            .map(|p| state.truck_points(&p.id).total())
+            .sum::<u32>()
+            >= TRUCKS_TO_SPARE
+}
+
+/// `side`'s pieces of one kind not lost, wherever they are.
+fn standing_anywhere(
+    state: &GameState,
+    side: Side,
+    kind: PieceKind,
+) -> impl Iterator<Item = &PieceId> {
+    state
+        .pieces
+        .values()
+        .filter(move |p| p.side == side && p.kind == kind)
+        .filter(|p| !matches!(p.location, Location::Eliminated))
+        .map(|p| &p.id)
 }
 
 /// Where each of `side`'s pieces of one kind stands.
@@ -262,6 +317,87 @@ impl Ai {
                 cargo: Stock::default(),
             },
         )
+    }
+
+    /// Phase C: units standing truckless at the base are given trucks of
+    /// their own, to carry the stores they march on (53.11),
+    /// a parent's units together. Some are left as they are, to hold the
+    /// base, and the convoys keep enough to go on supplying the front.
+    pub(crate) fn first_line(&mut self, data: &Data, state: &mut GameState) -> Option<Move> {
+        if !state.modules.logistics_game || state.clock.phase != Phase::Organisation {
+            return None;
+        }
+        if let Some((convoy, to)) = self.fitting.take()
+            && let Some(m) = attempt(
+                data,
+                state,
+                self.side,
+                Order::AttachTrucks { convoy, piece: to },
+            )
+        {
+            return Some(m);
+        }
+        if !trucks_to_spare(state, self.side) {
+            return None;
+        }
+        let convoys: u32 = standing_anywhere(state, self.side, PieceKind::Convoy)
+            .map(|id| state.truck_points(id).total())
+            .sum();
+        let owed = self.withdrawal_need(data, state).div_ceil(2);
+        let leaving = due_to_withdraw(data, state, self.side);
+        for hex in base_hexes(data) {
+            let mut units = standing(state, self.side, PieceKind::Combat);
+            units.extend(standing(state, self.side, PieceKind::Hq));
+            units.retain(|(id, h)| {
+                *h == hex
+                    && !leaving.contains(id)
+                    && state.truck_points(id).total() == 0
+                    && state.pieces[id].toe > 0
+            });
+            units.sort_by_key(|(id, _)| (state.pieces[id].attached_to.clone(), id.clone()));
+            let spare = units.len().saturating_sub(GARRISON);
+            for (unit, _) in units.into_iter().take(spare) {
+                let need =
+                    (state.pieces[&unit].toe * SET_OUT_STORES).div_ceil(STORES_PER_POINT) + 1;
+                if convoys < need + owed + KEPT_IN_CONVOY {
+                    return None;
+                }
+                let convoy = standing(state, self.side, PieceKind::Convoy)
+                    .into_iter()
+                    .filter(|(id, h)| *h == hex && state.truck_points(id).total() >= need)
+                    .map(|(id, _)| (state.truck_points(&id).total(), id))
+                    .min();
+                let Some((total, convoy)) = convoy else {
+                    break;
+                };
+                if !self.once(state, format!("fit {unit}")) {
+                    continue;
+                }
+                if total < need + HUSK {
+                    let order = Order::AttachTrucks {
+                        convoy,
+                        piece: unit,
+                    };
+                    if let Some(m) = attempt(data, state, self.side, order) {
+                        return Some(m);
+                    }
+                    continue;
+                }
+                let order = Order::DetachTrucks {
+                    trucks: portion(state.truck_points(&convoy), need),
+                    piece: convoy,
+                    cargo: Stock::default(),
+                };
+                if let Some(m) = attempt(data, state, self.side, order) {
+                    self.fitting = m.events.iter().find_map(|e| match e {
+                        Event::TrucksMoved { to, .. } => Some((to.clone(), unit.clone())),
+                        _ => None,
+                    });
+                    return Some(m);
+                }
+            }
+        }
+        None
     }
 
     fn draw_wells(&mut self, data: &Data, state: &mut GameState) -> Option<Move> {

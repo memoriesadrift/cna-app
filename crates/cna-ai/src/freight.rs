@@ -3,7 +3,7 @@
 //! out of the off-map boxes and engineers clear harbours. As elsewhere,
 //! it reads only its own side's supplies and judges by trying.
 
-use crate::supply::{SPLIT_ABOVE, base_hexes, standing};
+use crate::supply::{SET_OUT_STORES, SPLIT_ABOVE, base_hexes, standing, trucks_to_spare};
 use crate::{Ai, Move, attempt};
 use cna_data::map::HexId;
 use cna_data::off_map::OffMapPlace;
@@ -124,45 +124,76 @@ impl Ai {
     }
 
     /// A unit at a dump takes two turns' stores onto its own trucks, so
-    /// that it may march and still eat.
+    /// that it may march and still eat. At the base its trucks are
+    /// filled with the water and fuel they will march on as well.
     fn restock(&mut self, data: &Data, state: &mut GameState) -> Option<Move> {
         let mut units = standing(state, self.side, PieceKind::Combat);
         units.extend(standing(state, self.side, PieceKind::Hq));
         for (unit, hex) in units {
-            if !state.logistics.lots.contains_key(&unit)
-                || !self.once(state, format!("stock {unit}"))
-            {
+            if !state.logistics.lots.contains_key(&unit) {
                 continue;
             }
-            let carried = state.logistics.lots[&unit].cargo.stores;
-            let toe = state.pieces[&unit].toe;
-            let want = (toe * 8).saturating_sub(carried);
-            let dump = standing(state, self.side, PieceKind::Dump)
-                .into_iter()
-                .find(|(d, h)| {
-                    *h == hex && state.logistics.dumps.get(d).is_some_and(|s| s.stores > 0)
-                })
-                .map(|(d, _)| d);
             // Cairo and Alexandria give without a dump (57.0).
-            let (from, held) = match dump {
-                Some(d) => {
-                    let held = state.logistics.dumps[&d].stores;
-                    (Source::Dump(d), held)
+            let base = self.side == Side::Cw && base_hexes(data).contains(&hex);
+            let toe = state.pieces[&unit].toe;
+            // Those that are to walk from the base are filled for it.
+            let full = base && trucks_to_spare(state, self.side);
+            let points = state.truck_points(&unit).total();
+            let cargo = state.logistics.lots[&unit].cargo;
+            let tanks = state.logistics.held.get(&unit).map_or(0, |h| h.fuel);
+            let wants = [
+                (
+                    Supply::Stores,
+                    (toe * if full { SET_OUT_STORES } else { 8 }).saturating_sub(cargo.stores),
+                ),
+                (
+                    Supply::Water,
+                    (points * 8 + toe * 4).saturating_sub(cargo.water),
+                ),
+                (
+                    Supply::Fuel,
+                    (points * 16).saturating_sub(tanks + cargo.fuel),
+                ),
+            ];
+            for (supply, want) in wants {
+                let haul = supply == Supply::Stores || (full && points > 0);
+                if !haul || !self.once(state, format!("stock {unit} {supply:?}")) {
+                    continue;
                 }
-                None if self.side == Side::Cw && base_hexes(data).contains(&hex) => {
-                    (Source::Base, u32::MAX)
+                let dump = standing(state, self.side, PieceKind::Dump)
+                    .into_iter()
+                    .find(|(d, h)| {
+                        *h == hex
+                            && state
+                                .logistics
+                                .dumps
+                                .get(d)
+                                .is_some_and(|s| s.get(supply) > 0)
+                    })
+                    .map(|(d, _)| d);
+                let (from, held) = match dump {
+                    Some(d) if !full => {
+                        let held = state.logistics.dumps[&d].get(supply);
+                        (Source::Dump(d), held)
+                    }
+                    _ if base => (Source::Base, u32::MAX),
+                    _ => continue,
+                };
+                // What is pumped fills the tanks before it is cargo.
+                let most = if supply == Supply::Fuel {
+                    want.min(held)
+                } else {
+                    state.cargo_room(data, &unit, supply, want).min(held)
+                };
+                let order = |points| Order::TransferSupply {
+                    from: from.clone(),
+                    to: unit.clone(),
+                    supply,
+                    points,
+                };
+                if let Some(m) = attempt_up_to(data, state, self.side, most, order) {
+                    return Some(m);
                 }
-                None => continue,
-            };
-            let room = state.cargo_room(data, &unit, Supply::Stores, want);
-            let order = |points| Order::TransferSupply {
-                from: from.clone(),
-                to: unit.clone(),
-                supply: Supply::Stores,
-                points,
-            };
-            if let Some(m) = attempt_up_to(data, state, self.side, room.min(held), order) {
-                return Some(m);
             }
         }
         None
