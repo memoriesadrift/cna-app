@@ -18,6 +18,16 @@ const TRIES: usize = 6;
 const NEAR: u16 = 8;
 /// What a move must gain to be worth its fuel and wear.
 const WORTH: f32 = 0.25;
+/// What each hex nearer the closest thing still to be had is worth, so
+/// that an army far from everything still marches.
+const MARCH: f32 = 0.06;
+/// The weight a goal must have to be marched on from afar.
+const MARCH_TO: f32 = 5.0;
+/// What an objective of ours is worth to others while no enemy is near.
+const TAKEN: f32 = 2.0;
+/// The most counters of a stack that set out together when it cannot go
+/// whole.
+const COLUMN: usize = 6;
 
 /// A side's pieces standing together that move as one.
 struct Body {
@@ -81,12 +91,9 @@ impl Ai {
     ) -> Option<Move> {
         let mut movers = body.pieces.clone();
         // A victory hex keeps its weakest counter while the enemy could
-        // come for it.
-        if intel.hold.contains(&body.hex)
-            && intel
-                .enemy
-                .keys()
-                .any(|e| self.distances.get(data, &body.hex, e) <= NEAR)
+        // come for it, and an objective we have taken keeps one always.
+        if (intel.taken.contains(&body.hex)
+            || intel.hold.contains(&body.hex) && self.enemy_near(data, intel, &body.hex))
             && let Some(guard) = movers
                 .iter()
                 .enumerate()
@@ -105,6 +112,11 @@ impl Ai {
         if whole.as_ref().is_some_and(Result::is_err) && movers.len() > 1 {
             groups = movers.iter().map(|p| vec![p.clone()]).collect();
             whole = None;
+        }
+        // A great stack goes by columns, if whole it can only stay.
+        let whole_stack = groups.len() == 1 && movers.len() > COLUMN;
+        if whole_stack {
+            groups.extend(movers.chunks(COLUMN).map(<[PieceId]>::to_vec));
         }
         for pieces in groups {
             // The stack's own answer is good until an order is taken.
@@ -148,6 +160,10 @@ impl Ai {
                 }
                 // The trial is what applying it would give: keep it.
                 *state = trial;
+                // What a column left behind may set out after it.
+                if pieces.len() < movers.len() && whole_stack {
+                    self.handled.remove(&body.hex);
+                }
                 // It has had its turn, wherever it ended up.
                 if let Some(hex) = state.pieces.get(&pieces[0]).and_then(|p| p.hex()) {
                     self.handled.insert(hex.clone());
@@ -156,6 +172,13 @@ impl Ai {
             }
         }
         None
+    }
+
+    fn enemy_near(&mut self, data: &Data, intel: &Intel, hex: &HexId) -> bool {
+        intel
+            .enemy
+            .keys()
+            .any(|e| self.distances.get(data, hex, e) <= NEAR)
     }
 
     /// How good `hex` is for `body`: nearness to what is worth having,
@@ -169,10 +192,17 @@ impl Ai {
         hex: &HexId,
     ) -> f32 {
         let mut pull: f32 = 0.0;
+        let mut march = None;
         for (goal, weight) in &intel.goals {
-            let d = f32::from(self.distances.get(data, hex, goal));
-            pull = pull.max(weight / (1.0 + d / 6.0));
+            let taken = intel.taken.contains(goal) && !self.enemy_near(data, intel, goal);
+            let weight = if taken { weight.min(TAKEN) } else { *weight };
+            let d = self.roads.get(data, hex, goal);
+            pull = pull.max(weight / (1.0 + f32::from(d) / 6.0));
+            if weight >= MARCH_TO {
+                march = Some(march.map_or(d, |m: u16| m.min(d)));
+            }
         }
+        pull -= MARCH * f32::from(march.unwrap_or(0));
         let threat = intel.threat(data, hex);
         if threat > 0.0 {
             let odds = body.strength / threat;

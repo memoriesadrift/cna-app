@@ -3,7 +3,7 @@
 //! out of the off-map boxes and engineers clear harbours. As elsewhere,
 //! it reads only its own side's supplies and judges by trying.
 
-use crate::supply::standing;
+use crate::supply::{SPLIT_ABOVE, standing};
 use crate::{Ai, Move, attempt};
 use cna_data::map::HexId;
 use cna_data::off_map::OffMapPlace;
@@ -20,6 +20,8 @@ const AXIS_FRONT: [&str; 4] = ["sollum", "bardia", "tobruk", "derna"];
 const AXIS_REAR: [&str; 3] = ["tripoli", "benghazi", "tobruk"];
 /// Ports the Commonwealth ships forward to.
 const CW_FRONT: [&str; 3] = ["sollum", "tobruk", "mersa-matruh"];
+/// Fuel a front port is to hold for the trucks.
+const FRONT_FUEL: u32 = 2_000;
 /// How near a unit must be for a port to count as serving it.
 const SERVES: u16 = 8;
 
@@ -215,7 +217,7 @@ impl Ai {
     /// Convoys in the off-map boxes or on the road from them go on to the
     /// map; one stays behind for the garrison.
     fn leave_boxes(&mut self, data: &Data, state: &mut GameState) -> Option<Move> {
-        let away: Vec<PieceId> = state
+        let mut away: Vec<PieceId> = state
             .pieces
             .values()
             .filter(|p| {
@@ -225,7 +227,17 @@ impl Ai {
             })
             .map(|p| p.id.clone())
             .collect();
-        for convoy in away.into_iter().skip(1) {
+        // The smallest is the one that stays; a big convoy by itself is
+        // not left there for want of a second.
+        away.sort_by_key(|id| (state.truck_points(id).total(), id.clone()));
+        let stays = usize::from(
+            away.first()
+                .is_some_and(|id| away.len() > 1 || state.truck_points(id).total() <= SPLIT_ABOVE),
+        );
+        for convoy in away.into_iter().skip(stays) {
+            if let Some(m) = self.fill_in_box(data, state, &convoy) {
+                return Some(m);
+            }
             if !self.once(state, format!("leave {convoy}")) {
                 continue;
             }
@@ -242,64 +254,130 @@ impl Ai {
         None
     }
 
+    /// Before it sets out from a box a convoy takes fuel for the road,
+    /// without which it is stranded on the way, and what stores there are.
+    fn fill_in_box(
+        &mut self,
+        data: &Data,
+        state: &mut GameState,
+        convoy: &PieceId,
+    ) -> Option<Move> {
+        let at = state.pieces.get(convoy)?.location.clone();
+        if !matches!(at, Location::Box(_)) {
+            return None;
+        }
+        for supply in [Supply::Fuel, Supply::Stores] {
+            if !self.once(state, format!("fill {convoy} {supply:?}")) {
+                continue;
+            }
+            let Some((dump, held)) = state
+                .pieces
+                .values()
+                .filter(|p| p.side == self.side && p.location == at)
+                .filter_map(|p| Some((&p.id, state.logistics.dumps.get(&p.id)?.get(supply))))
+                .max_by_key(|(_, n)| *n)
+                .map(|(id, n)| (id.clone(), n))
+            else {
+                continue;
+            };
+            let aboard = state
+                .logistics
+                .lots
+                .get(convoy)
+                .map_or(0, |l| l.cargo.get(supply));
+            // A quarter of the load in fuel; stores in what room is left.
+            let most = match supply {
+                Supply::Fuel => state.cargo_capacity(data, convoy, supply) / 4,
+                _ => u32::MAX,
+            };
+            let want = most.saturating_sub(aboard).min(held);
+            let room = state.cargo_room(data, convoy, supply, want.min(100_000));
+            let order = |points| Order::TransferSupply {
+                from: Source::Dump(dump.clone()),
+                to: convoy.clone(),
+                supply,
+                points,
+            };
+            if let Some(m) = attempt_up_to(data, state, self.side, room, order) {
+                return Some(m);
+            }
+        }
+        None
+    }
+
     /// Each coaster carries stores from the best-stocked port in the rear
     /// to the front port that wants them.
     fn work_ships(&mut self, data: &Data, state: &mut GameState) -> Option<Move> {
-        let ships: Vec<(String, ShipAt, bool)> = state
+        let ships: Vec<(String, ShipAt, Option<Supply>)> = state
             .logistics
             .sea
             .ships
             .iter()
-            .map(|(id, s)| (id.clone(), s.at.clone(), s.cargo.is_some()))
+            .map(|(id, s)| (id.clone(), s.at.clone(), s.cargo.map(|c| c.0)))
             .collect();
         let side = self.side;
         let ours = move |state: &GameState, port: &str| state.port_holder(port) == side;
-        let target = AXIS_FRONT
-            .into_iter()
-            .filter(|p| ours(state, p))
-            .filter_map(|p| {
-                let Location::Hex(hex) = port_at(data, p)? else {
-                    return None;
-                };
-                let wanted = self.wanted_near(data, state, &hex).stores;
-                let dumped = dump_stock(state, self.side, &Location::Hex(hex)).stores;
-                let short = wanted.saturating_sub(dumped);
-                (short > 0).then_some((short, p))
-            })
-            .max()
-            .map(|(_, p)| p)?;
-        let source = AXIS_REAR
-            .into_iter()
-            .filter(|p| *p != target && ours(state, p))
-            .filter_map(|p| {
-                let at = port_at(data, p)?;
-                Some((dump_stock(state, self.side, &at).stores, p))
-            })
-            .max()?
-            .1;
-        for (ship, at, loaded) in ships {
+        // What each front port is shortest of, of stores and fuel: fuel
+        // weighs less a point, so four of it are reckoned one.
+        let mut wants = Vec::new();
+        for p in AXIS_FRONT {
+            if !ours(state, p) {
+                continue;
+            }
+            let Some(Location::Hex(hex)) = port_at(data, p) else {
+                continue;
+            };
+            let wanted = self.wanted_near(data, state, &hex);
+            let dumped = dump_stock(state, self.side, &Location::Hex(hex));
+            // The convoys that work from the port must fill their tanks
+            // there, so a stock is kept beyond what the units lack.
+            for (supply, per, spare) in [(Supply::Stores, 1, 0), (Supply::Fuel, 4, FRONT_FUEL)] {
+                let short = (wanted.get(supply) + spare).saturating_sub(dumped.get(supply));
+                if short > 0 {
+                    wants.push((short / per, supply, p));
+                }
+            }
+        }
+        wants.sort_by_key(|(n, s, p)| (std::cmp::Reverse(*n), *s != Supply::Stores, *p));
+        let &(_, supply, target) = wants.first()?;
+        let source_of = |target: &str, supply: Supply| {
+            AXIS_REAR
+                .into_iter()
+                .filter(|p| *p != target && ours(state, p))
+                .filter_map(|p| {
+                    let at = port_at(data, p)?;
+                    Some((dump_stock(state, side, &at).get(supply), p))
+                })
+                .max()
+                .map(|(_, p)| p)
+        };
+        let source = source_of(target, supply)?;
+        for (ship, at, cargo) in ships {
             let ShipAt::Port(port) = at else { continue };
             let sail = |to: &str| Order::SailShip {
                 ship: ship.clone(),
                 port: to.into(),
             };
-            if loaded {
-                let order = if port == target {
+            if let Some(carried) = cargo {
+                // To where its own cargo is wanted most.
+                let to = wants
+                    .iter()
+                    .find(|w| w.1 == carried)
+                    .map_or(target, |w| w.2);
+                let order = if port == to {
                     Order::UnloadShip { ship: ship.clone() }
                 } else {
-                    sail(target)
+                    sail(to)
                 };
                 if let Some(m) = attempt(data, state, self.side, order) {
                     return Some(m);
                 }
             } else if port == source {
-                let held = dump_stock(state, self.side, &port_at(data, source)?).stores;
-                let most = state
-                    .ship_capacity(data, &ship, Supply::Stores)
-                    .min(held / 2);
+                let held = dump_stock(state, self.side, &port_at(data, source)?).get(supply);
+                let most = state.ship_capacity(data, &ship, supply).min(held / 2);
                 let order = |points| Order::LoadShip {
                     ship: ship.clone(),
-                    supply: Supply::Stores,
+                    supply,
                     points,
                 };
                 if let Some(m) = attempt_up_to(data, state, self.side, most, order) {
