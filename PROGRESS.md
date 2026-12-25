@@ -45,7 +45,7 @@ Last updated: 2026-12-25
 - [x] Brevity scenario file
 - [ ] Merge `rules-corrections` into `cna` main, which has two later commits of its own
 
-Four rulebook reviews found 58 differences between the code and the rules. Most are fixed, including all 14 of the fourth, which covered what was written from 22:00 on 24 December. It did not cover the computer opponent, the screens or infantry in trucks.
+Five rulebook reviews found 63 differences between the code and the rules. Most are fixed, including all 14 of the fourth, which covered what was written from 22:00 on 24 December, and all five of the fifth, on infantry in trucks. None covered the computer opponent or the screens.
 
 ### What the audit found
 

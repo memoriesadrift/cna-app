@@ -20,6 +20,8 @@ impl Ai {
             } else {
                 r.why_not.is_none()
             };
+            // A gun aboard has stacking points: not where it has no room.
+            let change = change && (r.riding || !state.boarding_overfills(data, &r.piece));
             if !change || !self.once(state, format!("ride {}", r.piece)) {
                 continue;
             }
