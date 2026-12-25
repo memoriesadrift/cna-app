@@ -28,6 +28,8 @@ pub struct Intel {
     pub goals: BTreeMap<HexId, f32>,
     /// Victory hexes a counter should stay in while the enemy is about.
     pub hold: BTreeSet<HexId>,
+    /// Hexes of `goals` our own counters stand in: taken already.
+    pub taken: BTreeSet<HexId>,
 }
 
 impl Intel {
@@ -99,6 +101,14 @@ impl Intel {
                 }
             }
         }
+        intel.taken = state
+            .pieces
+            .values()
+            .filter(|p| p.side == side && p.kind == PieceKind::Combat)
+            .filter_map(|p| p.hex())
+            .filter(|h| intel.goals.contains_key(h) && !intel.enemy.contains_key(h))
+            .cloned()
+            .collect();
         // Seek the enemy's army too: in some scenarios it is the objective.
         let enemies: Vec<HexId> = intel.enemy.keys().cloned().collect();
         for h in enemies {

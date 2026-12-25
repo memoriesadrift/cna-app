@@ -78,6 +78,8 @@ pub struct Ai {
     /// Hexes whose dump a convoy has put supplies into at `now`: they are
     /// not picked up again at once.
     unloaded: BTreeSet<(HexId, Supply)>,
+    /// A convoy split off to size and the unit it is to join.
+    fitting: Option<(PieceId, PieceId)>,
 }
 
 impl Ai {
@@ -95,6 +97,7 @@ impl Ai {
             now: None,
             given: 0,
             unloaded: BTreeSet::new(),
+            fitting: None,
         }
     }
 
@@ -164,7 +167,8 @@ impl Ai {
                 },
             ),
             Phase::Organisation => self
-                .handle_supplies(data, state)
+                .first_line(data, state)
+                .or_else(|| self.handle_supplies(data, state))
                 .or_else(|| self.organise_freight(data, state))
                 .or_else(|| self.motorise(data, state))
                 .or_else(|| self.replacements(data, state))

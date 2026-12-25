@@ -6,6 +6,7 @@
 //! order changes nothing.
 
 use crate::intel::Intel;
+use crate::movement::due_to_withdraw;
 use crate::{Ai, Move, attempt};
 use cna_data::map::HexId;
 use cna_data::scenario::Side;
@@ -13,9 +14,10 @@ use cna_data::schedule::Kind;
 use cna_data::time::GameTime;
 use cna_game::clock::Phase;
 use cna_game::data::Data;
+use cna_game::event::Event;
 use cna_game::logistics::{SUPPLIES, Source, Stock, Supply, TruckPoints};
 use cna_game::order::Order;
-use cna_game::piece::{PieceId, PieceKind};
+use cna_game::piece::{Location, PieceId, PieceKind};
 use cna_game::reach::Purpose;
 use cna_game::state::GameState;
 use std::collections::{BTreeMap, BTreeSet};
@@ -28,7 +30,21 @@ const WORTH_CARRYING: u32 = 20;
 /// The convoys an army would rather run: more of them reach more hexes.
 const CONVOYS: usize = 20;
 /// A convoy of fewer truck points than this is not worth splitting.
-const SPLIT_ABOVE: u32 = 20;
+pub(crate) const SPLIT_ABOVE: u32 = 20;
+/// A convoy of fewer truck points than this carries nothing worth the
+/// journey: it joins another, and is not counted among the convoys.
+const HUSK: u32 = 5;
+/// Units left without trucks in each base hex, to hold it.
+const GARRISON: usize = 4;
+/// Truck points the convoys keep however many units want trucks.
+const KEPT_IN_CONVOY: u32 = 150;
+/// Stores a TOE point sets out from the base with: four Game-Turns of
+/// rations (51.11), for the walk to the front.
+pub(crate) const SET_OUT_STORES: u32 = 16;
+/// Truck points in all from which the Commonwealth has some to spare.
+const TRUCKS_TO_SPARE: u32 = 700;
+/// Store Points a medium truck point carries (54.2).
+const STORES_PER_POINT: u32 = 15;
 /// Stores a dump costs to lay out (R-018).
 const DUMP_STORES: u32 = 10;
 /// Water a truck point's convoy keeps back for its own wheels (52.4x):
@@ -45,7 +61,7 @@ fn halves(t: TruckPoints) -> u32 {
 }
 
 /// Cairo and Alexandria, where a withdrawal leaves from (20.83).
-fn base_hexes(data: &Data) -> Vec<HexId> {
+pub(crate) fn base_hexes(data: &Data) -> Vec<HexId> {
     ["cairo", "alexandria-east", "alexandria-west"]
         .iter()
         .filter_map(|p| data.map.place(p))
@@ -66,6 +82,48 @@ fn reserve(data: &Data, state: &GameState, convoy: &PieceId) -> Stock {
     }
 }
 
+/// About `points` truck points out of `have`, medium ones first.
+fn portion(have: TruckPoints, points: u32) -> TruckPoints {
+    let medium = have.medium.min(points);
+    let heavy = have.heavy.min((points - medium).div_ceil(2));
+    let light = have
+        .light
+        .min(points.saturating_sub(medium + 2 * heavy) * 3);
+    TruckPoints {
+        light,
+        medium,
+        heavy,
+    }
+}
+
+/// Whether the Commonwealth has truck points enough to walk its army
+/// from the base on its own trucks as well as supply it. With fewer, the
+/// march measured worse than staying: more units went hungry.
+pub(crate) fn trucks_to_spare(state: &GameState, side: Side) -> bool {
+    side == Side::Cw
+        && state
+            .pieces
+            .values()
+            .filter(|p| p.side == side && !matches!(p.location, Location::Eliminated))
+            .map(|p| state.truck_points(&p.id).total())
+            .sum::<u32>()
+            >= TRUCKS_TO_SPARE
+}
+
+/// `side`'s pieces of one kind not lost, wherever they are.
+fn standing_anywhere(
+    state: &GameState,
+    side: Side,
+    kind: PieceKind,
+) -> impl Iterator<Item = &PieceId> {
+    state
+        .pieces
+        .values()
+        .filter(move |p| p.side == side && p.kind == kind)
+        .filter(|p| !matches!(p.location, Location::Eliminated))
+        .map(|p| &p.id)
+}
+
 /// Where each of `side`'s pieces of one kind stands.
 pub(crate) fn standing(state: &GameState, side: Side, kind: PieceKind) -> Vec<(PieceId, HexId)> {
     state
@@ -82,7 +140,8 @@ impl Ai {
         if !state.modules.logistics_game {
             return None;
         }
-        self.split_convoys(data, state)
+        self.gather_husks(data, state)
+            .or_else(|| self.split_convoys(data, state))
             .or_else(|| self.set_trucks_aside(data, state))
             .or_else(|| self.draw_wells(data, state))
             .or_else(|| self.unload(data, state))
@@ -102,6 +161,48 @@ impl Ai {
         )
     }
 
+    /// Phase C: what breakdown has left of a convoy joins the biggest
+    /// convoy standing with it (53.11).
+    fn gather_husks(&mut self, data: &Data, state: &mut GameState) -> Option<Move> {
+        if state.clock.phase != Phase::Organisation {
+            return None;
+        }
+        let mut convoys: Vec<(u32, PieceId, Location)> = state
+            .pieces
+            .values()
+            .filter(|p| p.side == self.side && p.kind == PieceKind::Convoy)
+            .filter(|p| matches!(p.location, Location::Hex(_) | Location::Box(_)))
+            .map(|p| {
+                (
+                    state.truck_points(&p.id).total(),
+                    p.id.clone(),
+                    p.location.clone(),
+                )
+            })
+            .collect();
+        // What a withdrawal has left at the base stays as it was split.
+        if self.withdrawal_need(data, state) > 0 {
+            let base = base_hexes(data);
+            convoys.retain(|(.., l)| !matches!(l, Location::Hex(h) if base.contains(h)));
+        }
+        convoys.sort_by(|a, b| b.0.cmp(&a.0).then_with(|| a.1.cmp(&b.1)));
+        for (points, husk, at) in convoys.iter().rev() {
+            if *points >= HUSK {
+                break;
+            }
+            for (_, to, _) in convoys.iter().filter(|(_, to, l)| to != husk && l == at) {
+                let order = Order::AttachTrucks {
+                    convoy: husk.clone(),
+                    piece: to.clone(),
+                };
+                if let Some(m) = attempt(data, state, self.side, order) {
+                    return Some(m);
+                }
+            }
+        }
+        None
+    }
+
     /// Phase C: the biggest convoy gives half its trucks to a new one
     /// while there are too few.
     fn split_convoys(&mut self, data: &Data, state: &mut GameState) -> Option<Move> {
@@ -109,9 +210,15 @@ impl Ai {
             .pieces
             .values()
             .filter(|p| p.side == self.side && p.kind == PieceKind::Convoy)
+            .filter(|p| !matches!(p.location, Location::Eliminated))
             .map(|p| p.id.clone())
             .collect();
-        if state.clock.phase != Phase::Organisation || convoys.len() >= CONVOYS {
+        // Those lost, and the husks, are no convoys to speak of.
+        let working = convoys
+            .iter()
+            .filter(|id| state.truck_points(id).total() >= HUSK)
+            .count();
+        if state.clock.phase != Phase::Organisation || working >= CONVOYS {
             return None;
         }
         let piece = convoys
@@ -212,6 +319,87 @@ impl Ai {
         )
     }
 
+    /// Phase C: units standing truckless at the base are given trucks of
+    /// their own, to carry the stores they march on (53.11),
+    /// a parent's units together. Some are left as they are, to hold the
+    /// base, and the convoys keep enough to go on supplying the front.
+    pub(crate) fn first_line(&mut self, data: &Data, state: &mut GameState) -> Option<Move> {
+        if !state.modules.logistics_game || state.clock.phase != Phase::Organisation {
+            return None;
+        }
+        if let Some((convoy, to)) = self.fitting.take()
+            && let Some(m) = attempt(
+                data,
+                state,
+                self.side,
+                Order::AttachTrucks { convoy, piece: to },
+            )
+        {
+            return Some(m);
+        }
+        if !trucks_to_spare(state, self.side) {
+            return None;
+        }
+        let convoys: u32 = standing_anywhere(state, self.side, PieceKind::Convoy)
+            .map(|id| state.truck_points(id).total())
+            .sum();
+        let owed = self.withdrawal_need(data, state).div_ceil(2);
+        let leaving = due_to_withdraw(data, state, self.side);
+        for hex in base_hexes(data) {
+            let mut units = standing(state, self.side, PieceKind::Combat);
+            units.extend(standing(state, self.side, PieceKind::Hq));
+            units.retain(|(id, h)| {
+                *h == hex
+                    && !leaving.contains(id)
+                    && state.truck_points(id).total() == 0
+                    && state.pieces[id].toe > 0
+            });
+            units.sort_by_key(|(id, _)| (state.pieces[id].attached_to.clone(), id.clone()));
+            let spare = units.len().saturating_sub(GARRISON);
+            for (unit, _) in units.into_iter().take(spare) {
+                let need =
+                    (state.pieces[&unit].toe * SET_OUT_STORES).div_ceil(STORES_PER_POINT) + 1;
+                if convoys < need + owed + KEPT_IN_CONVOY {
+                    return None;
+                }
+                let convoy = standing(state, self.side, PieceKind::Convoy)
+                    .into_iter()
+                    .filter(|(id, h)| *h == hex && state.truck_points(id).total() >= need)
+                    .map(|(id, _)| (state.truck_points(&id).total(), id))
+                    .min();
+                let Some((total, convoy)) = convoy else {
+                    break;
+                };
+                if !self.once(state, format!("fit {unit}")) {
+                    continue;
+                }
+                if total < need + HUSK {
+                    let order = Order::AttachTrucks {
+                        convoy,
+                        piece: unit,
+                    };
+                    if let Some(m) = attempt(data, state, self.side, order) {
+                        return Some(m);
+                    }
+                    continue;
+                }
+                let order = Order::DetachTrucks {
+                    trucks: portion(state.truck_points(&convoy), need),
+                    piece: convoy,
+                    cargo: Stock::default(),
+                };
+                if let Some(m) = attempt(data, state, self.side, order) {
+                    self.fitting = m.events.iter().find_map(|e| match e {
+                        Event::TrucksMoved { to, .. } => Some((to.clone(), unit.clone())),
+                        _ => None,
+                    });
+                    return Some(m);
+                }
+            }
+        }
+        None
+    }
+
     fn draw_wells(&mut self, data: &Data, state: &mut GameState) -> Option<Move> {
         let pieces: Vec<PieceId> = state
             .pieces
@@ -224,12 +412,19 @@ impl Ai {
         for piece in pieces {
             let p = &state.pieces[&piece];
             let Some(hex) = p.hex() else { continue };
-            // A convoy with room fills it; others draw only when short.
+            // A convoy low on its own water fills up, and no other: a
+            // well's water, gathered turn after turn, would leave no room
+            // for stores. Others draw only when short.
             let short = *wants
                 .entry(hex.clone())
                 .or_insert_with(|| state.supply_wants(data, self.side, hex).water > 0);
             let room = p.kind == PieceKind::Convoy
-                && state.cargo_room(data, &piece, Supply::Water, 100) >= 50;
+                && state
+                    .logistics
+                    .lots
+                    .get(&piece)
+                    .map_or(0, |l| l.cargo.water)
+                    < reserve(data, state, &piece).water;
             if (short || room)
                 && let Some(m) = attempt(data, state, self.side, Order::DrawWater { piece })
             {
@@ -239,18 +434,73 @@ impl Ai {
         None
     }
 
+    /// Convoys with not a drop of fuel, which only another can set going
+    /// again where there is no dump, and what each could do with.
+    fn stranded(&self, data: &Data, state: &GameState) -> Vec<(PieceId, HexId, u32)> {
+        standing(state, self.side, PieceKind::Convoy)
+            .into_iter()
+            .filter(|(id, _)| {
+                state.logistics.held.get(id).is_none_or(|h| h.fuel == 0)
+                    && state
+                        .logistics
+                        .lots
+                        .get(id)
+                        .is_some_and(|l| l.cargo.fuel == 0)
+            })
+            .map(|(id, h)| {
+                let want = state.cargo_capacity(data, &id, Supply::Fuel) / 8;
+                (id, h, want)
+            })
+            .filter(|(.., want)| *want > 0)
+            .collect()
+    }
+
     /// A convoy gives the hex it stands in what the hex is short of.
     fn unload(&mut self, data: &Data, state: &mut GameState) -> Option<Move> {
         // Good until an order is taken, and then this is left.
         let fields = self.field_needs(data, state);
+        let stranded = self.stranded(data, state);
         for (convoy, hex) in standing(state, self.side, PieceKind::Convoy) {
             let mut want = state.supply_wants(data, self.side, &hex);
+            let dry: Vec<&PieceId> = stranded
+                .iter()
+                .filter(|(id, h, _)| *h == hex && *id != convoy)
+                .map(|(id, ..)| id)
+                .collect();
+            want.fuel += stranded
+                .iter()
+                .filter(|(id, h, _)| *h == hex && *id != convoy)
+                .map(|(.., fuel)| *fuel)
+                .sum::<u32>();
             // An air facility's needs are met through its dump (38.2).
             if let Some(air) = fields.get(&hex) {
                 want.add(air.want);
             }
             let mut cargo = state.logistics.lots.get(&convoy).map(|l| l.cargo)?;
             let keep = reserve(data, state, &convoy);
+            // Water beyond anything it might be asked for is put down, to
+            // make room.
+            let most = keep
+                .water
+                .saturating_add(state.cargo_capacity(data, &convoy, Supply::Water) / 4);
+            if cargo.water > most
+                && let Some((dump, _)) = standing(state, self.side, PieceKind::Dump)
+                    .into_iter()
+                    .find(|(_, h)| *h == hex)
+                && let Some(m) = attempt(
+                    data,
+                    state,
+                    self.side,
+                    Order::TransferSupply {
+                        from: Source::Trucks(convoy.clone()),
+                        to: dump,
+                        supply: Supply::Water,
+                        points: cargo.water - most,
+                    },
+                )
+            {
+                return Some(m);
+            }
             for s in SUPPLIES {
                 *cargo.get_mut(s) = cargo.get(s).saturating_sub(keep.get(s));
             }
@@ -288,6 +538,7 @@ impl Ai {
                     })
                     .map(|p| p.id.clone()),
             );
+            targets.extend(dry.into_iter().cloned());
             for supply in BY_NEED {
                 let most = want.get(supply).min(cargo.get(supply));
                 if most == 0 {
@@ -388,7 +639,7 @@ impl Ai {
                 }
                 let want = most.saturating_sub(cargo.get(supply));
                 let room = state.cargo_room(data, &convoy, supply, want.min(100_000));
-                if room < WORTH_CARRYING {
+                if room == 0 || room < WORTH_CARRYING.min(if own { want / 2 } else { u32::MAX }) {
                     continue;
                 }
                 let carried = fields.contains(&hex);
