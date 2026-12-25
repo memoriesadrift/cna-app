@@ -42,6 +42,10 @@ To try it: pick a scenario, choose "both" sides or one against the computer, tic
 
 With the Logistics Game ticked too, aircraft fuel, bomb loads, ground crews and anti-aircraft ammunition come out of its dumps, the air strikes its convoys, ports, dumps and trucks, and the air panel shows what each facility has to draw on. Both games are unfinished. The computer keeps its airfields supplied only roughly.
 
+## Offline and installing
+
+A production build (`npm run build`, then `npm run preview`) is an installable PWA. After one online visit it loads, and single-player games play, offline. A new build is downloaded in the background and applied only when the player accepts the prompt or closes every tab of the app. `npm run dev` has no service worker. Service workers need HTTPS or `localhost`, and the manifest assumes the app is served from the root of its host. The icons are in `web/public/`.
+
 ## Licence
 
 MIT (see `LICENSE`). `web/` began as cna-engine's UI, MIT, © cna-engine contributors. The rules data in `vendor/engine/vendor/cna` carries its own licences.
