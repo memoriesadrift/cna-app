@@ -8,13 +8,11 @@ Last updated: 2026-12-25
 
 ## Next, in order
 
-1. [ ] **Infantry riding in trucks** in the Logistics Game (49.4, 53.11). Infantry always walks there now, which may be part of why campaigns stall. In progress.
-2. [ ] **Rulebook review** of everything written since 22:00 on 24 December. In progress; the fixes come after it.
-3. [ ] **A computer opponent that can run a campaign**: the Axis barely moves and goes hungry.
-4. [ ] **One full campaign**, computer against computer, to the end. The best run so far reached Game-Turn 80 of 111, on an older version. Costly, so once, after 1 to 3.
-5. [ ] **The remaining smaller rules**: `vendor/engine/NOT_SIMULATED.md` has the full list.
-6. [ ] **Play it by hand** with Logistics and Air on. Nobody has.
-7. [ ] **Publish it**: push the three repositories, choose a host, set up CI for this one. Nothing since 23 December is pushed.
+1. [ ] **A computer opponent that can run a campaign**: the Axis barely moves and goes hungry, and neither side assaults. Infantry can now ride in trucks, which did not change that (measured over ten Game-Turns from two saves), so the cause is in the computer's choices.
+2. [ ] **One full campaign**, computer against computer, to the end. The best run so far reached Game-Turn 80 of 111, on an older version. Costly, so once, after 1.
+3. [ ] **The remaining smaller rules**: `vendor/engine/NOT_SIMULATED.md` has the full list.
+4. [ ] **Play it by hand** with Logistics and Air on. Nobody has.
+5. [ ] **Publish it**: push the three repositories, choose a host, set up CI for this one. Nothing since 23 December is pushed.
 
 ## Foundations
 
@@ -43,10 +41,11 @@ Last updated: 2026-12-25
 - [x] Logistics Game (§48–58): playable, still labelled unfinished
 - [x] Air Game (§33–47): playable, still labelled unfinished
 - [x] Both together
+- [x] Infantry and light guns riding in their first-line trucks (Logistics Game)
 - [x] Brevity scenario file
 - [ ] Merge `rules-corrections` into `cna` main, which has two later commits of its own
 
-Three rulebook reviews found 44 differences between the code and the rules. Most are fixed; a fourth review is under way.
+Four rulebook reviews found 58 differences between the code and the rules. Most are fixed, including all 14 of the fourth, which covered what was written from 22:00 on 24 December. It did not cover the computer opponent, the screens or infantry in trucks.
 
 ### What the audit found
 
