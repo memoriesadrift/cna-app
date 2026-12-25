@@ -79,6 +79,22 @@
       </p>
     {/each}
 
+    {#each options.replacements as [piece, points] (piece)}
+      <p>
+        <button type="button" data-order="replace-commando" onclick={() => onsend({ land: { kind: "replace-commando", piece, points } })}>{name(piece)} trains replacements for {points} lost TOE (27.76, 27.89)</button>
+      </p>
+    {/each}
+
+    {#if view.clock.phase === "arrival" && !view.pending && options.supply_ships.length > 0}
+      <p><button type="button" data-order="pass" onclick={() => onsend("pass")}>Ship no supply unit this stage</button></p>
+    {/if}
+
+    {#each options.valletta as [ship, out] (ship)}
+      <p>
+        <button type="button" data-order="valletta" onclick={() => onsend({ land: { kind: "valletta", ship } })}>{name(ship)} sails for {out ? "Valletta" : "Alexandria"} (30.18)</button>
+      </p>
+    {/each}
+
     <label>
       Tell enemy patrols each strength (16.51)
       <select value={options.report_bias} onchange={(e) => onsend({ land: { kind: "patrol-report", bias: Number((e.target as HTMLSelectElement).value) } })}>

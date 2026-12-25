@@ -13,4 +13,11 @@ describe("second-round Land rules in the log", () => {
     const text = formatEvent({ land: { kind: "supply-unit-shipped", side: "cw", piece: "supply:cw:1", from: "alexandria", to: "mersa-matruh" } }, name);
     expect(text).toContain("from Alexandria to Mersa Matruh");
   });
+
+  test("replacements and the passage to Valletta are worded", () => {
+    const trained = formatEvent({ land: { kind: "commando-retrained", piece: "unit:cw:sas", points: 1 } }, name);
+    expect(trained).toBe("SAS takes back 1 TOE point (27.76, 27.89).");
+    const passage = formatEvent({ land: { kind: "ship-passage", ship: "ship:cw:valiant", to_valletta: true } }, name);
+    expect(passage).toBe("Valiant sails for Valletta (30.18).");
+  });
 });

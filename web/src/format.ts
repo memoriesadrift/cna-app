@@ -83,6 +83,12 @@ function formatLandEvent(e: LandEvent, name: Namer): string {
       return `The raid on ${facilityName(e.facility)} destroys ${e.destroyed} planes.`;
     case "troops-shipped":
       return `${e.pieces.map(name).join(", ")} ${e.pieces.length === 1 ? "goes" : "go"} by sea from ${placeName(e.from)} to ${placeName(e.to)} (30.51).`;
+    case "commando-retraining":
+      return `${name(e.piece)} begins training replacements for ${e.points} lost TOE ${e.points === 1 ? "point" : "points"}: ${e.stages} Operations Stages in Alexandria (27.76, 27.89).`;
+    case "commando-retrained":
+      return `${name(e.piece)} takes back ${e.points} TOE ${e.points === 1 ? "point" : "points"} (27.76, 27.89).`;
+    case "ship-passage":
+      return `${name(e.ship)} sails for ${e.to_valletta ? "Valletta" : "Alexandria"} (30.18).`;
     case "patrol-report-set":
       return `${sideName(e.side)} will tell patrols each strength ${e.bias === 0 ? "as it is" : `${Math.abs(e.bias)} ${e.bias > 0 ? "higher" : "lower"}`} (16.51).`;
     case "guns-absorb-set":
