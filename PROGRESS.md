@@ -1,8 +1,20 @@
 # Digital Campaign for North Africa: progress
 
-Last updated: 2026-12-23
+Last updated: 2026-12-25
 
 **Goal:** a web/PWA version of CNA that automates everything that can be automated and provides an AI opponent. Client-side TypeScript UI, playable on mobile. Operation Brevity was chosen as the first scenario.
+
+**In short:** every scenario can be played, against the computer or by two people at one screen, and all but Brevity with the Logistics Game, the Air Game or both. A long campaign does not work yet with the computer playing: its armies stop fighting around Game-Turn 17.
+
+## Next, in order
+
+1. [ ] **Infantry riding in trucks** in the Logistics Game (49.4, 53.11). Infantry always walks there now, which may be part of why campaigns stall. In progress.
+2. [ ] **Rulebook review** of everything written since 22:00 on 24 December. In progress; the fixes come after it.
+3. [ ] **A computer opponent that can run a campaign**: the Axis barely moves and goes hungry.
+4. [ ] **One full campaign**, computer against computer, to the end. The best run so far reached Game-Turn 80 of 111, on an older version. Costly, so once, after 1 to 3.
+5. [ ] **The remaining smaller rules**: `vendor/engine/NOT_SIMULATED.md` has the full list.
+6. [ ] **Play it by hand** with Logistics and Air on. Nobody has.
+7. [ ] **Publish it**: push the three repositories, choose a host, set up CI for this one. Nothing since 23 December is pushed.
 
 ## Foundations
 
@@ -25,30 +37,36 @@ Last updated: 2026-12-23
 - [x] Commit locally
 - [x] Push `engine` (branch `external-player`)
 - [x] Create `memoriesadrift/cna-app` and push
-- [ ] Review the upstream Logistics and Air specs (upstream PRs #148 and #161)
-- [ ] **Audit `cna` for completeness against the rules PDFs** (see note below); do this before building the Logistics and Air Games
-- [ ] Logistics Game (§48–58)
-- [ ] Air Game (§33–47)
-- [ ] Brevity scenario file
+- [x] Review the upstream Logistics and Air specs (upstream PRs #148 and #161)
+- [x] Audit `cna` against the rules PDFs, and correct it (`cna` branch `rules-corrections`)
+- [x] Land combat fixes and the later Land rules (Layforce, the SAS, sea transport, prisoners, building, replacements)
+- [x] Logistics Game (§48–58): playable, still labelled unfinished
+- [x] Air Game (§33–47): playable, still labelled unfinished
+- [x] Both together
+- [x] Brevity scenario file
+- [ ] Merge `rules-corrections` into `cna` main, which has two later commits of its own
 
-### Note: is everything from the rulebook in `cna`?
+Three rulebook reviews found 44 differences between the code and the rules. Most are fixed; a fourth review is under way.
 
-`cna`'s GitHub description says it covers only the **Land Game** rules. Its README says Land, Logistics and Air, and it does contain `rules/logistics/`, `rules/air/` and data tables for both. Its coverage report also claims those sections, but we have not verified any of this. Neither claim should be taken on trust.
+### What the audit found
 
-The audit needs to check, against `rules_pdfs/`, that the following are present and correct:
+`cna` covers nearly every case, and its land text was largely right. Most errors came from not using the July 2021 errata, the worst of them in Logistics and Air. The repo restates the rules in its author's own words, so the PDFs remain the authority.
 
-- Air Game (§33–47)
-- Logistics Game (§48–58)
-- Every other section, case, table and chart in the rulebook, including errata
-- Scenario set-ups, including their air and logistics blocks
+These numbers are stand-ins until someone checks the printed charts booklet:
 
-The repo restates the rules in its author's own words, so the PDFs remain the authority.
+- supply dump counts for The Last Chance and The Long Retreat
+- truck losses from barrage (12.46)
+- convoy reconnaissance (42.53)
+- Commonwealth repair squadron arrivals (22.61)
+- the Italian infantry replacement total (20.66)
+- flak printed in the off-map boxes, taken from an online redraw of the map
 
 ## 2. UI: audit, then adapt or rebuild
 
-- [ ] Play through the existing Svelte UI and list gaps and friction
-- [ ] Decide: adapt it or build our own
-- [ ] UI for logistics and air
+- [ ] Play through the existing Svelte UI by hand and list gaps and friction
+- [x] Decide: adapt it (its panels were extended, not rebuilt)
+- [x] UI for logistics and air
+- [ ] Try airdrops, supply flights, raids on Tripoli's port and shipping troops in a browser
 
 ## 3. AI for single-player
 
@@ -57,19 +75,21 @@ The repo restates the rules in its author's own words, so the PDFs remain the au
 - [x] Expose it through WASM, with the view and events filtered to the human's side
 - [x] Single-player mode in the web UI
 - [x] Verify in the browser (computer moves, ZOC declaration, reaction, sealed combat step; not a full game)
+- [x] Play the Logistics and Air Games
 - [ ] Play-test and improve how strongly it plays
 
-Not yet handled by the AI (it passes): reactions, off-map moves, reserves, reorganisation, repair, construction, patrols, rail, raiders and ship stations.
+It plays weakly. The Axis won all 60 computer-against-computer Brevity games, and with Logistics on many Axis units go unfed. It still passes on reactions, reserves, patrols and the fleet, and uses none of the newest Land orders.
 
 ## 4. PWA and mobile-first UI
 
-- [ ] Responsive, touch-first layout
-- [ ] Manifest, service worker, offline play and saves
-- [ ] Shrink the WASM (8.6 MB, 1.6 MB gzipped; `wasm-opt` is switched off because its download failed)
+- [ ] Responsive, touch-first layout. The panels are tested at phone width (390 px), but the layout was not designed for touch
+- [x] Manifest, service worker, offline play and saves
+- [ ] Shrink the WASM (15.3 MB, 3.0 MB gzipped; `wasm-opt` is switched off because its download failed). The offline cache refuses files over 16.8 MB, so this comes before much more code
 
 ## Known issues
 
-- **Engine soft-lock (upstream):** attack assignments that together owe more ammunition than the supply unit holds are accepted, after which both the assault and passing are refused (32.21, R-120). The AI avoids it; a human player can still hit it.
+- **Old saves** made before 25 December do not load, because the rules data was corrected.
+- **Decisions waiting for Sam:** should a unit lost for missing its withdrawal still return on schedule (now: no)? Are Benghazi and Tobruk the only ports for Axis replacements (now: yes)?
 - **Windows line endings:** with `core.autocrlf=true`, two `cna-web` tests fail. `engine/` is cloned with LF; the fork should add `.gitattributes`.
 - **Avast CyberCapture** scans each new build script. Exceptions for `engine\target\*` and `app\target\*` stop it.
-- **Online play** screens are still in the app's UI but need the engine's server.
+- **Online play** screens are still in the app's UI but need the engine's server, which does not compile on Windows. Untested.
