@@ -18,16 +18,16 @@ const TRIES: usize = 6;
 const NEAR: u16 = 8;
 /// What a move must gain to be worth its fuel and wear.
 const WORTH: f32 = 0.25;
-/// What each hex nearer the closest thing still to be had is worth, so
-/// that an army far from everything still marches.
+/// What each hex nearer the closest thing still to be had is worth to a
+/// stack with nothing near enough to draw it.
 const MARCH: f32 = 0.06;
 /// The weight a goal must have to be marched on from afar.
 const MARCH_TO: f32 = 5.0;
-/// What an objective of ours is worth to others while no enemy is near.
-const TAKEN: f32 = 2.0;
-/// The most counters of a stack that set out together when it cannot go
-/// whole.
+/// The most counters of a stack that set out together on a march.
 const COLUMN: usize = 6;
+/// A stack with an enemy counter nearer than this is not marched about:
+/// it has a front to keep.
+const IDLE: u16 = 2 * NEAR;
 /// Hexes from its supplies an army does not march beyond.
 const LEASH: u16 = 10;
 
@@ -53,6 +53,9 @@ impl Ai {
                 .find(|b| !self.handled.contains(&b.hex))?;
             self.handled.insert(body.hex.clone());
             if let Some(m) = self.move_body(data, state, &intel, &body) {
+                return Some(m);
+            }
+            if let Some(m) = self.march(data, state, &intel, &body) {
                 return Some(m);
             }
         }
@@ -93,9 +96,12 @@ impl Ai {
     ) -> Option<Move> {
         let mut movers = body.pieces.clone();
         // A victory hex keeps its weakest counter while the enemy could
-        // come for it, and an objective we have taken keeps one always.
-        if (intel.taken.contains(&body.hex)
-            || intel.hold.contains(&body.hex) && self.enemy_near(data, intel, &body.hex))
+        // come for it.
+        if intel.hold.contains(&body.hex)
+            && intel
+                .enemy
+                .keys()
+                .any(|e| self.distances.get(data, &body.hex, e) <= NEAR)
             && let Some(guard) = movers
                 .iter()
                 .enumerate()
@@ -115,13 +121,6 @@ impl Ai {
             groups = movers.iter().map(|p| vec![p.clone()]).collect();
             whole = None;
         }
-        // A great stack goes by columns, if whole it can only stay.
-        // Far from the enemy only: near, it would be beaten piecemeal.
-        let whole_stack =
-            groups.len() == 1 && movers.len() > COLUMN && !self.enemy_near(data, intel, &body.hex);
-        if whole_stack {
-            groups.extend(movers.chunks(COLUMN).map(<[PieceId]>::to_vec));
-        }
         for pieces in groups {
             // The stack's own answer is good until an order is taken.
             let found = whole
@@ -131,59 +130,59 @@ impl Ai {
                 continue;
             };
             let here = self.value(data, state, intel, body, &body.hex);
-            // No farther from food than the leash, or than it is already.
-            let leash = if state.modules.logistics_game {
-                self.supply_reach(data, state, &body.hex).max(LEASH)
-            } else {
-                u16::MAX
-            };
-            let mut scored: Vec<(f32, Reach)> = Vec::new();
-            for r in reaches {
+            let mut scored: Vec<(f32, Reach)> = reaches
+                .into_iter()
                 // Spending past the allowance disorganises (6.21).
-                if r.dp != 0 || leash < u16::MAX && self.supply_reach(data, state, &r.hex) > leash {
-                    continue;
-                }
-                let v = self.value(data, state, intel, body, &r.hex);
-                if v > here + WORTH {
-                    scored.push((v, r));
-                }
-            }
+                .filter(|r| r.dp == 0)
+                .map(|r| (self.value(data, state, intel, body, &r.hex), r))
+                .filter(|(v, _)| *v > here + WORTH)
+                .collect();
             scored.sort_by(|a, b| b.0.total_cmp(&a.0).then_with(|| a.1.cp.cmp(&b.1.cp)));
-            for (_, reach) in scored.into_iter().take(TRIES) {
-                let order = Order::Move {
-                    pieces: pieces.clone(),
-                    path: reach.path,
-                    assault: false,
-                    fuel_from: None,
-                };
-                // A stack over its hex's ceiling would hold up the end
-                // of the segment (9.14).
-                let mut trial = state.clone();
-                let Ok(events) = trial.apply(data, self.side, order.clone()) else {
-                    continue;
-                };
-                // Where the move stopped, from its events: the counter
-                // ordered may itself be gone (broken down on the way)
-                // while those attached to it arrived.
-                let end = events.iter().rev().find_map(|e| match e {
-                    Event::Moved { to, .. } => Some(to.clone()),
-                    _ => None,
-                });
-                if end.is_some_and(|h| trial.over_ceiling_at(data, &h).is_some()) {
-                    continue;
-                }
-                // The trial is what applying it would give: keep it.
-                *state = trial;
-                // What a column left behind may set out after it.
-                if pieces.len() < movers.len() && whole_stack {
-                    self.handled.remove(&body.hex);
-                }
-                // It has had its turn, wherever it ended up.
-                if let Some(hex) = state.pieces.get(&pieces[0]).and_then(|p| p.hex()) {
-                    self.handled.insert(hex.clone());
-                }
-                return Some(Move { order, events });
+            if let Some(m) = self.first_move(data, state, &pieces, scored) {
+                return Some(m);
             }
+        }
+        None
+    }
+
+    /// Makes the best of `scored` that the engine takes.
+    fn first_move(
+        &mut self,
+        data: &Data,
+        state: &mut GameState,
+        pieces: &[PieceId],
+        scored: Vec<(f32, Reach)>,
+    ) -> Option<Move> {
+        for (_, reach) in scored.into_iter().take(TRIES) {
+            let order = Order::Move {
+                pieces: pieces.to_vec(),
+                path: reach.path,
+                assault: false,
+                fuel_from: None,
+            };
+            // A stack over its hex's ceiling would hold up the end
+            // of the segment (9.14).
+            let mut trial = state.clone();
+            let Ok(events) = trial.apply(data, self.side, order.clone()) else {
+                continue;
+            };
+            // Where the move stopped, from its events: the counter
+            // ordered may itself be gone (broken down on the way)
+            // while those attached to it arrived.
+            let end = events.iter().rev().find_map(|e| match e {
+                Event::Moved { to, .. } => Some(to.clone()),
+                _ => None,
+            });
+            if end.is_some_and(|h| trial.over_ceiling_at(data, &h).is_some()) {
+                continue;
+            }
+            // The trial is what applying it would give: keep it.
+            *state = trial;
+            // It has had its turn, wherever it ended up.
+            if let Some(hex) = state.pieces.get(&pieces[0]).and_then(|p| p.hex()) {
+                self.handled.insert(hex.clone());
+            }
+            return Some(Move { order, events });
         }
         None
     }
@@ -193,6 +192,91 @@ impl Ai {
             .enemy
             .keys()
             .any(|e| self.distances.get(data, hex, e) <= NEAR)
+    }
+
+    /// A stack with nothing near enough to draw it sets out for the
+    /// nearest thing still to be had: a column at a time, a guard left on
+    /// an objective already taken, never farther from its supplies than
+    /// the leash, and no closer to the enemy than his neighbourhood.
+    fn march(
+        &mut self,
+        data: &Data,
+        state: &mut GameState,
+        intel: &Intel,
+        body: &Body,
+    ) -> Option<Move> {
+        let hungry = body
+            .pieces
+            .iter()
+            .any(|p| state.logistics.rations.unfed.contains_key(p));
+        let front = intel
+            .enemy
+            .keys()
+            .any(|e| self.distances.get(data, &body.hex, e) <= IDLE);
+        if !state.modules.logistics_game || hungry || front {
+            return None;
+        }
+        let mut goals = Vec::new();
+        for (goal, weight) in &intel.goals {
+            let spare = !intel.taken.contains(goal) || self.enemy_near(data, intel, goal);
+            if *weight >= MARCH_TO && spare {
+                goals.push(goal.clone());
+            }
+        }
+        let to_go = |ai: &mut Ai, hex: &HexId| {
+            goals
+                .iter()
+                .map(|g| ai.roads.get(data, hex, g))
+                .min()
+                .unwrap_or(0)
+                .saturating_sub(NEAR)
+        };
+        let now = to_go(self, &body.hex);
+        if now == 0 {
+            return None;
+        }
+        let mut movers = body.pieces.clone();
+        // Away from its dump a unit eats off its own trucks or not at all.
+        movers.retain(|id| {
+            let toe = state.pieces.get(id).map_or(0, |p| p.toe);
+            state
+                .logistics
+                .lots
+                .get(id)
+                .is_some_and(|l| l.cargo.stores >= toe.max(1) * 4)
+        });
+        if intel.taken.contains(&body.hex)
+            && let Some(guard) = movers
+                .iter()
+                .enumerate()
+                .min_by_key(|(_, id)| state.pieces.get(*id).map_or(0, |p| p.toe))
+                .map(|(i, _)| i)
+        {
+            movers.remove(guard);
+        }
+        let leash = self.supply_reach(data, state, &body.hex).max(LEASH);
+        for column in movers.chunks(COLUMN) {
+            let Ok(reaches) = state.reachable(data, self.side, column, Purpose::Move) else {
+                continue;
+            };
+            let mut scored = Vec::new();
+            for r in reaches {
+                if r.dp != 0 || self.supply_reach(data, state, &r.hex) > leash {
+                    continue;
+                }
+                let gain = f32::from(now) - f32::from(to_go(self, &r.hex));
+                if MARCH * gain > WORTH {
+                    scored.push((gain, r));
+                }
+            }
+            scored.sort_by(|a, b| b.0.total_cmp(&a.0).then_with(|| a.1.cp.cmp(&b.1.cp)));
+            if let Some(m) = self.first_move(data, state, column, scored) {
+                // What the column left behind may set out after it.
+                self.handled.remove(&body.hex);
+                return Some(m);
+            }
+        }
+        None
     }
 
     /// How good `hex` is for `body`: nearness to what is worth having,
@@ -206,15 +290,9 @@ impl Ai {
         hex: &HexId,
     ) -> f32 {
         let mut pull: f32 = 0.0;
-        let mut march = None;
         for (goal, weight) in &intel.goals {
-            let taken = intel.taken.contains(goal) && !self.enemy_near(data, intel, goal);
-            let weight = if taken { weight.min(TAKEN) } else { *weight };
-            let d = self.roads.get(data, hex, goal);
-            pull = pull.max(weight / (1.0 + f32::from(d) / 6.0));
-            if weight >= MARCH_TO {
-                march = Some(march.map_or(d, |m: u16| m.min(d)));
-            }
+            let d = f32::from(self.distances.get(data, hex, goal));
+            pull = pull.max(weight / (1.0 + d / 6.0));
         }
         let threat = intel.threat(data, hex);
         if threat > 0.0 {
@@ -231,11 +309,6 @@ impl Ai {
             .pieces
             .iter()
             .any(|p| state.logistics.rations.unfed.contains_key(p));
-        // The hungry look for food first.
-        if !hungry {
-            // Up to the neighbourhood only: close in, the rest decides.
-            pull -= MARCH * f32::from(march.unwrap_or(0).saturating_sub(NEAR));
-        }
         pull + self.supply_pull_at(data, state, hungry, hex)
     }
 

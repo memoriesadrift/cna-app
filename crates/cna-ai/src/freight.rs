@@ -21,7 +21,7 @@ const AXIS_REAR: [&str; 3] = ["tripoli", "benghazi", "tobruk"];
 /// Ports the Commonwealth ships forward to.
 const CW_FRONT: [&str; 3] = ["sollum", "tobruk", "mersa-matruh"];
 /// Fuel a front port is to hold for the trucks.
-const FRONT_FUEL: u32 = 2_000;
+const FRONT_FUEL: u32 = 500;
 /// How near a unit must be for a port to count as serving it.
 const SERVES: u16 = 8;
 
@@ -137,19 +137,26 @@ impl Ai {
             let carried = state.logistics.lots[&unit].cargo.stores;
             let toe = state.pieces[&unit].toe;
             let want = (toe * 8).saturating_sub(carried);
-            let Some(dump) = standing(state, self.side, PieceKind::Dump)
+            let dump = standing(state, self.side, PieceKind::Dump)
                 .into_iter()
                 .find(|(d, h)| {
                     *h == hex && state.logistics.dumps.get(d).is_some_and(|s| s.stores > 0)
                 })
-                .map(|(d, _)| d)
-            else {
-                continue;
+                .map(|(d, _)| d);
+            // Cairo and Alexandria give without a dump (57.0).
+            let (from, held) = match dump {
+                Some(d) => {
+                    let held = state.logistics.dumps[&d].stores;
+                    (Source::Dump(d), held)
+                }
+                None if self.side == Side::Cw && base_hexes(data).contains(&hex) => {
+                    (Source::Base, u32::MAX)
+                }
+                None => continue,
             };
             let room = state.cargo_room(data, &unit, Supply::Stores, want);
-            let held = state.logistics.dumps[&dump].stores;
             let order = |points| Order::TransferSupply {
-                from: Source::Dump(dump.clone()),
+                from: from.clone(),
                 to: unit.clone(),
                 supply: Supply::Stores,
                 points,

@@ -465,14 +465,6 @@ impl Ai {
             let cargo = state.logistics.lots.get(&convoy)?.cargo;
             // Its own water and fuel first, then all the stores there is
             // room for, and the rest as it is wanted.
-            // Fuel the units lack elsewhere and none has put down here.
-            let fuel_on = if here.fuel > 0 || self.unloaded.contains(&(hex.clone(), Supply::Fuel)) {
-                0
-            } else {
-                needed
-                    .fuel
-                    .min(state.cargo_capacity(data, &convoy, Supply::Fuel) / 4)
-            };
             let loads = [
                 (
                     Supply::Water,
@@ -486,14 +478,12 @@ impl Ai {
                 (
                     Supply::Fuel,
                     // Its own, and what the airfields are waiting for.
-                    keep.fuel
-                        .saturating_add(
-                            air.iter()
-                                .map(|w| w.fuel)
-                                .sum::<u32>()
-                                .min(state.cargo_capacity(data, &convoy, Supply::Fuel) / 4),
-                        )
-                        .saturating_add(fuel_on),
+                    keep.fuel.saturating_add(
+                        air.iter()
+                            .map(|w| w.fuel)
+                            .sum::<u32>()
+                            .min(state.cargo_capacity(data, &convoy, Supply::Fuel) / 4),
+                    ),
                 ),
                 (Supply::Stores, u32::MAX),
                 (
@@ -582,7 +572,7 @@ impl Ai {
             .collect();
         hexes.sort();
         hexes.dedup();
-        let mut all = hexes
+        hexes
             .into_iter()
             .map(|h| {
                 let s = state.supply_wants(data, self.side, &h);
@@ -592,11 +582,7 @@ impl Ai {
             .fold(state.air_wants(data, self.side), |mut all, (h, s)| {
                 all.entry(h).or_default().add(s);
                 all
-            });
-        for (_, h, fuel) in self.stranded(data, state) {
-            all.entry(h).or_default().fuel += fuel;
-        }
-        all
+            })
     }
 
     /// Phase H: a convoy with stores drives to where they are wanted
@@ -660,28 +646,25 @@ impl Ai {
                 .get(&convoy)
                 .map_or_else(Stock::default, |l| l.cargo);
             let full = state.cargo_capacity(data, &convoy, Supply::Stores);
-            let kept = reserve(data, state, &convoy);
-            let fuel = cargo.fuel.saturating_sub(kept.fuel);
-            let loaded = cargo.stores >= WORTH_CARRYING.max(full / 8) || fuel >= WORTH_CARRYING;
+            let loaded = cargo.stores >= WORTH_CARRYING.max(full / 8);
             let home = recalled.get(&convoy);
             let delivery = (loaded && home.is_none())
                 .then(|| {
                     short
                         .iter()
+                        .filter(|(_, w)| w.stores > 0)
                         .map(|(h, w)| {
                             let d = self.roads.get(data, &at, h);
-                            // Fuel goes by the ton, many points to the load.
                             let worth = w.stores.min(cargo.stores)
-                                * (1 + hungry.get(h).copied().unwrap_or(0))
-                                + w.fuel.min(fuel) / 4;
+                                * (1 + hungry.get(h).copied().unwrap_or(0));
                             (worth * 100 / (8 + u32::from(d)), d, h.clone())
                         })
-                        .filter(|(score, ..)| *score > 0)
                         .max_by_key(|(score, d, h)| (*score, std::cmp::Reverse(*d), h.clone()))
                         .map(|(_, _, h)| h)
                 })
                 .flatten();
             // Whatever an airfield waits for and this one can spare.
+            let kept = reserve(data, state, &convoy);
             let airfield = airfields
                 .iter()
                 .filter(|_| diverted < CONVOYS / 4 && home.is_none())
