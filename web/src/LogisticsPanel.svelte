@@ -21,6 +21,7 @@
   const sources = $derived(here.filter((p) => l.dumps?.[p.id] || l.lots?.[p.id]));
   const targets = $derived(here.filter((p) => isDump(p) || isUnit(p) || p.kind === "convoy"));
   const truckers = $derived(here.filter((p) => l.lots?.[p.id]));
+  const riders = $derived((view.truck_riders ?? []).filter((r) => here.some((p) => p.id === r.piece)));
   const convoys = $derived(here.filter((p) => p.kind === "convoy"));
   const builders = $derived(here.filter((p) => isUnit(p) || p.kind === "convoy"));
   const dumps = $derived(here.filter(isDump));
@@ -87,6 +88,14 @@
         <li data-holder={p.id}>{nameOf(p)}: {lot ? `${truckText(lot.trucks)}, ${stockText(lot.cargo ?? {})}` : stockText(l.dumps?.[p.id] ?? {})}</li>
       {/each}
     </ul>
+    {#each riders as r (r.piece)}
+      <p data-testid="truck-rider" data-unit={r.piece}>
+        {nameOf(view.pieces[r.piece])} {r.riding ? "rides in its trucks" : "walks"}{r.why_not ? `: ${r.why_not}` : ""}
+        {#if (organisation || phase === "movement-combat") && !retreating && (r.riding || !r.why_not)}
+          <button type="button" data-order="carry-infantry" title={organisation ? "Free in the Organisation Phase (8.92)" : "2 CP, in your movement segment (6.3)"} onclick={() => onorder({ "carry-infantry": { piece: r.piece, riding: !r.riding } })}>{r.riding ? "Get out" : "Get in"}</button>
+        {/if}
+      </p>
+    {/each}
     {#if dry.length > 0}
       <p class="short" data-testid="thirsty">Without water: {dry.map(nameOf).join(", ")}</p>
     {/if}

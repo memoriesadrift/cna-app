@@ -82,6 +82,16 @@ fn reserve(data: &Data, state: &GameState, convoy: &PieceId) -> Stock {
     }
 }
 
+/// The truck points a unit sets out with: room for its stores and, where
+/// trucks carry infantry, for itself (54.2) and a little fuel and water.
+fn wanted(state: &GameState, unit: &PieceId) -> u32 {
+    let stores = (state.pieces[unit].toe * SET_OUT_STORES).div_ceil(STORES_PER_POINT) + 1;
+    match state.truck_points_to_carry(unit) {
+        0 => stores,
+        men => stores + men + 2,
+    }
+}
+
 /// About `points` truck points out of `have`, medium ones first.
 fn portion(have: TruckPoints, points: u32) -> TruckPoints {
     let medium = have.medium.min(points);
@@ -351,14 +361,13 @@ impl Ai {
             units.retain(|(id, h)| {
                 *h == hex
                     && !leaving.contains(id)
-                    && state.truck_points(id).total() == 0
+                    && state.truck_points(id).total() < wanted(state, id)
                     && state.pieces[id].toe > 0
             });
             units.sort_by_key(|(id, _)| (state.pieces[id].attached_to.clone(), id.clone()));
             let spare = units.len().saturating_sub(GARRISON);
             for (unit, _) in units.into_iter().take(spare) {
-                let need =
-                    (state.pieces[&unit].toe * SET_OUT_STORES).div_ceil(STORES_PER_POINT) + 1;
+                let need = wanted(state, &unit) - state.truck_points(&unit).total();
                 if convoys < need + owed + KEPT_IN_CONVOY {
                     return None;
                 }

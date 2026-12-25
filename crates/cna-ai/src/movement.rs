@@ -342,7 +342,14 @@ impl Ai {
             .map(|id| {
                 let pace = party(state, &id)
                     .iter()
-                    .filter_map(|p| state.pieces.get(p)?.cpa.as_ref()?.value)
+                    .filter_map(|p| {
+                        // In its trucks a unit goes at their pace (8.92).
+                        if state.carries_men(p) {
+                            Some(20)
+                        } else {
+                            state.pieces.get(p)?.cpa.as_ref()?.value
+                        }
+                    })
                     .min()
                     .filter(|_| walking);
                 (pace.unwrap_or(0), id)

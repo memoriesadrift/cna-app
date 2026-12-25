@@ -356,6 +356,7 @@ export function formatEvent(e: Event, name: Namer = plain): string {
     return `${d.points} ${d.supply === "ammo" ? "ammunition" : d.supply} moved to ${name(d.to)} from ${fromText(d.from, name)}.`;
   }
   if ("trucks-moved" in e) return `${truckText(e["trucks-moved"].trucks)} pass from ${name(e["trucks-moved"].from)} to ${name(e["trucks-moved"].to)}.`;
+  if ("carried-in-trucks" in e) return `${name(e["carried-in-trucks"].piece)} ${e["carried-in-trucks"].riding ? "gets into its trucks" : "is on foot again"} (8.92).`;
   if ("dump-built" in e) return `A dump is laid out in ${e["dump-built"].hex}.`;
   if ("dump-blown" in e) return `${e["dump-blown"].percent}% of a dump is blown up.`;
   if ("unfed" in e) return `${name(e.unfed.piece)} has no stores this Game-Turn.`;

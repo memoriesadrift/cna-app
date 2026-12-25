@@ -73,6 +73,12 @@ fn units_at_the_base_are_given_trucks_and_march_53_11() {
         .filter(|id| state.pieces[**id].hex().is_some() && !at_base(&state, id))
         .count();
     assert!(marched > 0, "none of the {} has left the base", given.len());
+    // Foot battalions are put in those trucks and go at their pace (8.92).
+    assert!(
+        given.iter().any(|id| state.carries_men(id)),
+        "none of the {} rides",
+        given.len()
+    );
 }
 
 #[test]

@@ -273,6 +273,7 @@ export type Order =
   | { "transfer-supply": { from: SupplySource; to: PieceId; supply: "fuel" | "ammo" | "stores" | "water"; points: number } }
   | { "detach-trucks": { piece: PieceId; trucks: TruckPoints; cargo?: Stock } }
   | { "attach-trucks": { convoy: PieceId; piece: PieceId } }
+  | { "carry-infantry": { piece: PieceId; riding: boolean } }
   | { "build-dump": { piece: PieceId; dummy?: boolean } }
   | { "blow-dump": { piece: PieceId; dump: PieceId; extra?: number } }
   | { "destroy-supply": { hex: HexId } }
@@ -547,6 +548,7 @@ export type Event =
   | { "trucks-loaded": { piece: PieceId; cargo: Stock } }
   | { "supply-transferred": { from: SupplySource; to: PieceId; supply: "fuel" | "ammo" | "stores" | "water"; points: number } }
   | { "trucks-moved": { from: PieceId; to: PieceId; trucks: TruckPoints; cargo: Stock } }
+  | { "carried-in-trucks": { piece: PieceId; riding: boolean } }
   | { "dump-built": { piece: PieceId; hex: HexId } }
   | { "dump-blown": { piece: PieceId; percent: number; lost?: Stock } }
   | { unfed: { piece: PieceId } }
@@ -751,6 +753,8 @@ export interface View {
   logistics?: LogisticsView;
   /** The Logistics Game, phase C: the side to act's engineers in a port it holds (55.22, 55.26). */
   harbour_engineers?: PieceId[];
+  /** Foot units and 0+ guns of the side to act with first-line trucks (8.92). */
+  truck_riders?: { piece: PieceId; riding: boolean; why_not: string | null }[];
   /** Logistics Game, the planner's own: a cargo plan to start from (56.2). */
   convoy_suggestion?: Shipment[];
   /** Logistics Game, phase J: the railway's open hexes, railhead first. */

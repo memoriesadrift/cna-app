@@ -22,6 +22,7 @@ mod prisoners;
 mod replacements;
 mod setup;
 mod supply;
+mod trucking;
 mod works;
 
 use cna_data::map::HexId;
@@ -168,6 +169,7 @@ impl Ai {
             ),
             Phase::Organisation => self
                 .first_line(data, state)
+                .or_else(|| self.ride(data, state))
                 .or_else(|| self.handle_supplies(data, state))
                 .or_else(|| self.organise_freight(data, state))
                 .or_else(|| self.motorise(data, state))
