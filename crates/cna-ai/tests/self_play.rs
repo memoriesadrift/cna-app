@@ -334,12 +334,11 @@ scenarios!(joint_scenario:
     campaign "campaign-game",
 );
 
-/// With both games on the computer keeps most of its ground crews fed
-/// (35.14): it bases its squadrons by its dumps and carries to them.
-#[test]
-fn the_computer_keeps_its_ground_crews_supplied() {
+/// The crews short and the crews on the map of each side, after three
+/// Game-Turns of Graziani's offensive with both games on.
+fn crews_after(seed: u64) -> [(usize, usize); 2] {
     let data = Data::load("grazianis-offensive").unwrap();
-    let mut state = GameState::with_modules(&data, 11, joint()).unwrap();
+    let mut state = GameState::with_modules(&data, seed, joint()).unwrap();
     let mut ais = [Ai::new(Side::Axis), Ai::new(Side::Cw)];
     for n in 0.. {
         assert!(n < LIMIT, "stuck at {}", state.clock);
@@ -351,8 +350,23 @@ fn the_computer_keeps_its_ground_crews_supplied() {
             .act(&data, &mut state)
             .unwrap_or_else(|e| panic!("{side} at {}: {e:?}", state.clock));
     }
-    for side in [Side::Axis, Side::Cw] {
-        let (short, crews) = crews_short(&state, side);
+    [Side::Axis, Side::Cw].map(|side| crews_short(&state, side))
+}
+
+/// With both games on the computer keeps most of its ground crews fed
+/// (35.14): it bases its squadrons by its dumps and carries to them. One
+/// game says little (0 to 22 of the Axis's 39 crews go short, by the
+/// dice), so the bound is on eight together.
+#[test]
+fn the_computer_keeps_its_ground_crews_supplied() {
+    let games: Vec<_> = [1, 2, 3, 4, 5, 6, 7, 11]
+        .map(|seed| std::thread::spawn(move || crews_after(seed)))
+        .into_iter()
+        .map(|game| game.join().unwrap())
+        .collect();
+    for (i, side) in [Side::Axis, Side::Cw].into_iter().enumerate() {
+        let short: usize = games.iter().map(|g| g[i].0).sum();
+        let crews: usize = games.iter().map(|g| g[i].1).sum();
         assert!(short * 3 <= crews, "{side}: {short} of {crews} crews short");
     }
 }
