@@ -196,7 +196,38 @@ type Kind = "fuel" | "ammo" | "stores" | "water";
 export type RaidKind = "pipeline" | "airfield" | "convoy";
 export type WorkKind = "road" | "railway" | "tear-up-rail" | "pipeline" | "air-strip" | "airfield" | "air-level" | "repair-facility";
 
+export type LandOrder =
+  | { kind: "land-commando"; piece: PieceId; ship: PieceId; hex: HexId }
+  | { kind: "embark-commando"; piece: PieceId; ship: PieceId }
+  | { kind: "raid-airfield"; piece: PieceId; facility: string }
+  | { kind: "sea-move"; pieces: PieceId[]; from: string; to: string }
+  | { kind: "guns-absorb"; on: boolean }
+  | { kind: "patrol-report"; bias: number }
+  | { kind: "ship-supply-unit"; piece: PieceId; to: string };
+
+export type LandEvent =
+  | { kind: "commando-landed"; piece: PieceId; ship: PieceId; hex: HexId; cp: number }
+  | { kind: "commando-embarked"; piece: PieceId; ship: PieceId; hex: HexId }
+  | { kind: "airfield-raided"; piece: PieceId; facility: string; die: number; percent: number }
+  | { kind: "airfield-losses"; side: Side; facility: string; destroyed: number }
+  | { kind: "troops-shipped"; pieces: PieceId[]; from: string; to: string }
+  | { kind: "guns-absorb-set"; side: Side; on: boolean }
+  | { kind: "patrol-report-set"; side: Side; bias: number }
+  | { kind: "supply-unit-shipped"; side: Side; piece: PieceId; from: string; to: string };
+
+/** The second-round Land rules' optional orders the viewer may give now (`cna_game::land2`). */
+export interface LandOptions {
+  landings: { piece: PieceId; ship: PieceId; hexes: HexId[] }[];
+  embarks: { piece: PieceId; ship: PieceId }[];
+  raids: { piece: PieceId; facility: string }[];
+  sea_moves: { from: string; to: string[]; pieces: PieceId[] }[];
+  supply_ships: { piece: PieceId; from: string; to: string[] }[];
+  guns_absorb: boolean;
+  report_bias: number;
+}
+
 export type Order =
+  | { land: LandOrder }
   | { "plan-convoys": { turn: number; shipments: Shipment[] } }
   | { "schedule-trucks": { trucks: TruckPoints } }
   | { "load-ship": { ship: string; supply: Kind; points: number } }
@@ -384,6 +415,7 @@ export interface AssaultRoll {
 
 /** The 105 event variants of `cna_game::event::Event`, externally tagged. */
 export type Event =
+  | { land: LandEvent }
   | { "convoy-allowance": { side: Side; turn: number; die: number; tons: number } }
   | { "convoys-planned": { side: Side; turn: number; shipments: Shipment[] } }
   | { "convoy-cargo-bombed": { lane: number; bomb_points: number; reading: number; percent: number; lost?: Stock; trucks_lost?: TruckPoints } }
@@ -780,6 +812,7 @@ export interface View {
   production_options?: { nation: string; item: string; name: string; room: number; turn: number; tonnage: number }[];
   replacement_moves?: { from: HexId; name: string; points: number; to: HexId[][] }[];
   voluntary_options?: { withdrawable: PieceId[]; returnable: PieceId[]; halves: number };
+  land2_options?: LandOptions;
   /** The hexes the viewer may surrender now, and the enemy hexes to surrender them into (17.5). */
   surrender_options?: { hex: HexId; into: HexId[] }[];
   /** Phase L: the viewer's units that may patrol now, the points each may send and the hexes it may send them against (16.x). */

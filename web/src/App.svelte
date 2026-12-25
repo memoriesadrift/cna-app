@@ -39,6 +39,7 @@
   import AirPanel from "./AirPanel.svelte";
   import FleetPanel from "./FleetPanel.svelte";
   import WithdrawalPanel from "./WithdrawalPanel.svelte";
+  import LandPanel from "./LandPanel.svelte";
   import ShiftPanel from "./ShiftPanel.svelte";
   import ProductionPanel from "./ProductionPanel.svelte";
   import SquadronPanel from "./SquadronPanel.svelte";
@@ -871,6 +872,7 @@
           />
           <FleetPanel {view} bind:picked={shipPick} />
           <WithdrawalPanel {view} onsend={send} />
+          <LandPanel {view} onsend={send} />
           <ShiftPanel {view} onsend={send} />
           <ProductionPanel {view} onsend={send} />
           <SquadronPanel {view} onsend={send} />

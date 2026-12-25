@@ -7,7 +7,7 @@ import { itemName } from "./construction";
 import { PHASE_NAMES, SEGMENT_NAMES, sideName } from "./clock";
 import { laneName } from "./supply";
 import { QUOTED_ID } from "./counters";
-import type { BarrageResult, Event, Location, PieceId, RaidResult, RetreatReason, Weather } from "./types";
+import type { BarrageResult, Event, Location, PieceId, RaidResult, RetreatReason, Weather, LandEvent } from "./types";
 
 /** How a piece is named in a line; the app passes the view's labels. */
 export type Namer = (id: PieceId) => string;
@@ -27,7 +27,7 @@ function where(loc: Location): string {
   return "to be placed";
 }
 
-function portName(port: string): string {
+export function portName(port: string): string {
   return port.charAt(0).toUpperCase() + port.slice(1);
 }
 
@@ -65,8 +65,36 @@ const count = (n: number | undefined, unit: string, withheld: string) => (n === 
 /** Replacement points waiting in a hex: repaired ones by model, captured ones by class (R-152). */
 export const replacementName = (weapon: string) => (weapon.startsWith("captured ") ? weapon : `repaired ${weapon}`);
 
+/** An id of hyphenated words as a name: "mersa-matruh" is Mersa Matruh. */
+export const placeName = (id: string) => id.split(/[-:]/).map(portName).join(" ");
+
+/** An air facility's id in words. */
+export const facilityName = placeName;
+
+function formatLandEvent(e: LandEvent, name: Namer): string {
+  switch (e.kind) {
+    case "commando-landed":
+      return `${name(e.ship)} lands ${name(e.piece)} at ${e.hex} for ${e.cp} CP (27.72, 27.83).`;
+    case "commando-embarked":
+      return `${name(e.piece)} goes back aboard ${name(e.ship)} at ${e.hex}, which sails for Alexandria (27.77).`;
+    case "airfield-raided":
+      return `${name(e.piece)} raids the airfield at ${facilityName(e.facility)}: ${e.die}, ${e.percent}% of each type of plane (27.86).`;
+    case "airfield-losses":
+      return `The raid on ${facilityName(e.facility)} destroys ${e.destroyed} planes.`;
+    case "troops-shipped":
+      return `${e.pieces.map(name).join(", ")} ${e.pieces.length === 1 ? "goes" : "go"} by sea from ${placeName(e.from)} to ${placeName(e.to)} (30.51).`;
+    case "patrol-report-set":
+      return `${sideName(e.side)} will tell patrols each strength ${e.bias === 0 ? "as it is" : `${Math.abs(e.bias)} ${e.bias > 0 ? "higher" : "lower"}`} (16.51).`;
+    case "guns-absorb-set":
+      return `${sideName(e.side)}'s guns ${e.on ? "now take" : "no longer take"} a share of its close-assault losses (15.17).`;
+    case "supply-unit-shipped":
+      return `${sideName(e.side)} ships a supply unit from ${placeName(e.from)} to ${placeName(e.to)} (${e.side === "axis" ? "32.35" : "32.36"}).`;
+  }
+}
+
 export function formatEvent(e: Event, name: Namer = plain): string {
   if (typeof e === "object" && "air" in e) return formatAirEvent(e.air);
+  if (typeof e === "object" && "land" in e) return formatLandEvent(e.land, name);
   if (e === "set-up-complete") return "Set-up complete; play begins.";
   if (e === "rommel-recalled") return "Rommel is recalled to Germany for this Game-Turn.";
   if (e === "bizerta-opened") return "The Axis may now sail convoys to Bizerta (55.17).";
