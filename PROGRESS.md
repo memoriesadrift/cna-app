@@ -4,7 +4,9 @@ Last updated: 2026-12-25
 
 **Goal:** a web/PWA version of CNA that automates everything that can be automated and provides an AI opponent. Client-side TypeScript UI, playable on mobile. Operation Brevity was chosen as the first scenario.
 
-**In short:** every scenario can be played, against the computer or by two people at one screen, and all but Brevity with the Logistics Game, the Air Game or both. A long campaign does not work yet with the computer playing: its armies stop fighting around Game-Turn 17.
+**In short:** the rules are in, apart from some smaller ones and a few chart numbers. Every scenario can be played, against the computer or by two people at one screen, and all but Brevity with the Logistics Game, the Air Game or both. A long campaign does not work yet with the computer playing: its armies stop fighting around Game-Turn 17.
+
+The point of it all is quicker games: the engine should take over CNA's tedium. It does the sums and the bookkeeping already, but most supply and air orders are still given by hand.
 
 ## Next, in order
 
@@ -12,7 +14,8 @@ Last updated: 2026-12-25
 2. [ ] **One full campaign**, computer against computer, to the end. The best run so far reached Game-Turn 80 of 111, on an older version. Costly, so once, after 1.
 3. [ ] **The remaining smaller rules**: `vendor/engine/NOT_SIMULATED.md` has the full list.
 4. [ ] **Play it by hand** with Logistics and Air on. Nobody has.
-5. [ ] **Publish it**: push the three repositories, choose a host, set up CI for this one. Nothing since 23 December is pushed.
+5. [ ] **Optional staff** that give the routine supply, truck and air orders for a player, who can overrule them. The computer opponent's own code is a start.
+6. [ ] **Put it online**: choose a host and set up CI for this repository.
 
 ## Foundations
 
@@ -43,7 +46,7 @@ Last updated: 2026-12-25
 - [x] Both together
 - [x] Infantry and light guns riding in their first-line trucks (Logistics Game)
 - [x] Brevity scenario file
-- [ ] Merge `rules-corrections` into `cna` main, which has two later commits of its own
+- [x] Merge `rules-corrections` into `cna` main
 
 Five rulebook reviews found 63 differences between the code and the rules. Most are fixed, including all 14 of the fourth, which covered what was written from 22:00 on 24 December, and all five of the fifth, on infantry in trucks. None covered the computer opponent or the screens.
 
