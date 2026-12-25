@@ -203,6 +203,7 @@ export type LandOrder =
   | { kind: "sea-move"; pieces: PieceId[]; from: string; to: string }
   | { kind: "guns-absorb"; on: boolean }
   | { kind: "patrol-report"; bias: number }
+  | { kind: "dummy-report"; on: boolean }
   | { kind: "valletta"; ship: PieceId }
   | { kind: "replace-commando"; piece: PieceId; points: number }
   | { kind: "ship-supply-unit"; piece: PieceId; to: string };
@@ -215,6 +216,7 @@ export type LandEvent =
   | { kind: "troops-shipped"; pieces: PieceId[]; from: string; to: string }
   | { kind: "guns-absorb-set"; side: Side; on: boolean }
   | { kind: "patrol-report-set"; side: Side; bias: number }
+  | { kind: "dummy-report-set"; side: Side; on: boolean }
   | { kind: "ship-passage"; ship: PieceId; to_valletta: boolean }
   | { kind: "commando-retraining"; piece: PieceId; points: number; stages: number }
   | { kind: "commando-retrained"; piece: PieceId; points: number }
@@ -229,6 +231,7 @@ export interface LandOptions {
   supply_ships: { piece: PieceId; from: string; to: string[] }[];
   guns_absorb: boolean;
   report_bias: number;
+  dummy_report: boolean;
   /** Ships that may leave port now; true for those bound for Valletta. */
   valletta: [PieceId, boolean][];
   /** Commandos that may take replacements, each with the most points. */

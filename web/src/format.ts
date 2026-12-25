@@ -89,6 +89,8 @@ function formatLandEvent(e: LandEvent, name: Namer): string {
       return `${name(e.piece)} takes back ${e.points} TOE ${e.points === 1 ? "point" : "points"} (27.76, 27.89).`;
     case "ship-passage":
       return `${name(e.ship)} sails for ${e.to_valletta ? "Valletta" : "Alexandria"} (30.18).`;
+    case "dummy-report-set":
+      return `${sideName(e.side)}'s dummy tank formations ${e.on ? "are now" : "are no longer"} reported to patrols as tank battalions (16.45).`;
     case "patrol-report-set":
       return `${sideName(e.side)} will tell patrols each strength ${e.bias === 0 ? "as it is" : `${Math.abs(e.bias)} ${e.bias > 0 ? "higher" : "lower"}`} (16.51).`;
     case "guns-absorb-set":

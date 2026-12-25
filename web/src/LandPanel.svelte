@@ -104,6 +104,10 @@
       </select>
     </label>
     <label>
+      <input type="checkbox" checked={options.dummy_report} onchange={(e) => onsend({ land: { kind: "dummy-report", on: (e.target as HTMLInputElement).checked } })} />
+      Report my dummy tank formations to enemy patrols as tank battalions (16.45)
+    </label>
+    <label>
       <input type="checkbox" checked={options.guns_absorb} onchange={(e) => onsend({ land: { kind: "guns-absorb", on: (e.target as HTMLInputElement).checked } })} />
       Let guns take up to a quarter of my close-assault losses (15.17)
     </label>
