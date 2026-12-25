@@ -27,6 +27,8 @@ export const LANE_NUMBERS = Object.keys(LANES).map(Number);
 const cargo = (c: { supply: number; depots: number; motorisation: number }) => `${c.supply} supply units, ${c.depots} depots, ${c.motorisation} motorisation points`;
 
 export function missionWords(m: Mission): string {
+  if (typeof m === "object" && "airdrop" in m) return `airdrop a unit at ${m.airdrop.hex}`;
+  if (typeof m === "object" && "supply-drop" in m) return `airdrop ${loadWords(m["supply-drop"].load)} at ${m["supply-drop"].hex}`;
   if (typeof m === "object" && "supply" in m) return `fly ${loadWords(m.supply.load)} to ${m.supply.to}`;
   if (typeof m === "object" && "box-cap" in m) return `cover over the ${boxName(m["box-cap"].facility)} box`;
   if (typeof m === "object" && "bomb" in m && "box-port" in m.bomb.target) return `bomb the port in the ${boxName(m.bomb.target["box-port"].facility)} box`;

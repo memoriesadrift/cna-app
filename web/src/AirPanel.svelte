@@ -57,6 +57,8 @@
     ["bomb-box-port", "Bomb a Tripoli box port"],
     ["box-cap", "Patrol a Tripoli box"],
     ["supply", "Fly supply points to"],
+    ["airdrop", "Airdrop unit at"],
+    ["supply-drop", "Airdrop supplies at"],
   ] as const;
 
 
@@ -64,7 +66,7 @@
   let count = $state(1);
   let kind = $state<(typeof KINDS)[number][0]>("transfer");
   /** 41.8: the ports only with the Logistics Game, where their level counts. */
-  const kinds = $derived(KINDS.filter(([k]) => (k === "bomb-box-port" ? air.later && air.joint && side === "cw" : k === "box-cap" ? air.later && side === "axis" : k === "supply" || k === "strafe-pipeline" ? air.later && air.joint : true)));
+  const kinds = $derived(KINDS.filter(([k]) => (k === "bomb-box-port" ? air.later && air.joint && side === "cw" : k === "box-cap" ? air.later && side === "axis" : k === "supply" || k === "supply-drop" || k === "strafe-pipeline" ? air.later && air.joint : k === "airdrop" ? air.later : true)));
   let load: AirLoad = $state({ fuel: 0, ammo: 0, stores: 0, water: 0 });
   const toBox = $derived(kind === "bomb-box-port" || kind === "box-cap");
   let facility = $state("");
@@ -127,6 +129,9 @@
   let scrambleTo = $state("");
   let scrambleNight = $state(false);
   let moveRow = $state("");
+  let crew = $state("");
+  let trucks = $state("");
+  const convoys = $derived(Object.values(view.pieces).filter((p) => p.side === side && p.kind === "convoy"));
   let moveTo = $state("takali");
   function maltaMove() {
     const r = rows.find((r) => r.key === moveRow);
@@ -197,6 +202,8 @@
     if (kind === "flak-suppression") return { "flak-suppression": { hex: at } };
     if (kind === "bomb-box-port") return { bomb: { target: { "box-port": { facility: at } } } };
     if (kind === "supply") return Object.values(load).some((n) => n > 0) ? { supply: { to: at, load: { ...load } } } : null;
+    if (kind === "airdrop") return unit ? { airdrop: { hex: at, unit } } : null;
+    if (kind === "supply-drop") return load.ammo || load.stores ? { "supply-drop": { hex: at, load: { fuel: 0, water: 0, ammo: load.ammo, stores: load.stores } } } : null;
     if (kind === "box-cap") return { "box-cap": { facility: at } };
     if (kind === "bomb-facility") return { bomb: { target: { facility: { facility: at } } } };
     if (kind === "strafe-aircraft") return { strafe: { target: { aircraft: { facility: at } } } };
@@ -402,13 +409,13 @@
         <select aria-label="Mission" data-testid="air-kind" bind:value={kind}>
           {#each kinds as [value, words] (value)}<option {value}>{air.joint && value === "transport" ? "Fly troops to" : words}</option>{/each}
         </select>
-        {#if kind === "transport"}
+        {#if kind === "transport" || kind === "airdrop"}
           <select aria-label="Unit carried" data-testid="air-unit" bind:value={unit}>
             <option value="">{air.joint ? "Unit…" : "Unit or supply…"}</option>
             {#each troops as p (p.id)}<option value={p.id}>{p.id}</option>{/each}
           </select>
         {/if}
-        {#if kind === "supply"}
+        {#if kind === "supply" || kind === "supply-drop"}
           {#each ["fuel", "ammo", "stores", "water"] as const as what (what)}
             <label>{what === "ammo" ? "Ammunition" : what[0].toUpperCase() + what.slice(1)} <input type="number" min="0" data-testid="air-load-{what}" bind:value={load[what]} /></label>
           {/each}
@@ -538,6 +545,20 @@
           </label>
           <button type="button" data-testid="air-call-sgsu" disabled={!crewTo} onclick={() => send({ "call-sgsu": { facility: crewTo } })}>Call</button>
         </p>
+      {#if air.later && air.joint}
+        <p class="form">
+          <select aria-label="Ground crew" data-testid="air-crew-for-trucks" bind:value={crew}>
+            <option value="">Ground crew…</option>
+            {#each air.sgsus.filter((g) => g.side === side) as g (g.id)}<option value={g.id}>{g.id.split(":").pop()} at {g.facility}</option>{/each}
+          </select>
+          <select aria-label="Truck convoy" data-testid="air-crew-trucks" bind:value={trucks}>
+            <option value="">Trucks…</option>
+            {#each convoys as c (c.id)}<option value={c.id}>{c.id}</option>{/each}
+          </select>
+          <button type="button" data-testid="air-attach-trucks" disabled={!crew || !trucks} onclick={() => send({ "crew-trucks": { sgsu: crew, convoy: trucks, attach: true } })}>Attach (35.15)</button>
+          <button type="button" data-testid="air-detach-trucks" disabled={!crew || !trucks} onclick={() => send({ "crew-trucks": { sgsu: crew, convoy: trucks, attach: false } })}>Detach</button>
+        </p>
+      {/if}
         {#if air.called.length > 0}
           <p data-testid="air-called">Ground crews due in the next Naval Convoy Arrival Phase: {air.called.map((id) => own.find((f) => f.id === id)?.name ?? id).join(", ")}.</p>
         {/if}

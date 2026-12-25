@@ -895,7 +895,9 @@ export type Mission = { transfer: { to: string } } | { bomb: { target: BombTarge
   | "malta-cap"
   | { "convoy-suppress": { lane: number } }
   | { "box-cap": { facility: string } }
-  | { supply: { to: string; load: AirLoad } };
+  | { supply: { to: string; load: AirLoad } }
+  | { airdrop: { hex: HexId; unit: PieceId } }
+  | { "supply-drop": { hex: HexId; load: AirLoad } };
 
 /** Supply points a transport sortie carries (42.3). */
 export interface AirLoad {
@@ -906,7 +908,7 @@ export interface AirLoad {
 }
 
 /** Orders for Malta outside the missions (44.15, 44.18). */
-export type MaltaOrder = { "malta-guns": { item: string } } | { "malta-move": { squadron: string; from: string; to: string; count: number } };
+export type MaltaOrder = { "crew-trucks": { sgsu: string; convoy: PieceId; attach: boolean } } | { "malta-guns": { item: string } } | { "malta-move": { squadron: string; from: string; to: string; count: number } };
 
 export interface Intercept {
   squadron: string;

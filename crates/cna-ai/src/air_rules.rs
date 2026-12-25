@@ -3,10 +3,10 @@
 //! declines the rest (air supply, night scrambles, Malta's guns).
 
 use crate::Ai;
+use cna_data::scenario::Side;
 use cna_game::air::{AirOrder, BombTarget, Mission, Sortie};
 use cna_game::data::Data;
 use cna_game::state::GameState;
-use cna_data::scenario::Side;
 
 impl Ai {
     /// Adds a raid on Tripoli by each squadron in reach that `out` does

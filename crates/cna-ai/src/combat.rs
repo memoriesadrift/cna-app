@@ -53,7 +53,12 @@ impl Ai {
             // Roads and railways are left alone: the guns are for troops.
             targets.retain(|t| !["road:", "rail:"].iter().any(|p| t.as_str().starts_with(p)));
             // An air field is shelled when there are no troops to shell.
-            targets.sort_by_key(|t| (t.as_str().starts_with("facility:"), std::cmp::Reverse(reach[t])));
+            targets.sort_by_key(|t| {
+                (
+                    t.as_str().starts_with("facility:"),
+                    std::cmp::Reverse(reach[t]),
+                )
+            });
             for target in targets {
                 let points = f.ship_points.get(&target).copied().unwrap_or(f.points);
                 fires.push(Fire {

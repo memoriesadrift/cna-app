@@ -537,7 +537,8 @@ impl Ai {
                     squadron: squadron.clone(),
                     from: from.clone(),
                     count: count.min(6),
-                    hex: hex.clone(), night: false,
+                    hex: hex.clone(),
+                    night: false,
                 }];
                 let order = Order::Air(AirOrder::Respond {
                     intercepts: intercepts.clone(),
