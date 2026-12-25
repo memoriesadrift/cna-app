@@ -11,12 +11,19 @@ A web/PWA version of SPI's *The Campaign for North Africa* with a computer oppon
 
 ## What can be played
 
-New games use the Land Game with §32's abstract supply. The start screen
-also offers the Logistics Game (§48–58), labelled unfinished, in every
-scenario but Operation Brevity; see the engine's
-[README](vendor/engine/README.md) and
-[NOT_SIMULATED.md](vendor/engine/NOT_SIMULATED.md). The computer manages its
-supply only roughly there, and orders no trucks by convoy.
+Every scenario and campaign in the rules data, against the computer or by two people at one screen:
+
+- Operation Brevity, a small training scenario and the quickest way in
+- Graziani's Offensive, Rommel's Arrival (the Race for Tobruk), Operation Crusader, The Last Chance and The Long Retreat
+- the Italian, Desert Fox, shorter and full campaigns
+
+New games use the Land Game with §32's abstract supply. In every scenario but Brevity the start screen also offers the **Logistics Game** (§48–58), the **Air Game** (§33–47) or both. They are playable but still labelled unfinished: the engine's [NOT_SIMULATED.md](vendor/engine/NOT_SIMULATED.md) lists what each leaves out.
+
+What to expect:
+
+- **The computer is a weak opponent, and long campaigns stall.** It can play the shorter scenarios through, but in a campaign its armies stop fighting around Game-Turn 17. It has not yet played the full 111 turns to the end.
+- **You give most supply and air orders by hand.** The engine does the sums and checks every order. Automating the routine orders is planned.
+- **Logistics and Air have had little human play.** They are covered by automated tests, but nobody has played a whole game with them by hand.
 
 ## Running
 
@@ -30,17 +37,25 @@ npm run wasm
 npm run dev
 ```
 
-Tests: `cargo test --release` at the top level, and `npm run check` and `npm test` in `web/`.
+Tests: `cargo test --release` at the top level for the computer opponent; `npm run check`, `npm test` and `npm run e2e` (Playwright, against a production build) in `web/`. The engine's own tests run in `vendor/engine`.
+
+To watch the computer play itself, with a save each Game-Turn:
+
+```powershell
+cargo run --release -p cna-ai --example campaign -- operation-crusader --modules joint --seed 1 --turns 3 --dir target/crusader
+```
 
 The UI's online-play screens and `playwright.multiplayer.config.ts` expect the engine's server, which this repository does not build.
 
-## The Air Game (unfinished)
+## The Logistics and Air Games
 
-Tick "Air Game" on the start screen (off by default). It is offered for every scenario and campaign with an air set-up, which is all of them but Operation Brevity. It runs with either the abstract logistics or the Logistics Game. What it does not do is listed in `vendor/engine/NOT_SIMULATED.md`, under *The Air Game* and *The two games together*.
+Tick either or both on the start screen; both are off by default.
 
-To try it: pick a scenario, choose "both" sides or one against the computer, tick the box. At set-up each side may rebase squadrons and move pilots before passing. In play the panel asks for missions, answers to the enemy's missions, maintenance, and at each OpStage's start the strategic stage (Malta raids, convoys).
+**Logistics** replaces abstract supply with fuel, ammunition, stores and water held in dumps, trucks and units. You run truck convoys, Axis shipping and ports, the Commonwealth railway, building and replacements. Infantry and light guns can ride in their own trucks ("Get in" in the Logistics panel).
 
-With the Logistics Game ticked too, aircraft fuel, bomb loads, ground crews and anti-aircraft ammunition come out of its dumps, the air strikes its convoys, ports, dumps and trucks, and the air panel shows what each facility has to draw on. Both games are unfinished. The computer keeps its airfields supplied only roughly.
+**Air** adds squadrons, pilots and ground crews. At set-up each side may rebase squadrons and move pilots before passing. In play the panel asks for missions, answers to the enemy's missions, maintenance and, as each Operations Stage opens, the strategic stage (raids on Malta, convoys). It runs with either kind of supply.
+
+**Together**, aircraft fuel, bomb loads, ground crews and anti-aircraft ammunition come out of the dumps, and aircraft strike convoys, ports, dumps and trucks. The computer keeps its airfields supplied only roughly.
 
 ## Offline and installing
 
