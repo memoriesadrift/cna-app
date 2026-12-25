@@ -3,7 +3,7 @@
 //! out of the off-map boxes and engineers clear harbours. As elsewhere,
 //! it reads only its own side's supplies and judges by trying.
 
-use crate::supply::{SPLIT_ABOVE, standing};
+use crate::supply::{SPLIT_ABOVE, base_hexes, standing};
 use crate::{Ai, Move, attempt};
 use cna_data::map::HexId;
 use cna_data::off_map::OffMapPlace;
@@ -421,6 +421,31 @@ impl Ai {
             points,
         };
         attempt_up_to(data, state, self.side, short.min(12_000), order)
+    }
+
+    /// Hexes of road from `hex` to the nearest place an army can eat
+    /// at: a stocked dump of ours, or a base.
+    pub(crate) fn supply_reach(&mut self, data: &Data, state: &GameState, hex: &HexId) -> u16 {
+        let dumps = standing(state, self.side, PieceKind::Dump)
+            .into_iter()
+            .filter(|(dump, _)| {
+                state
+                    .logistics
+                    .dumps
+                    .get(dump)
+                    .is_some_and(|s| s.stores >= 50)
+            })
+            .map(|(_, h)| h);
+        let bases = if self.side == Side::Cw {
+            base_hexes(data)
+        } else {
+            Vec::new()
+        };
+        dumps
+            .chain(bases)
+            .map(|at| self.roads.get(data, hex, &at))
+            .min()
+            .unwrap_or(u16::MAX)
     }
 
     /// What supply adds to the worth of `hex` for units at `from`: a

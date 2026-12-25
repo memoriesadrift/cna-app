@@ -28,6 +28,8 @@ const TAKEN: f32 = 2.0;
 /// The most counters of a stack that set out together when it cannot go
 /// whole.
 const COLUMN: usize = 6;
+/// Hexes from its supplies an army does not march beyond.
+const LEASH: u16 = 10;
 
 /// A side's pieces standing together that move as one.
 struct Body {
@@ -114,7 +116,9 @@ impl Ai {
             whole = None;
         }
         // A great stack goes by columns, if whole it can only stay.
-        let whole_stack = groups.len() == 1 && movers.len() > COLUMN;
+        // Far from the enemy only: near, it would be beaten piecemeal.
+        let whole_stack =
+            groups.len() == 1 && movers.len() > COLUMN && !self.enemy_near(data, intel, &body.hex);
         if whole_stack {
             groups.extend(movers.chunks(COLUMN).map(<[PieceId]>::to_vec));
         }
@@ -127,13 +131,23 @@ impl Ai {
                 continue;
             };
             let here = self.value(data, state, intel, body, &body.hex);
-            let mut scored: Vec<(f32, Reach)> = reaches
-                .into_iter()
+            // No farther from food than the leash, or than it is already.
+            let leash = if state.modules.logistics_game {
+                self.supply_reach(data, state, &body.hex).max(LEASH)
+            } else {
+                u16::MAX
+            };
+            let mut scored: Vec<(f32, Reach)> = Vec::new();
+            for r in reaches {
                 // Spending past the allowance disorganises (6.21).
-                .filter(|r| r.dp == 0)
-                .map(|r| (self.value(data, state, intel, body, &r.hex), r))
-                .filter(|(v, _)| *v > here + WORTH)
-                .collect();
+                if r.dp != 0 || leash < u16::MAX && self.supply_reach(data, state, &r.hex) > leash {
+                    continue;
+                }
+                let v = self.value(data, state, intel, body, &r.hex);
+                if v > here + WORTH {
+                    scored.push((v, r));
+                }
+            }
             scored.sort_by(|a, b| b.0.total_cmp(&a.0).then_with(|| a.1.cp.cmp(&b.1.cp)));
             for (_, reach) in scored.into_iter().take(TRIES) {
                 let order = Order::Move {
@@ -202,7 +216,6 @@ impl Ai {
                 march = Some(march.map_or(d, |m: u16| m.min(d)));
             }
         }
-        pull -= MARCH * f32::from(march.unwrap_or(0));
         let threat = intel.threat(data, hex);
         if threat > 0.0 {
             let odds = body.strength / threat;
@@ -218,6 +231,11 @@ impl Ai {
             .pieces
             .iter()
             .any(|p| state.logistics.rations.unfed.contains_key(p));
+        // The hungry look for food first.
+        if !hungry {
+            // Up to the neighbourhood only: close in, the rest decides.
+            pull -= MARCH * f32::from(march.unwrap_or(0).saturating_sub(NEAR));
+        }
         pull + self.supply_pull_at(data, state, hungry, hex)
     }
 

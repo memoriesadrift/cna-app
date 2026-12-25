@@ -48,7 +48,7 @@ fn halves(t: TruckPoints) -> u32 {
 }
 
 /// Cairo and Alexandria, where a withdrawal leaves from (20.83).
-fn base_hexes(data: &Data) -> Vec<HexId> {
+pub(crate) fn base_hexes(data: &Data) -> Vec<HexId> {
     ["cairo", "alexandria-east", "alexandria-west"]
         .iter()
         .filter_map(|p| data.map.place(p))
