@@ -1,6 +1,6 @@
 // The Air Game's words for its orders and events (types in `types.ts`).
 import { sideName } from "./clock";
-import type { AirEvent, HexId, Mission, PieceId, Side } from "./types";
+import type { AirEvent, AirLoad, HexId, Mission, PieceId, Side } from "./types";
 
 /** "Axis squadron 3" for `air:axis:s3`. */
 export function squadronName(id: string): string {
@@ -27,7 +27,11 @@ export const LANE_NUMBERS = Object.keys(LANES).map(Number);
 const cargo = (c: { supply: number; depots: number; motorisation: number }) => `${c.supply} supply units, ${c.depots} depots, ${c.motorisation} motorisation points`;
 
 export function missionWords(m: Mission): string {
+  if (typeof m === "object" && "supply" in m) return `fly ${loadWords(m.supply.load)} to ${m.supply.to}`;
+  if (typeof m === "object" && "box-cap" in m) return `cover over the ${boxName(m["box-cap"].facility)} box`;
+  if (typeof m === "object" && "bomb" in m && "box-port" in m.bomb.target) return `bomb the port in the ${boxName(m.bomb.target["box-port"].facility)} box`;
   if (m === "malta-cap") return "cover over Malta";
+  if ("convoy-suppress" in m) return `suppress the flak of convoy ${laneName(m["convoy-suppress"].lane)}`;
   if ("convoy-recon" in m) return `reconnoitre convoy ${laneName(m["convoy-recon"].lane)}`;
   if ("convoy-cap" in m) return `cover convoy ${laneName(m["convoy-cap"].lane)}`;
   if ("convoy-bomb" in m) return `${m["convoy-bomb"].torpedoes ? "torpedo" : "bomb"} convoy ${laneName(m["convoy-bomb"].lane)}`;
@@ -53,6 +57,23 @@ export function supplies(s: { fuel: number; ammo: number; stores: number; water:
     .map(([n, name]) => `${n} ${name}`);
   return parts.length ? `${parts.join(", ")} Points` : "nothing";
 }
+
+/** Supply points in words, the empty kinds left out. */
+export const loadWords = (l: AirLoad): string =>
+  (
+    [
+      ["Fuel", l.fuel],
+      ["Ammunition", l.ammo],
+      ["Stores", l.stores],
+      ["Water", l.water],
+    ] as const
+  )
+    .filter(([, n]) => n > 0)
+    .map(([what, n]) => `${n} ${what}`)
+    .join(", ");
+
+/** A Tripoli or Tunisia box (8.81). */
+export const boxName = (id: string): string => ({ tripoli: "Tripoli", tripolitania: "Tripolitania", gabes: "Gabes", tunis: "Tunis" })[id] ?? id;
 
 export function formatAirEvent(e: AirEvent): string {
   if ("based" in e) return `${squadronName(e.based.squadron)} is based at ${e.based.facility}.`;
@@ -145,6 +166,15 @@ export function formatAirEvent(e: AirEvent): string {
   if ("malta-flak" in e) {
     const d = e["malta-flak"];
     return `Malta's flak over ${d.facility}: ${d.destroyed} down, ${d.aborted} turned back (44.18).`;
+  }
+  if ("airlifted" in e) {
+    const d = e.airlifted;
+    const gone = loadWords(d.lost);
+    return `${sideName(d.side)} flies ${loadWords(d.stock) || "nothing"} from ${d.from} to ${d.to}${gone ? `; ${gone} lost on the way` : ""} (42.3).`;
+  }
+  if ("box-flak" in e) {
+    const d = e["box-flak"];
+    return `The guns of the ${boxName(d.facility)} box: ${d.destroyed} down, ${d.aborted} turned back (41.85).`;
   }
   if ("malta-built" in e) return `${e["malta-built"].facility} on Malta is built up to level ${e["malta-built"].level} (44.13).`;
   if ("reinforced" in e) {

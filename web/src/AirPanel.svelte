@@ -2,9 +2,9 @@
   // The Air Game (§33–47), unfinished: the air set-up, the Land Support
   // Air Phase's sealed missions, and tactical maintenance. Every order is
   // the engine's to judge; a refusal shows in a toast.
-  import { laneName, LANE_NUMBERS, missionWords, squadronName } from "./air";
+  import { laneName, LANE_NUMBERS, boxName, missionWords, squadronName } from "./air";
   import { sideName } from "./clock";
-  import type { AirOrder, AirSquadron, AirTactics, HexId, Mission, Order, Side, Sortie, View } from "./types";
+  import type { AirLoad, AirOrder, AirSquadron, AirTactics, HexId, Mission, Order, Side, Sortie, View } from "./types";
 
   let {
     view,
@@ -49,15 +49,24 @@
     ["bomb-railway", "Bomb railway"],
     ["bomb-flak", "Bomb AA guns"],
     ["strafe-port", "Strafe port (with a raid)"],
+    ["strafe-pipeline", "Strafe water pipeline"],
     ["cap-offensive", "Offensive patrol"],
     ["cap-defensive", "Defensive patrol"],
     ["flak-suppression", "Suppress flak"],
     ["transport", "Fly troops or supply to"],
+    ["bomb-box-port", "Bomb a Tripoli box port"],
+    ["box-cap", "Patrol a Tripoli box"],
+    ["supply", "Fly supply points to"],
   ] as const;
+
 
   let row = $state("");
   let count = $state(1);
-  let kind: (typeof KINDS)[number][0] = $state("transfer");
+  let kind = $state<(typeof KINDS)[number][0]>("transfer");
+  /** 41.8: the ports only with the Logistics Game, where their level counts. */
+  const kinds = $derived(KINDS.filter(([k]) => (k === "bomb-box-port" ? air.later && air.joint && side === "cw" : k === "box-cap" ? air.later && side === "axis" : k === "supply" || k === "strafe-pipeline" ? air.later && air.joint : true)));
+  let load: AirLoad = $state({ fuel: 0, ammo: 0, stores: 0, water: 0 });
+  const toBox = $derived(kind === "bomb-box-port" || kind === "box-cap");
   let facility = $state("");
   let target = $state("");
   let unit = $state("");
@@ -75,15 +84,15 @@
     if (hex) target = hex;
   });
 
-  const toFacility = $derived(kind === "transfer" || kind === "transport" || kind === "bomb-facility" || kind === "strafe-aircraft");
-  const choices = $derived(kind === "transfer" || kind === "transport" ? own : enemy);
+  const toFacility = $derived(kind === "transfer" || kind === "transport" || kind === "supply" || kind === "bomb-facility" || kind === "strafe-aircraft");
+  const choices = $derived(kind === "transfer" || kind === "transport" || kind === "supply" ? own : enemy);
   /** What transports may take: infantry (42.3) and supply units (47.35). */
   const troops = $derived(Object.values(view.pieces).filter((p) => p.side === side && (p.kind === "combat" || (!air.joint && (p.kind === "supply-unit" || p.kind === "dummy-supply-unit")))));
 
   // The strategic air war (41.65): who is held for it, and the convoys.
   let held: string[] = $state([]);
   let lane = $state(2);
-  let convoyKind: "convoy-recon" | "convoy-cap" | "convoy-bomb" | "malta-cap" | "malta-bomb" = $state("convoy-cap");
+  let convoyKind: "convoy-recon" | "convoy-cap" | "convoy-bomb" | "convoy-suppress" | "malta-cap" | "malta-bomb" = $state("convoy-cap");
   let torpedoes = $state(false);
   let level = $state(0);
   $effect(() => {
@@ -106,7 +115,7 @@
       return;
     }
     const kind = step === "strategic" ? "convoy-recon" : convoyKind === "convoy-recon" ? "convoy-cap" : convoyKind;
-    const mission: Mission = kind === "convoy-bomb" ? { "convoy-bomb": { lane, ...(torpedoes ? { torpedoes } : {}) } } : kind === "convoy-cap" ? { "convoy-cap": { lane } } : { "convoy-recon": { lane } };
+    const mission: Mission = kind === "convoy-suppress" ? { "convoy-suppress": { lane } } : kind === "convoy-bomb" ? { "convoy-bomb": { lane, ...(torpedoes ? { torpedoes } : {}) } } : kind === "convoy-cap" ? { "convoy-cap": { lane } } : { "convoy-recon": { lane } };
     sorties = [...sorties, { squadron: r.s.id, from: r.p.facility, count, mission }];
   }
 
@@ -116,6 +125,13 @@
   let intercepting: number[] = $state([]);
   let scrambleRow = $state("");
   let scrambleTo = $state("");
+  let scrambleNight = $state(false);
+  let moveRow = $state("");
+  let moveTo = $state("takali");
+  function maltaMove() {
+    const r = rows.find((r) => r.key === moveRow);
+    if (r) send({ "malta-move": { squadron: r.s.id, from: r.p.facility, to: moveTo, count } });
+  }
   let fights: HexId[] = $state([]);
   let aborting: string[] = $state([]);
   const contested = $derived([...new Set(air.contacts.map((c) => c.hex))]);
@@ -131,7 +147,7 @@
 
   function respond() {
     const r = rows.find((r) => r.key === scrambleRow);
-    const scrambles = r && scrambleTo ? [{ squadron: r.s.id, from: r.p.facility, count, hex: scrambleTo }] : [];
+    const scrambles = r && scrambleTo ? [{ squadron: r.s.id, from: r.p.facility, count, hex: scrambleTo, ...(scrambleNight ? { night: true } : {}) }] : [];
     send({ respond: { intercepts: intercepting.map((i) => air.intercepts[i]), scrambles } });
   }
 
@@ -172,13 +188,16 @@
   }
 
   function mission(): Mission | null {
-    const at = toFacility ? facility : target.trim().toUpperCase();
+    const at = toFacility || toBox ? facility : target.trim().toUpperCase();
     if (!at) return null;
     if (kind === "transfer") return { transfer: { to: at } };
     if (kind === "recon") return { recon: { hex: at } };
     if (kind === "transport") return unit ? { transport: { to: at, unit } } : null;
     if (kind === "cap-offensive" || kind === "cap-defensive") return { cap: { hex: at, offensive: kind === "cap-offensive" } };
     if (kind === "flak-suppression") return { "flak-suppression": { hex: at } };
+    if (kind === "bomb-box-port") return { bomb: { target: { "box-port": { facility: at } } } };
+    if (kind === "supply") return Object.values(load).some((n) => n > 0) ? { supply: { to: at, load: { ...load } } } : null;
+    if (kind === "box-cap") return { "box-cap": { facility: at } };
     if (kind === "bomb-facility") return { bomb: { target: { facility: { facility: at } } } };
     if (kind === "strafe-aircraft") return { strafe: { target: { aircraft: { facility: at } } } };
     const [verb, what] = kind.split("-") as ["bomb" | "strafe", string];
@@ -323,6 +342,7 @@
             <select aria-label="Mission" data-testid="air-kind" bind:value={convoyKind}>
               <option value="convoy-cap">Cover</option>
               {#if side === "cw"}<option value="convoy-bomb">Bomb</option>{/if}
+              {#if side === "cw" && air.later && air.joint && step === "convoy"}<option value="convoy-suppress">Suppress convoy flak</option>{/if}
               <option value="malta-cap">Cover over Malta</option>
               {#if side === "axis" && air.raid}<option value="malta-bomb">Raid a Malta field</option>{/if}
             </select>
@@ -354,6 +374,23 @@
       {/if}
       <button type="button" data-testid="air-pass" onclick={() => onorder("pass")}>{step === "strategic" ? "Nothing strategic" : "Fly nothing"}</button>
     {:else if step === "missions"}
+      {#if air.later && side === "cw"}
+        <p class="form">
+          {#each air.malta_guns ?? [] as [item, waiting] (item)}
+            <button type="button" data-testid="air-malta-guns" onclick={() => send({ "malta-guns": { item } })}>Send a {item === "heavy-aa" ? "heavy (4 points)" : "light (1 point)"} AA replacement to Malta ({waiting} waiting, 44.18)</button>
+          {/each}
+          <select aria-label="Malta planes" data-testid="air-malta-planes" bind:value={moveRow}>
+            <option value="">Move on Malta…</option>
+            {#each rows.filter((r) => maltaFields.some((f) => f.id === r.p.facility)) as r (r.key)}
+              <option value={r.key}>{squadronName(r.s.id)} at {r.p.facility}</option>
+            {/each}
+          </select>
+          <select aria-label="Malta destination" data-testid="air-malta-to" bind:value={moveTo}>
+            {#each maltaFields as f (f.id)}<option value={f.id}>{f.name}</option>{/each}
+          </select>
+          <button type="button" data-testid="air-malta-move" disabled={!moveRow} onclick={maltaMove}>Move {count} (44.15)</button>
+        </p>
+      {/if}
       <p class="form">
         <select aria-label="Planes" data-testid="air-planes" bind:value={row}>
           <option value="">Planes…</option>
@@ -363,7 +400,7 @@
         </select>
         <input type="number" min="1" max="18" aria-label="Number of planes" data-testid="air-count" bind:value={count} />
         <select aria-label="Mission" data-testid="air-kind" bind:value={kind}>
-          {#each KINDS as [value, words] (value)}<option {value}>{air.joint && value === "transport" ? "Fly troops to" : words}</option>{/each}
+          {#each kinds as [value, words] (value)}<option {value}>{air.joint && value === "transport" ? "Fly troops to" : words}</option>{/each}
         </select>
         {#if kind === "transport"}
           <select aria-label="Unit carried" data-testid="air-unit" bind:value={unit}>
@@ -371,11 +408,21 @@
             {#each troops as p (p.id)}<option value={p.id}>{p.id}</option>{/each}
           </select>
         {/if}
+        {#if kind === "supply"}
+          {#each ["fuel", "ammo", "stores", "water"] as const as what (what)}
+            <label>{what === "ammo" ? "Ammunition" : what[0].toUpperCase() + what.slice(1)} <input type="number" min="0" data-testid="air-load-{what}" bind:value={load[what]} /></label>
+          {/each}
+        {/if}
         <label><input type="checkbox" data-testid="air-night" bind:checked={night} /> Night</label>
         {#if toFacility}
           <select aria-label="Facility" data-testid="air-facility" bind:value={facility}>
             <option value="">Facility…</option>
             {#each choices as f (f.id)}<option value={f.id}>{f.name}</option>{/each}
+          </select>
+        {:else if toBox}
+          <select aria-label="Box" data-testid="air-box" bind:value={facility}>
+            <option value="">Box…</option>
+            {#each kind === "box-cap" ? ["tripoli", "tripolitania", "gabes", "tunis"] : ["tripoli", "tunis"] as id (id)}<option value={id}>{boxName(id)}</option>{/each}
           </select>
         {:else}
           <input type="text" size="7" aria-label="Target hex" data-testid="air-hex" placeholder="hex" bind:value={target} />
@@ -424,7 +471,8 @@
           <option value="">To…</option>
           {#each contested as h (h)}<option value={h}>{h}</option>{/each}
         </select>
-      </p>
+        {#if air.later}<label><input type="checkbox" data-testid="air-scramble-night" bind:checked={scrambleNight} /> Night fighters, against night bombers</label>{/if}
+        </p>
       <button type="button" class="primary" data-testid="air-respond" onclick={respond}>Answer</button>
     {:else if step === "engage"}
       <ul>

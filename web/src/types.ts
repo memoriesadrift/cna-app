@@ -871,6 +871,7 @@ export interface AirSquadron {
 
 export type BombTarget =
   | { troops: { hex: HexId; units?: PieceId[] } }
+  | { "box-port": { facility: string } }
   | { trucks: { hex: HexId } }
   | { dump: { hex: HexId } }
   | { facility: { facility: string } }
@@ -882,7 +883,7 @@ export type BombTarget =
   | { railway: { hex: HexId } }
   | { flak: { hex: HexId } };
 
-export type StrafeTarget = { infantry: { hex: HexId } } | { trucks: { hex: HexId } } | { dump: { hex: HexId } } | { aircraft: { facility: string } } | { port: { hex: HexId } };
+export type StrafeTarget = { pipeline: { hex: HexId } } | { infantry: { hex: HexId } } | { trucks: { hex: HexId } } | { dump: { hex: HexId } } | { aircraft: { facility: string } } | { port: { hex: HexId } };
 
 export type Mission = { transfer: { to: string } } | { bomb: { target: BombTarget } } | { strafe: { target: StrafeTarget } } | { recon: { hex: HexId } }
   | { transport: { to: string; unit: PieceId } }
@@ -891,7 +892,21 @@ export type Mission = { transfer: { to: string } } | { bomb: { target: BombTarge
   | { "convoy-recon": { lane: number } }
   | { "convoy-cap": { lane: number } }
   | { "convoy-bomb": { lane: number; torpedoes?: boolean } }
-  | "malta-cap";
+  | "malta-cap"
+  | { "convoy-suppress": { lane: number } }
+  | { "box-cap": { facility: string } }
+  | { supply: { to: string; load: AirLoad } };
+
+/** Supply points a transport sortie carries (42.3). */
+export interface AirLoad {
+  fuel: number;
+  ammo: number;
+  stores: number;
+  water: number;
+}
+
+/** Orders for Malta outside the missions (44.15, 44.18). */
+export type MaltaOrder = { "malta-guns": { item: string } } | { "malta-move": { squadron: string; from: string; to: string; count: number } };
 
 export interface Intercept {
   squadron: string;
@@ -904,6 +919,7 @@ export interface Scramble {
   from: string;
   count: number;
   hex: HexId;
+  night?: boolean;
 }
 
 export interface Sortie {
@@ -914,7 +930,7 @@ export interface Sortie {
   night?: boolean;
 }
 
-export type AirOrder =
+export type AirOrder = MaltaOrder
   | { respond: { intercepts: Intercept[]; scrambles: Scramble[] } }
   | { engage: { fight: HexId[]; abort: { squadron: string; hex: HexId }[] } }
   | { "move-sgsu": { sgsu: string; to: HexId } }
@@ -949,6 +965,10 @@ export type AirStock = Record<"fuel" | "ammo" | "stores" | "water", number | nul
 export interface AirView {
   /** Played with the Logistics Game: §47's supplies are off. */
   joint: boolean;
+  /** The later air rules (41.8 and after) are played. */
+  later?: boolean;
+  /** Waiting anti-aircraft points that may go to Malta, by item (44.18). */
+  malta_guns?: [string, number][];
   /** The side's own facilities' stocks (joint only); null for a base that never runs short. */
   stocks: Record<string, AirStock | null>;
   /** The Axis's own convoys at sea and their tonnage (joint only). */
@@ -1037,6 +1057,8 @@ export type AirEvent =
   | { "malta-level": { side: Side; level: number; dice: number; in_play: number; outside: number } }
   | { "malta-raided": { side: Side; facilities: string[] } }
   | { "malta-flak": { side: Side; facility: string; destroyed: number; aborted: number } }
+  | { airlifted: { side: Side; from: string; to: string; stock: AirLoad; lost: AirLoad } }
+  | { "box-flak": { side: Side; facility: string; destroyed: number; aborted: number } }
   | { "malta-built": { side: Side; facility: string; level: number } }
   | { reinforced: { side: Side; squadron: string; facility: string; planes: number } }
   | { "sgsu-arrived": { side: Side; sgsu: string; facility: string } }
