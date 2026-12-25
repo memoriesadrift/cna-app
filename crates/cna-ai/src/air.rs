@@ -120,6 +120,7 @@ impl Ai {
                 self.abandon_fields(data, state, &mut sorties);
                 self.raids(data, state, &mut sorties);
                 self.patrols(data, state, &mut sorties);
+                self.tripoli_raid(data, state, &mut sorties);
                 if sorties.is_empty() {
                     return None;
                 }

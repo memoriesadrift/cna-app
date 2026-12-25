@@ -11,6 +11,7 @@
 //! does nothing.
 
 mod air;
+mod air_rules;
 mod airfields;
 mod combat;
 mod freight;
