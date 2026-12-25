@@ -41,6 +41,7 @@ test("a ship lands the SAS on the coast, and the standing choices hold", async (
   await expect.poll(async () => (await view(page)).pieces["unit:cw:sas"].location).toEqual({ hex });
   await expect(page.getByTestId("log-entries")).toContainText(hex);
 
+  await panel.getByTestId("standing-choices").locator("summary").click();
   await panel.getByLabel(/Let guns take/).check();
   await expect.poll(async () => (await view(page)).land2_options?.guns_absorb).toBe(true);
   await panel.getByLabel(/Tell enemy patrols/).selectOption("-2");

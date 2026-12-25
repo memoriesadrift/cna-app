@@ -3,7 +3,8 @@
   // them: Layforce and the SAS by sea (27.7, 27.8), troops and supply
   // units by sea (30.5, 32.35, 32.36), and the standing choice to let
   // guns take a share of close-assault losses (15.17). Nothing here is
-  // ever required.
+  // ever required, and while a decision is pending the engine takes none
+  // of it but going back aboard, so the panel makes room then.
   import { label } from "./counters";
   import { facilityName, placeName } from "./format";
   import type { HexId, Order, PieceId, View } from "./types";
@@ -23,7 +24,7 @@
   const name = (id: PieceId) => (view.pieces[id] ? label(view.pieces[id]).short : id);
 </script>
 
-{#if options}
+{#if options && (!view.pending || options.embarks.length > 0)}
   <section class="panel" data-testid="land-panel">
     <h2>Sea and special operations</h2>
 
@@ -95,21 +96,24 @@
       </p>
     {/each}
 
-    <label>
-      Tell enemy patrols each strength (16.51)
-      <select value={options.report_bias} onchange={(e) => onsend({ land: { kind: "patrol-report", bias: Number((e.target as HTMLSelectElement).value) } })}>
-        {#each [-2, -1, 0, 1, 2] as bias (bias)}
-          <option value={bias}>{bias === 0 ? "as it is" : bias > 0 ? `${bias} higher` : `${-bias} lower`}</option>
-        {/each}
-      </select>
-    </label>
-    <label>
-      <input type="checkbox" checked={options.dummy_report} onchange={(e) => onsend({ land: { kind: "dummy-report", on: (e.target as HTMLInputElement).checked } })} />
-      Report my dummy tank formations to enemy patrols as tank battalions (16.45)
-    </label>
-    <label>
-      <input type="checkbox" checked={options.guns_absorb} onchange={(e) => onsend({ land: { kind: "guns-absorb", on: (e.target as HTMLInputElement).checked } })} />
-      Let guns take up to a quarter of my close-assault losses (15.17)
-    </label>
+    <details data-testid="standing-choices">
+      <summary>Standing choices</summary>
+      <label>
+        Tell enemy patrols each strength (16.51)
+        <select value={options.report_bias} onchange={(e) => onsend({ land: { kind: "patrol-report", bias: Number((e.target as HTMLSelectElement).value) } })}>
+          {#each [-2, -1, 0, 1, 2] as bias (bias)}
+            <option value={bias}>{bias === 0 ? "as it is" : bias > 0 ? `${bias} higher` : `${-bias} lower`}</option>
+          {/each}
+        </select>
+      </label>
+      <label>
+        <input type="checkbox" checked={options.dummy_report} onchange={(e) => onsend({ land: { kind: "dummy-report", on: (e.target as HTMLInputElement).checked } })} />
+        Report my dummy tank formations to enemy patrols as tank battalions (16.45)
+      </label>
+      <label>
+        <input type="checkbox" checked={options.guns_absorb} onchange={(e) => onsend({ land: { kind: "guns-absorb", on: (e.target as HTMLInputElement).checked } })} />
+        Let guns take up to a quarter of my close-assault losses (15.17)
+      </label>
+    </details>
   </section>
 {/if}
