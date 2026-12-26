@@ -1,16 +1,16 @@
 # Digital Campaign for North Africa: progress
 
-Last updated: 2026-12-25
+Last updated: 2026-12-26
 
 **Goal:** a web/PWA version of CNA that automates everything that can be automated and provides an AI opponent. Client-side TypeScript UI, playable on mobile. Operation Brevity was chosen as the first scenario.
 
-**In short:** the rules are in, apart from some smaller ones and a few chart numbers. Every scenario can be played, against the computer or by two people at one screen, and all but Brevity with the Logistics Game, the Air Game or both. A long campaign does not work yet with the computer playing: its armies stop fighting around Game-Turn 17.
+**In short:** the rules are in, apart from some smaller ones and a few chart numbers. Every scenario can be played, against the computer or by two people at one screen, and all but Brevity with the Logistics Game, the Air Game or both. A long campaign does not work yet with the computer playing: its armies fight little and often go hungry.
 
 The point of it all is quicker games: the engine should take over CNA's tedium. It does the sums and the bookkeeping already, but most supply and air orders are still given by hand.
 
 ## Next, in order
 
-1. [ ] **A computer opponent that can run a campaign**: the Axis barely moves and goes hungry, and neither side assaults. Infantry can now ride in trucks, which did not change that (measured over ten Game-Turns from two saves), so the cause is in the computer's choices.
+1. [ ] **A computer opponent that can run a campaign**: a first round is done. The Axis now leaves Tripoli and makes a few assaults by Game-Turn 30, but more of its units go unfed, and from Game-Turn 60 there is still no real fighting. Next: haul food and fuel forward for the units, and have stacks wait for ammunition instead of outrunning it.
 2. [ ] **One full campaign**, computer against computer, to the end. The best run so far reached Game-Turn 80 of 111, on an older version. Costly, so once, after 1.
 3. [ ] **The remaining smaller rules**: `vendor/engine/NOT_SIMULATED.md` has the full list.
 4. [ ] **Play it by hand** with Logistics and Air on. Nobody has.
@@ -78,9 +78,10 @@ These numbers are stand-ins until someone checks the printed charts booklet:
 - [x] Single-player mode in the web UI
 - [x] Verify in the browser (computer moves, ZOC declaration, reaction, sealed combat step; not a full game)
 - [x] Play the Logistics and Air Games
+- [x] First round of making it stronger: it answers enemy ZOCs, keeps supply units near its strongest stacks, and no longer knows which enemy counters are attached
 - [ ] Play-test and improve how strongly it plays
 
-It plays weakly. The Axis won all 60 computer-against-computer Brevity games, and with Logistics on many Axis units go unfed. It still passes on reactions, reserves, patrols and the fleet, and uses none of the newest Land orders.
+It still plays weakly. Against the version before it, it gains about half a victory level a game in the plain Land Game's short scenarios, and nothing measurable with Logistics or Air on. The Commonwealth in The Long Retreat loses more than before. `cargo run --release -p cna-ai --example measure` plays it against itself and prints what each side did. The Axis won all 60 computer-against-computer Brevity games, and with Logistics on many Axis units go unfed. It still passes on reactions, reserves, patrols and the fleet, and uses none of the newest Land orders.
 
 ## 4. PWA and mobile-first UI
 
@@ -90,7 +91,7 @@ It plays weakly. The Axis won all 60 computer-against-computer Brevity games, an
 
 ## Known issues
 
-- **Old saves** made before 25 December do not load, because the rules data was corrected.
+- **Old saves** made before 26 December do not load: the rules data was corrected on the 25th, and its commit id, which every save records, changed on the 26th.
 - **Decisions waiting for Sam:** should a unit lost for missing its withdrawal still return on schedule (now: no)? Are Benghazi and Tobruk the only ports for Axis replacements (now: yes)?
 - **Windows line endings:** with `core.autocrlf=true`, two `cna-web` tests fail. `engine/` is cloned with LF; the fork should add `.gitattributes`.
 - **Avast CyberCapture** scans each new build script. Exceptions for `engine\target\*` and `app\target\*` stop it.

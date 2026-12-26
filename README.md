@@ -21,7 +21,7 @@ New games use the Land Game with §32's abstract supply. In every scenario but B
 
 What to expect:
 
-- **The computer is a weak opponent, and long campaigns stall.** It can play the shorter scenarios through, but in a campaign its armies stop fighting around Game-Turn 17. It has not yet played the full 111 turns to the end.
+- **The computer is a weak opponent, and long campaigns stall.** It can play the shorter scenarios through, but in a campaign its armies fight little and often go hungry. It has not yet played the full 111 turns to the end.
 - **You give most supply and air orders by hand.** The engine does the sums and checks every order. Automating the routine orders is planned.
 - **Logistics and Air have had little human play.** They are covered by automated tests, but nobody has played a whole game with them by hand.
 
