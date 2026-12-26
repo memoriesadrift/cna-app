@@ -50,7 +50,7 @@ fn dump_stock(state: &GameState, side: Side, at: &Location) -> Stock {
 }
 
 /// Tries `order(points)` with fewer points until the engine takes it.
-fn attempt_up_to(
+pub(crate) fn attempt_up_to(
     data: &Data,
     state: &mut GameState,
     side: Side,
@@ -102,6 +102,7 @@ impl Ai {
         }
         self.recover_wrecks(data, state)
             .or_else(|| self.restock(data, state))
+            .or_else(|| self.fit_out(data, state))
             .or_else(|| self.tactical_shipping(data, state))
             .or_else(|| self.clear_harbours(data, state))
     }

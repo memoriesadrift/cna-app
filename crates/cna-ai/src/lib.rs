@@ -13,6 +13,7 @@
 mod air;
 mod air_rules;
 mod airfields;
+mod arrivals;
 mod combat;
 mod freight;
 mod intel;
@@ -183,7 +184,8 @@ impl Ai {
             Phase::MovementCombat => match state.clock.segment {
                 Some(Segment::Movement) => self
                     .raid(data, state)
-                    .or_else(|| self.movement(data, state)),
+                    .or_else(|| self.movement(data, state))
+                    .or_else(|| self.leave_base(data, state)),
                 Some(Segment::CloseAssault) => self.assault(data, state),
                 _ => None,
             },
