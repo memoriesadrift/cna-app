@@ -18,6 +18,7 @@ mod freight;
 mod intel;
 mod map;
 mod movement;
+mod odds;
 mod prisoners;
 mod replacements;
 mod setup;
@@ -58,6 +59,8 @@ pub struct Ai {
     pub side: Side,
     /// The movement segment `handled` belongs to.
     segment: Option<Clock>,
+    /// The close assault table in averages, once read.
+    table: Option<odds::Odds>,
     /// Stacks (by hex) already given their chance to move in `segment`.
     handled: BTreeSet<HexId>,
     /// Convoys already given their drive in `segment`.
@@ -89,6 +92,7 @@ impl Ai {
             side,
             segment: None,
             handled: BTreeSet::new(),
+            table: None,
             driven: BTreeSet::new(),
             distances: map::Distances::default(),
             roads: map::Distances::up_to(map::ROAD_FAR),

@@ -15,11 +15,22 @@ use std::collections::{BTreeMap, BTreeSet};
 /// The TOE points a counter is taken to have, on the average of all that
 /// can be seen; whether one is attached to another cannot be.
 pub const GUESS: f32 = 3.5;
+/// The points of a counter that has no row on the chart.
+const UNREAD: f32 = 5.0;
+/// The part of its chart's full strength a counter is taken to have left.
+const LEFT: f32 = 0.85;
+/// The assault points of a tank point, whatever the tank: its counter
+/// does not show it.
+const TANK: f32 = 3.0;
 
 #[derive(Debug, Default)]
 pub struct Intel {
     /// Enemy combat counters by hex.
     pub enemy: BTreeMap<HexId, u32>,
+    /// What those counters look good for, by their types on the
+    /// characteristics chart at nearly full strength: raw close assault
+    /// points in defence.
+    pub defence: BTreeMap<HexId, f32>,
     /// Enemy hexes held by Italian counters alone, whose troops are the
     /// likeliest to surrender. Their morale itself is not on the face.
     pub wavering: BTreeSet<HexId>,
@@ -51,6 +62,7 @@ impl Intel {
             if is_tank(data, p) {
                 intel.enemy_armour.push(hex.clone());
             }
+            *intel.defence.entry(hex.clone()).or_default() += looks(data, p);
         }
 
         // Our own objectives to take, then the enemy's to deny.
@@ -104,7 +116,7 @@ impl Intel {
         intel.taken = state
             .pieces
             .values()
-            .filter(|p| p.side == side && p.kind == PieceKind::Combat)
+            .filter(|p| p.side == side && p.kind == PieceKind::Combat && p.toe > 0)
             .filter_map(|p| p.hex())
             .filter(|h| intel.goals.contains_key(h) && !intel.enemy.contains_key(h))
             .cloned()
@@ -122,6 +134,12 @@ impl Intel {
         self.enemy.get(hex).map_or(0.0, |&n| n as f32 * GUESS)
     }
 
+    /// Whether the counters in `hex` look enough to exert a ZOC (10.1x).
+    pub fn exerts(&self, hex: &HexId) -> bool {
+        self.enemy.get(hex).is_some_and(|n| *n > 1)
+            && self.defence.get(hex).is_some_and(|d| *d >= 10.0)
+    }
+
     /// The guessed strength of all enemies next to `hex`.
     pub fn threat(&self, data: &Data, hex: &HexId) -> f32 {
         data.map
@@ -129,6 +147,31 @@ impl Intel {
             .iter()
             .map(|n| self.strength(n))
             .sum()
+    }
+}
+
+/// The raw close assault points in defence that a counter of its type has
+/// when nearly full.
+pub fn looks(data: &Data, p: &Piece) -> f32 {
+    let row = p
+        .nation
+        .zip(p.id_code.as_deref())
+        .and_then(|(nation, code)| data.chars.row(nation, code));
+    let Some(row) = row else {
+        return UNREAD;
+    };
+    let of = |r: &Option<cna_data::characteristics::Rating>| {
+        r.as_ref().and_then(|r| r.value).unwrap_or(0) as f32
+    };
+    let toe = of(&row.max_toe).max(1.0) * LEFT;
+    let kind = row.unit_type.to_lowercase();
+    if kind.contains("tank bn") {
+        toe * TANK
+    } else if kind.contains("anti-tank") || kind.contains("artillery") {
+        // By weapons its face does not show: about a point each.
+        toe * 0.7
+    } else {
+        toe * of(&row.close_assault_defence)
     }
 }
 

@@ -36,6 +36,7 @@ dependencies = [
  "anyhow",
  "cna-data",
  "cna-game",
+ "cna-rules",
 ]
 
 [[package]]

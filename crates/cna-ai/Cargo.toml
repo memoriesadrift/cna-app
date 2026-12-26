@@ -8,6 +8,7 @@ description = "A heuristic computer opponent for cna-game"
 [dependencies]
 cna-data = { path = "../../vendor/engine/crates/cna-data" }
 cna-game = { path = "../../vendor/engine/crates/cna-game" }
+cna-rules = { path = "../../vendor/engine/crates/cna-rules" }
 
 [dev-dependencies]
 anyhow = { workspace = true }
