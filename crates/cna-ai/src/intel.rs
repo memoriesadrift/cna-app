@@ -12,8 +12,9 @@ use cna_game::state::GameState;
 use cna_game::victory::objective_hexes;
 use std::collections::{BTreeMap, BTreeSet};
 
-/// The strength a counter is taken to have when it cannot be read.
-pub const GUESS: f32 = 5.0;
+/// The TOE points a counter is taken to have, on the average of all that
+/// can be seen; whether one is attached to another cannot be.
+pub const GUESS: f32 = 3.5;
 
 #[derive(Debug, Default)]
 pub struct Intel {
@@ -36,8 +37,7 @@ impl Intel {
     pub fn gather(data: &Data, state: &GameState, side: Side) -> Intel {
         let mut intel = Intel::default();
         for p in state.pieces.values() {
-            if p.side == side || p.hidden || p.kind != PieceKind::Combat || p.attached_to.is_some()
-            {
+            if p.side == side || p.hidden || p.kind != PieceKind::Combat {
                 continue;
             }
             let Some(hex) = p.hex() else { continue };
@@ -138,4 +138,27 @@ pub fn is_tank(data: &Data, p: &Piece) -> bool {
         .zip(p.id_code.as_deref())
         .and_then(|(nation, code)| data.chars.row(nation, code))
         .is_some_and(|row| row.unit_type.to_lowercase().contains("tank"))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use cna_game::state::Modules;
+
+    /// Which counter is attached to which is not on the counters' faces
+    /// (3.61), so it must make no difference to what the enemy sees.
+    #[test]
+    fn attachments_of_the_enemy_are_not_known() {
+        let data = Data::load("operation-crusader").unwrap();
+        let mut state = GameState::with_modules(&data, 1, Modules::ALL).unwrap();
+        let seen = |s: &GameState| Intel::gather(&data, s, Side::Axis).enemy;
+        let before = seen(&state);
+        assert!(!before.is_empty());
+        let under = state.pieces.values().filter(|p| p.side == Side::Cw);
+        assert!(under.clone().any(|p| p.attached_to.is_some()));
+        for p in state.pieces.values_mut() {
+            p.attached_to = None;
+        }
+        assert_eq!(seen(&state), before);
+    }
 }
