@@ -43,8 +43,14 @@ impl Distances {
 }
 
 fn flood(data: &Data, start: &HexId, far: u16) -> HashMap<HexId, u16> {
-    let mut seen = HashMap::from([(start.clone(), 0)]);
-    let mut queue = VecDeque::from([start.clone()]);
+    flood_from(data, std::slice::from_ref(start), far)
+}
+
+/// Steps over land to the nearest of `starts` from every hex nearer than
+/// `far`.
+pub fn flood_from(data: &Data, starts: &[HexId], far: u16) -> HashMap<HexId, u16> {
+    let mut seen: HashMap<HexId, u16> = starts.iter().map(|h| (h.clone(), 0)).collect();
+    let mut queue: VecDeque<HexId> = starts.iter().cloned().collect();
     while let Some(at) = queue.pop_front() {
         let steps = seen[&at] + 1;
         if steps >= far {

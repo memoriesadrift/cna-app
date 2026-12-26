@@ -23,6 +23,7 @@ mod prisoners;
 mod replacements;
 mod setup;
 mod supply;
+mod supply_units;
 mod trucking;
 mod works;
 
@@ -57,12 +58,8 @@ const PATIENCE: u32 = 5_000;
 #[derive(Debug)]
 pub struct Ai {
     pub side: Side,
-    /// The movement segment `handled` belongs to.
-    segment: Option<Clock>,
-    /// The close assault table in averages, once read.
-    table: Option<odds::Odds>,
-    /// Stacks (by hex) already given their chance to move in `segment`.
-    handled: BTreeSet<HexId>,
+    /// The movement segment the rest is about, by the clock and the cycle.
+    segment: Option<(Clock, u8)>,
     /// Convoys already given their drive in `segment`.
     driven: BTreeSet<PieceId>,
     distances: map::Distances,
@@ -84,6 +81,10 @@ pub struct Ai {
     unloaded: BTreeSet<(HexId, Supply)>,
     /// A convoy split off to size and the unit it is to join.
     fitting: Option<(PieceId, PieceId)>,
+    /// The close assault table in averages, once read.
+    table: Option<odds::Odds>,
+    /// Counters that have had their turn in `segment`.
+    settled: BTreeSet<PieceId>,
 }
 
 impl Ai {
@@ -91,8 +92,6 @@ impl Ai {
         Ai {
             side,
             segment: None,
-            handled: BTreeSet::new(),
-            table: None,
             driven: BTreeSet::new(),
             distances: map::Distances::default(),
             roads: map::Distances::up_to(map::ROAD_FAR),
@@ -103,6 +102,8 @@ impl Ai {
             given: 0,
             unloaded: BTreeSet::new(),
             fitting: None,
+            table: None,
+            settled: BTreeSet::new(),
         }
     }
 

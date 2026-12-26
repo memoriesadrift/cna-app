@@ -8,6 +8,7 @@ use cna_data::map::HexId;
 use cna_data::scenario::Side;
 use cna_data::schedule::Kind;
 use cna_data::time::GameTime;
+use cna_game::combat::strength::Kind as Points;
 use cna_game::data::Data;
 use cna_game::event::Event;
 use cna_game::order::Order;
@@ -22,8 +23,6 @@ const TRIES: usize = 6;
 const NEAR: u16 = 8;
 /// What a move must gain to be worth its fuel and wear.
 const WORTH: f32 = 0.25;
-/// What each hex nearer the closest thing still to be had is worth to a
-/// stack with nothing near enough to draw it.
 /// Hexes nearer a march must get a column to be worth ordering.
 const MARCH_GAIN: f32 = 2.0;
 /// The same for the Axis, which has fewer stores to spare on the road.
@@ -37,13 +36,18 @@ const COLUMN: usize = 6;
 const IDLE: u16 = 2 * NEAR;
 /// Hexes from its supplies an army does not march beyond.
 const LEASH: u16 = 10;
-
+/// What an objective already garrisoned is worth to anyone else.
+const GARRISONED: f32 = 2.0;
 /// A side's pieces standing together that move as one.
-struct Body {
-    hex: HexId,
+pub(crate) struct Body {
+    pub hex: HexId,
     pieces: Vec<PieceId>,
-    /// Their TOE points, attached units included.
+    /// Their raw close assault points, attached units included.
+    pub offence: f32,
+    pub defence: f32,
     strength: f32,
+    /// Objectives others hold already.
+    guarded: BTreeSet<HexId>,
 }
 
 /// Game-Turns ahead of its withdrawal that a unit starts for the base.
@@ -75,7 +79,7 @@ pub(crate) fn due_to_withdraw(data: &Data, state: &GameState, side: Side) -> BTr
 }
 
 /// The unit and all that are attached to it, which go where it goes.
-fn party(state: &GameState, head: &PieceId) -> Vec<PieceId> {
+pub(crate) fn party(state: &GameState, head: &PieceId) -> Vec<PieceId> {
     let mut all = vec![head.clone()];
     let mut next = 0;
     while next < all.len() {
@@ -93,37 +97,49 @@ fn party(state: &GameState, head: &PieceId) -> Vec<PieceId> {
 
 impl Ai {
     pub(crate) fn movement(&mut self, data: &Data, state: &mut GameState) -> Option<Move> {
-        if self.segment.as_ref() != Some(&state.clock) {
-            self.segment = Some(state.clock);
-            self.handled.clear();
+        if self.segment != Some((state.clock, state.cycle)) {
+            self.segment = Some((state.clock, state.cycle));
+            self.settled.clear();
         }
         let intel = Intel::gather(data, state, self.side);
-        loop {
-            let body = self
-                .bodies(state)
-                .into_iter()
-                .find(|b| !self.handled.contains(&b.hex))?;
-            self.handled.insert(body.hex.clone());
-            let mut body = body;
-            let due = due_to_withdraw(data, state, self.side);
+        let due = due_to_withdraw(data, state, self.side);
+        for mut body in self.bodies(data, state) {
+            body.pieces.retain(|id| !self.settled.contains(id));
+            if body.pieces.is_empty() {
+                continue;
+            }
+            // They have their turn now, wherever they end up.
+            self.settled.extend(body.pieces.iter().cloned());
             if let Some(m) = self.homeward(data, state, &body, &due) {
                 return Some(m);
             }
             // Those going home go nowhere else.
             body.pieces.retain(|id| !due.contains(id));
-            if body.pieces.is_empty() {
-                continue;
+            // A victory hex keeps its weakest counter while the enemy could
+            // come for it.
+            let all = body.pieces.clone();
+            let near = |e| self.distances.get(data, &body.hex, e) <= NEAR;
+            if intel.hold.contains(&body.hex) && intel.enemy.keys().any(near) {
+                let toe = |id: &PieceId| state.pieces.get(id).map_or(0, |p| p.toe);
+                let guard = body.pieces.iter().min_by_key(|id| toe(id)).cloned();
+                body.pieces.retain(|id| Some(id) != guard.as_ref());
             }
-            if let Some(m) = self.move_body(data, state, &intel, &body) {
+            body.guarded = intel.taken.clone();
+            body.guarded.remove(&body.hex);
+            if !body.pieces.is_empty()
+                && let Some(m) = self.move_body(data, state, &intel, &body)
+            {
                 return Some(m);
             }
+            body.pieces = all;
             if let Some(m) = self.march(data, state, &intel, &body) {
                 return Some(m);
             }
         }
+        None
     }
 
-    fn bodies(&self, state: &GameState) -> Vec<Body> {
+    pub(crate) fn bodies(&self, data: &Data, state: &GameState) -> Vec<Body> {
         let mut by_hex: BTreeMap<HexId, Body> = BTreeMap::new();
         for p in state.pieces.values() {
             if p.side != self.side || !matches!(p.kind, PieceKind::Combat | PieceKind::Hq) {
@@ -133,10 +149,15 @@ impl Ai {
             let body = by_hex.entry(hex.clone()).or_insert_with(|| Body {
                 hex: hex.clone(),
                 pieces: vec![],
+                offence: 0.0,
                 strength: 0.0,
+                defence: 0.0,
+                guarded: BTreeSet::new(),
             });
             if p.kind == PieceKind::Combat {
                 body.strength += p.toe as f32;
+                body.offence += state.raw_of(data, p, Points::Offence) as f32;
+                body.defence += state.raw_of(data, p, Points::Defence) as f32;
             }
             // An attached unit goes where its parent counter goes.
             if p.attached_to.is_none() {
@@ -156,38 +177,18 @@ impl Ai {
         intel: &Intel,
         body: &Body,
     ) -> Option<Move> {
-        let mut movers = body.pieces.clone();
-        // A victory hex keeps its weakest counter while the enemy could
-        // come for it.
-        if intel.hold.contains(&body.hex)
-            && intel
-                .enemy
-                .keys()
-                .any(|e| self.distances.get(data, &body.hex, e) <= NEAR)
-            && let Some(guard) = movers
-                .iter()
-                .enumerate()
-                .min_by_key(|(_, id)| state.pieces.get(*id).map_or(0, |p| p.toe))
-                .map(|(i, _)| i)
-        {
-            movers.remove(guard);
-        }
-        if movers.is_empty() {
-            return None;
-        }
         // The whole stack; failing that, each counter on its own, as when
         // one of them may not move at all.
-        let mut whole = Some(state.reachable(data, self.side, &movers, Purpose::Move));
-        let mut groups = vec![movers.clone()];
-        if whole.as_ref().is_some_and(Result::is_err) && movers.len() > 1 {
-            groups = movers.iter().map(|p| vec![p.clone()]).collect();
-            whole = None;
+        let mut groups: Vec<(Vec<PieceId>, Option<Vec<Reach>>)> = Vec::new();
+        match state.reachable(data, self.side, &body.pieces, Purpose::Move) {
+            Ok(reach) => groups.push((body.pieces.clone(), Some(reach))),
+            Err(_) => groups.extend(body.pieces.iter().map(|p| (vec![p.clone()], None))),
         }
-        for pieces in groups {
-            // The stack's own answer is good until an order is taken.
-            let found = whole
-                .take()
-                .unwrap_or_else(|| state.reachable(data, self.side, &pieces, Purpose::Move));
+        for (pieces, reach) in groups {
+            let found = reach.map_or_else(
+                || state.reachable(data, self.side, &pieces, Purpose::Move),
+                Ok,
+            );
             let Ok(reaches) = found else {
                 continue;
             };
@@ -201,14 +202,22 @@ impl Ai {
                 .collect();
             scored.sort_by(|a, b| b.0.total_cmp(&a.0).then_with(|| a.1.cp.cmp(&b.1.cp)));
             if let Some(m) = self.first_move(data, state, &pieces, scored) {
+                self.others_wait(body, &pieces);
                 return Some(m);
             }
         }
         None
     }
 
+    /// Of a stack only `gone` has had its turn: the rest still have theirs.
+    fn others_wait(&mut self, body: &Body, gone: &[PieceId]) {
+        for id in body.pieces.iter().filter(|id| !gone.contains(*id)) {
+            self.settled.remove(id);
+        }
+    }
+
     /// Makes the best of `scored` that the engine takes.
-    fn first_move(
+    pub(crate) fn first_move(
         &mut self,
         data: &Data,
         state: &mut GameState,
@@ -235,15 +244,14 @@ impl Ai {
                 Event::Moved { to, .. } => Some(to.clone()),
                 _ => None,
             });
-            if end.is_some_and(|h| trial.over_ceiling_at(data, &h).is_some()) {
+            if end
+                .as_ref()
+                .is_some_and(|h| trial.over_ceiling_at(data, h).is_some())
+            {
                 continue;
             }
             // The trial is what applying it would give: keep it.
             *state = trial;
-            // It has had its turn, wherever it ended up.
-            if let Some(hex) = state.pieces.get(&pieces[0]).and_then(|p| p.hex()) {
-                self.handled.insert(hex.clone());
-            }
             return Some(Move { order, events });
         }
         None
@@ -298,6 +306,15 @@ impl Ai {
             return None;
         }
         let mut movers = body.pieces.clone();
+        if intel.taken.contains(&body.hex)
+            && let Some(guard) = movers
+                .iter()
+                .enumerate()
+                .min_by_key(|(_, id)| state.pieces.get(*id).map_or(0, |p| p.toe))
+                .map(|(i, _)| i)
+        {
+            movers.remove(guard);
+        }
         // Away from its dump a unit eats off its own trucks or not at all.
         // The Commonwealth, walking from Cairo, takes a unit only when all
         // that go with it have stores; the Axis asks it of the unit alone.
@@ -325,15 +342,6 @@ impl Ai {
                         .is_some_and(|l| l.cargo.stores >= toe.max(1) * turns)
             })
         });
-        if intel.taken.contains(&body.hex)
-            && let Some(guard) = movers
-                .iter()
-                .enumerate()
-                .min_by_key(|(_, id)| state.pieces.get(*id).map_or(0, |p| p.toe))
-                .map(|(i, _)| i)
-        {
-            movers.remove(guard);
-        }
         let leash = self.supply_reach(data, state, &body.hex).max(LEASH);
         // A column goes at its slowest's pace, so units of one pace march
         // together: the CPA of the slowest that goes with each.
@@ -380,7 +388,7 @@ impl Ai {
             scored.sort_by(|a, b| b.0.total_cmp(&a.0).then_with(|| a.1.cp.cmp(&b.1.cp)));
             if let Some(m) = self.first_move(data, state, column, scored) {
                 // What the column left behind may set out after it.
-                self.handled.remove(&body.hex);
+                self.others_wait(body, column);
                 return Some(m);
             }
         }
@@ -421,8 +429,7 @@ impl Ai {
             }
             scored.sort_by(|a, b| b.0.total_cmp(&a.0).then_with(|| a.1.cp.cmp(&b.1.cp)));
             if let Some(m) = self.first_move(data, state, column, scored) {
-                // The rest of the stack still has its turn.
-                self.handled.remove(&body.hex);
+                self.others_wait(body, column);
                 return Some(m);
             }
         }
@@ -442,6 +449,12 @@ impl Ai {
         let mut pull: f32 = 0.0;
         for (goal, weight) in &intel.goals {
             let d = f32::from(self.distances.get(data, hex, goal));
+            // One with a guard of its own needs no more.
+            let weight = if body.guarded.contains(goal) {
+                GARRISONED
+            } else {
+                *weight
+            };
             pull = pull.max(weight / (1.0 + d / 6.0));
         }
         let threat = intel.threat(data, hex);
@@ -462,60 +475,6 @@ impl Ai {
         pull + self.supply_pull_at(data, state, hungry, hex)
     }
 
-    /// Phase H: a supply unit follows the nearest fighting stack, keeping
-    /// clear of the enemy.
-    pub(crate) fn convoy(&mut self, data: &Data, state: &mut GameState) -> Option<Move> {
-        if self.segment.as_ref() != Some(&state.clock) {
-            self.segment = Some(state.clock);
-            self.handled.clear();
-        }
-        let intel = Intel::gather(data, state, self.side);
-        let front: Vec<HexId> = self.bodies(state).into_iter().map(|b| b.hex).collect();
-        let supply: Vec<(PieceId, HexId)> = state
-            .pieces
-            .values()
-            .filter(|p| p.side == self.side && p.kind == PieceKind::SupplyUnit)
-            .filter_map(|p| Some((p.id.clone(), p.hex()?.clone())))
-            .collect();
-        for (piece, at) in supply {
-            // `handled` holds one entry a hex: several supply units in a
-            // hex move as the first does, which keeps them together.
-            if !self.handled.insert(at.clone()) {
-                continue;
-            }
-            let pieces = vec![piece];
-            let Ok(reaches) = state.reachable(data, self.side, &pieces, Purpose::Move) else {
-                continue;
-            };
-            let mut nearest = |h: &HexId| {
-                front
-                    .iter()
-                    .map(|f| self.distances.get(data, h, f))
-                    .min()
-                    .unwrap_or(0)
-            };
-            let now = nearest(&at);
-            let best = reaches
-                .into_iter()
-                .filter(|r| intel.threat(data, &r.hex) == 0.0)
-                .map(|r| (nearest(&r.hex), r))
-                .filter(|(d, _)| *d < now)
-                .min_by_key(|(d, r)| (*d, r.cp));
-            if let Some((_, r)) = best {
-                let order = Order::Move {
-                    pieces,
-                    path: r.path,
-                    assault: false,
-                    fuel_from: None,
-                };
-                if let Some(m) = attempt(data, state, self.side, order) {
-                    return Some(m);
-                }
-            }
-        }
-        None
-    }
-
     /// Pulls back a stack badly outmatched where it stands (13.2x).
     pub(crate) fn retreat_before_assault(
         &mut self,
@@ -523,7 +482,7 @@ impl Ai {
         state: &mut GameState,
     ) -> Option<Move> {
         let intel = Intel::gather(data, state, self.side);
-        for body in self.bodies(state) {
+        for body in self.bodies(data, state) {
             let threat = intel.threat(data, &body.hex);
             // Objectives are held, whatever the odds.
             if threat < body.strength * 3.0 || intel.goals.get(&body.hex).is_some_and(|w| *w >= 7.0)

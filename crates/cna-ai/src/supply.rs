@@ -733,9 +733,8 @@ impl Ai {
     /// Phase H: a convoy with stores drives to where they are wanted
     /// most for the distance; an empty one goes back to fill up.
     pub(crate) fn drive_convoys(&mut self, data: &Data, state: &mut GameState) -> Option<Move> {
-        if self.segment.as_ref() != Some(&state.clock) {
-            self.segment = Some(state.clock);
-            self.handled.clear();
+        if self.segment != Some((state.clock, state.cycle)) {
+            self.segment = Some((state.clock, state.cycle));
             self.driven.clear();
         }
         let intel = Intel::gather(data, state, self.side);

@@ -10,6 +10,9 @@ use cna_game::order::Order;
 use cna_game::piece::PieceKind;
 use cna_game::state::GameState;
 
+/// Motorisation points that carry a real supply unit (32.31).
+const A_SUPPLY_UNIT: u32 = 30;
+
 impl Ai {
     pub(crate) fn set_up(&mut self, data: &Data, state: &mut GameState) -> Option<Move> {
         let intel = Intel::gather(data, state, self.side);
@@ -57,6 +60,10 @@ impl Ai {
                     (s, h)
                 })
                 .collect();
+            if kind == PieceKind::SupplyUnit && state.modules.abstract_supply {
+                let hexes = score.into_iter().map(|(_, h)| h).collect();
+                score = self.supply_places(data, state, &intel, hexes);
+            }
             score.sort_by(|a, b| b.0.total_cmp(&a.0).then_with(|| a.1.cmp(&b.1)));
             for (_, hex) in score {
                 let order = Order::Place {
@@ -73,9 +80,29 @@ impl Ai {
             .get(&self.side)
             .and_then(|qs| qs.first())
         {
+            // Where a supply unit stands that has none to move by yet.
+            let lacking = |hex: &HexId| {
+                let units = state.pieces.values().filter(|p| {
+                    p.side == self.side
+                        && p.kind == PieceKind::SupplyUnit
+                        && p.motorised == 0
+                        && p.hex() == Some(hex)
+                });
+                let there = state.motorisation.get(&self.side);
+                let there = there.and_then(|m| m.get(hex.as_str())).copied();
+                (units.count() as u32 * A_SUPPLY_UNIT).saturating_sub(there.unwrap_or(0))
+            };
+            let most = q.hexes.iter().map(lacking).enumerate();
+            let (at, need) = most
+                .max_by_key(|(i, n)| (*n, std::cmp::Reverse(*i)))
+                .unwrap_or((0, 0));
             let order = Order::PlaceMotorisation {
-                hex: q.hexes[0].clone(),
-                points: q.points,
+                hex: q.hexes[at].clone(),
+                points: if need > 0 {
+                    q.points.min(need)
+                } else {
+                    q.points
+                },
             };
             if let Some(m) = attempt(data, state, self.side, order) {
                 return Some(m);
